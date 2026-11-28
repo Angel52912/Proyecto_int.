@@ -2,8 +2,7 @@
 import { USAR_API_SIMULADA } from "../../../../../apis/config.js";
 import { crear, enlace } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearPantalla } from "../../../ui/layout.js";
-import { crearMarca } from "./bienvenida.js";
+import { crearMarca, crearPantalla } from "../../../ui/layout.js";
 
 /** @returns {Node} */
 export function renderPortada() {

@@ -2,7 +2,7 @@
 import { USAR_API_SIMULADA } from "../../../../../apis/config.js";
 import { crear, enlace, ir } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearPantalla } from "../../../ui/layout.js";
+import { crearMarca, crearPantalla } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
 import { continuarTrasEntrar } from "../flujo.js";
 import { destinoPorPerfil, obtenerPerfilActual } from "../guardia.js";
@@ -28,14 +28,8 @@ export function crearPasosRegistro(actual) {
   ]);
 }
 
-/** @returns {HTMLElement} */
-export function crearMarca() {
-  // Como en la guía de Estilo: destello en el cuadro cuero y el nombre en dos colores ("Mi" cuero, "Xanab" cenote).
-  return crear("p", { clase: "acceso__marca" }, [
-    crear("span", { clase: "acceso__logo", attrs: { "aria-hidden": "true" } }, [icono("destello", { tam: 24 })]),
-    crear("span", { clase: "acceso__nombre" }, [crear("span", { texto: "Mi" }), crear("span", { clase: "acceso__nombre-xanab", texto: "Xanab" })]),
-  ]);
-}
+// La marca vive en ui/layout.js; se reexporta para no romper importaciones existentes.
+export { crearMarca };
 
 /** @returns {Node} */
 export function renderBienvenida() {

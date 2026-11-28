@@ -1,7 +1,13 @@
-import { renderPortada } from "../../js/features/auth/pages/portada.js";
-import { rutas } from "../../js/features/auth/routes.js";
-import { instalarAlternadorVista } from "../../js/ui/vista.js";
-import { fijarSesionSimulada, reiniciarSimulacion } from "../../../apis/api-mixanab/requests/simulacion.js";
+// La portada se prueba en modo simulado: el acceso real se configura en apis/config.js.
+import { jest } from "@jest/globals";
+
+jest.unstable_mockModule("../../../apis/config.js", () => ({ USAR_API_SIMULADA: true }));
+jest.unstable_mockModule("../../../apis/supabaseClient.js", () => ({ obtenerCliente: () => ({}), obtenerSesion: async () => null }));
+
+const { renderPortada } = await import("../../js/features/auth/pages/portada.js");
+const { rutas } = await import("../../js/features/auth/routes.js");
+const { instalarAlternadorVista } = await import("../../js/ui/vista.js");
+const { fijarSesionSimulada, reiniciarSimulacion } = await import("../../../apis/api-mixanab/requests/simulacion.js");
 
 describe("portada pública y adaptación PC", () => {
   afterEach(() => {

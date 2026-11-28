@@ -11,9 +11,14 @@
   font-size: 34px;
 }
 
-.portada .acceso__logo {
-  width: 64px;
-  height: 64px;
+.portada .marca__icono {
+  width: 56px;
+  height: 56px;
+}
+
+.portada .marca__icono .icono {
+  width: 40px;
+  height: 40px;
 }
 
 .portada__eslogan {

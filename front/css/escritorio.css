@@ -15,33 +15,11 @@ html[data-escritorio] .nav-inferior {
 }
 
 html[data-escritorio] .nav-inferior__marca {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  width: auto;
-  height: auto;
   margin: 0 var(--espacio-2) var(--espacio-4);
-  border-radius: 0;
-  background: none;
-  color: var(--color-espresso);
-}
-
-.nav-inferior__logo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--color-cuero);
-  color: var(--color-sobre-color);
 }
 
 .nav-inferior__nombre {
   font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
 }
 
 html[data-escritorio] .nav-inferior ul {

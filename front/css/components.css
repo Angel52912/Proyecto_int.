@@ -113,6 +113,41 @@ h2 {
   flex: none;
 }
 
+/* Marca compartida (acceso, portada y barra lateral): zapato en el cuadro de acento y nombre al lado. */
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.marca__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radio);
+  background: var(--color-cuero);
+  color: var(--color-sobre-color);
+}
+
+.marca__icono .icono {
+  width: 36px;
+  height: 36px;
+}
+
+.marca__nombre {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-cuero);
+}
+
+.marca__nombre-xanab {
+  color: var(--color-cenote);
+}
+
 /* Acciones finales de perfil (tema + cerrar sesión): el mismo bloque y ancho en cliente y artesano. */
 .acciones-perfil {
   display: flex;
@@ -885,7 +920,7 @@ a.boton-texto {
 }
 
 /* Ilustración de estado vacío, en el estilo de Bienvenida: círculo Hueso con aro en degradado
-   cuero → miel, el ícono en cuero y un destello miel que flota a un lado. */
+   cuero → miel, el ícono en cuero y un brillo miel que flota a un lado (no es el logo). */
 .estado-vacio__icono {
   position: relative;
   display: inline-flex;
@@ -914,12 +949,12 @@ a.boton-texto {
   width: 22px;
   height: 22px;
   background: var(--color-miel);
-  /* Destello de 4 puntas (el mismo trazo del logo) recortado con clip-path. */
+  /* Brillo decorativo de 4 puntas recortado con clip-path; no es la estrella del logotipo. */
   clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
-  animation: destello-flota 2.4s ease-in-out infinite;
+  animation: brillo-flota 2.4s ease-in-out infinite;
 }
 
-@keyframes destello-flota {
+@keyframes brillo-flota {
   50% {
     transform: translateY(-4px) rotate(12deg);
   }

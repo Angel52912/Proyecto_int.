@@ -70,6 +70,25 @@ export function crearBotonCerrarSesion(alHacerClic) {
 }
 
 /**
+ * Marca de la app: zapato en el cuadro de acento y nombre "MiXanab" al lado. La usan acceso/portada y la barra
+ * lateral; cambiar el ícono o el nombre aquí los cambia a todos. Las clases por contexto conservan los selectores
+ * existentes (`.acceso__logo`, `.nav-inferior__nombre`, …).
+ * @param {"acceso" | "nav-inferior"} [contexto]
+ * @param {boolean} [decorativa] La barra lateral es decorativa: no se anuncia a lectores de pantalla.
+ * @returns {HTMLElement}
+ */
+export function crearMarca(contexto = "acceso", decorativa = false) {
+  const prefijo = `${contexto}__`;
+  return crear("div", { clase: `marca ${prefijo}marca`, attrs: { "aria-hidden": decorativa ? "true" : null } }, [
+    crear("span", { clase: `marca__icono ${prefijo}logo`, attrs: { "aria-hidden": "true" } }, [icono("zapato", { tam: 36 })]),
+    crear("span", { clase: `marca__nombre ${prefijo}nombre` }, [
+      crear("span", { texto: "Mi" }),
+      crear("span", { clase: `marca__nombre-xanab ${prefijo}nombre-xanab`, texto: "Xanab" }),
+    ]),
+  ]);
+}
+
+/**
  * @param {RolNavegacion} rol
  * @param {string | undefined} activa
  * @returns {HTMLElement}
@@ -83,11 +102,8 @@ export function crearNavegacion(rol, activa) {
       ]),
     ]),
   );
-  // Logo y nombre de la marca: solo se ven en la barra lateral de escritorio (layout.css); decorativos.
-  const marca = crear("span", { clase: "nav-inferior__marca", attrs: { "aria-hidden": "true" } }, [
-    crear("span", { clase: "nav-inferior__logo" }, [icono("destello", { tam: 20 })]),
-    crear("span", { clase: "nav-inferior__nombre", texto: "MiXanab" }),
-  ]);
+  // Misma marca que acceso/portada; en el celular se oculta con CSS (layout.css).
+  const marca = crearMarca("nav-inferior", true);
   const lista = crear("ul", {}, elementos);
   lista.style.setProperty("--nav-elementos", String(elementos.length));
   // Escritorio: el Perfil (cliente) o Mi taller (artesano) va abajo de la barra lateral; en el celular está oculto
