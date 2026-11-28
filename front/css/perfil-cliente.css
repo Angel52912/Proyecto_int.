@@ -5,12 +5,37 @@
   padding-inline: 0;
 }
 
-.perfil-cliente > .pantalla__cuerpo > .pantalla__titulo,
+.perfil-cliente__cabecera,
 .perfil-cliente__contenido {
   width: 100%;
   max-width: 720px;
   margin-inline: auto;
   padding-inline: 16px;
+}
+
+/* Título y Volver en una misma fila; el margen que antes llevaba el h1 pasa al contenedor. */
+.perfil-cliente__cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-2);
+}
+
+.perfil-cliente__cabecera .pantalla__titulo {
+  margin: 0;
+}
+
+/* El círculo de Volver solo se muestra en móvil: en escritorio navega la barra lateral. */
+.perfil-cliente__volver {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .perfil-cliente__volver {
+    position: relative;
+    z-index: 11;
+    display: inline-flex;
+  }
 }
 
 .perfil-cliente__contenido {
@@ -26,7 +51,7 @@ html[data-escritorio] .pantalla.perfil-cliente > .pantalla__cuerpo {
   margin-inline: 0;
 }
 
-html[data-escritorio] .perfil-cliente > .pantalla__cuerpo > .pantalla__titulo,
+html[data-escritorio] .perfil-cliente__cabecera,
 html[data-escritorio] .perfil-cliente__contenido {
   padding-inline: 24px;
 }
