@@ -89,10 +89,8 @@ html[data-escritorio] .perfil-cliente__contenido {
   font-size: var(--texto-subtitulo);
 }
 
-.perfil-encabezado__editar {
-  min-height: 40px;
+.perfil-encabezado .btn-edit-profile {
   margin-top: var(--espacio-2);
-  font-size: var(--texto-secundario);
 }
 
 /* Secciones con lista de datos u opciones. */

@@ -48,6 +48,16 @@ export function crearAvatarPerfil(rol) {
 }
 
 /**
+ * Enlace «Editar perfil» compartido por el perfil del cliente y Mi taller. El parámetro `desde`
+ * solo cambia la pantalla a la que vuelve el formulario; la apariencia es idéntica en ambos.
+ * @param {"perfil" | "taller"} origen
+ * @returns {HTMLAnchorElement}
+ */
+export function crearEnlaceEditarPerfil(origen) {
+  return enlace(`/acceso/perfil?desde=${origen}`, { clase: "btn-edit-profile" }, [icono("ajustes", { tam: 16 }), crear("span", { texto: "Editar perfil" })]);
+}
+
+/**
  * @param {RolNavegacion} rol
  * @param {string | undefined} activa
  * @returns {HTMLElement}

@@ -3,7 +3,7 @@
 import { crear, enlace, volverConHistorial } from "../../../ui/dom.js";
 import { cargarEn, crearVacio } from "../../../ui/estados.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearInsignia, crearPantalla } from "../../../ui/layout.js";
+import { crearEnlaceEditarPerfil, crearInsignia, crearPantalla } from "../../../ui/layout.js";
 import { crearAvatar } from "../avatar.js";
 import { cerrarSesion } from "../flujo.js";
 import { crearSelectorTema } from "../../../ui/tema.js";
@@ -52,7 +52,7 @@ function pintar(datos) {
       crearAvatar({ nombre: perfil.full_name, avatarPath: perfil.avatar_path, clase: "perfil-encabezado__avatar" }),
       crear("h2", { clase: "perfil-encabezado__nombre", texto: perfil.full_name || "Sin nombre" }),
       crearInsignia("Cliente", "cuero"),
-      enlace("/acceso/perfil?desde=perfil", { clase: "boton boton--secundario perfil-encabezado__editar" }, [icono("ajustes", { tam: 16 }), crear("span", { texto: "Editar perfil" })]),
+      crearEnlaceEditarPerfil("perfil"),
     ]),
     crear("section", { clase: "perfil-seccion", attrs: { "aria-labelledby": "perfil-mis-datos" } }, [
       crear("h2", { clase: "perfil-seccion__titulo", texto: "Mis datos", attrs: { id: "perfil-mis-datos" } }),

@@ -589,7 +589,7 @@ html[data-escritorio] .mi-taller__contenido > .mi-taller__resenas {
   grid-area: resenas;
 }
 
-/* Las acciones del final (Editar mi perfil, Cerrar sesión) a la mitad del ancho, no estiradas. */
+/* Cerrar sesión, única acción al final, a la mitad del ancho en lugar de estirarse. */
 html[data-escritorio] .mi-taller .pantalla__cuerpo > :is(.boton, a.boton) {
   max-width: 320px;
 }

@@ -118,6 +118,10 @@
   color: var(--color-cenote);
 }
 
+.mi-taller__perfil .btn-edit-profile {
+  margin-top: var(--espacio-2);
+}
+
 .mi-taller__descripcion,
 .mi-taller__sin-descripcion {
   margin: 0;

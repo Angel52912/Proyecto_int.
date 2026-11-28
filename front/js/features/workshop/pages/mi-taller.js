@@ -6,7 +6,7 @@ import { crear, enlace } from "../../../ui/dom.js";
 import { cargarEn, crearVacio } from "../../../ui/estados.js";
 import { crearFoto } from "../../../ui/foto.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearBoton, crearEstrellas, crearInsignia, crearPantalla } from "../../../ui/layout.js";
+import { crearBoton, crearEnlaceEditarPerfil, crearEstrellas, crearInsignia, crearPantalla } from "../../../ui/layout.js";
 import { crearSelectorTema } from "../../../ui/tema.js";
 import { api } from "../index.js";
 
@@ -100,6 +100,7 @@ function pintar({ taller, stats, resenas }) {
           crear("h2", { clase: "tarjeta__titulo mi-taller__nombre", texto: taller.name ?? "Mi taller" }),
           crear("p", { clase: "tarjeta__detalle mi-taller__ubicacion" }, [icono("mapa", { tam: 14 }), crear("span", { texto: taller.colonia ? `${taller.colonia}, Mérida` : "Sin dirección" })]),
           estado,
+          crearEnlaceEditarPerfil("taller"),
         ]),
       ]),
       // Descripción opcional del taller; si está vacía, una invitación discreta a escribirla.
@@ -147,12 +148,10 @@ function pintar({ taller, stats, resenas }) {
 /** @returns {Promise<Node>} */
 export async function renderMiTaller() {
   const contenido = crear("div", { clase: "mi-taller__contenido" });
-  const ajustes = enlace("/artesano/taller", { clase: "boton-circular", attrs: { "aria-label": "Editar mi taller" } }, [icono("ajustes")]);
   const pantalla = crearPantalla({ rol: "craftsman", activa: "perfil", clase: "mi-taller" }, [
-    crear("div", { clase: "fila-entre" }, [crear("h1", { clase: "pantalla__titulo", texto: "Mi taller" }), ajustes]),
+    crear("h1", { clase: "pantalla__titulo", texto: "Mi taller" }),
     contenido,
     crearSelectorTema(),
-    enlace("/acceso/perfil?desde=taller", { clase: "boton boton--bloque boton--secundario", texto: "Editar mi perfil" }),
     crearBoton("Cerrar sesión", { variante: "secundario", alHacerClic: () => cerrarSesion() }),
   ]);
   cargarEn(contenido, async () => {

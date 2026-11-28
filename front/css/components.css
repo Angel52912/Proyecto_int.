@@ -72,6 +72,43 @@ h2 {
   color: var(--color-cuero);
 }
 
+/* «Editar perfil»: un único botón para cliente y artesano. Colores solo de tema (claro/oscuro). */
+.btn-edit-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: var(--tactil-min);
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--texto-secundario);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--transicion), border-color var(--transicion);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .btn-edit-profile:hover {
+    border-color: var(--color-texto-tenue);
+    background: var(--color-superficie-suave);
+  }
+}
+
+.btn-edit-profile:active {
+  background: var(--color-superficie-suave);
+}
+
+.btn-edit-profile:focus-visible {
+  outline: none;
+  box-shadow: var(--anillo-foco);
+}
+
 .boton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
