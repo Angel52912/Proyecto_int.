@@ -70,9 +70,8 @@ export function crearBotonCerrarSesion(alHacerClic) {
 }
 
 /**
- * Marca de la app: zapato en el cuadro de acento y nombre "MiXanab" al lado. La usan acceso/portada y la barra
- * lateral; cambiar el ícono o el nombre aquí los cambia a todos. Las clases por contexto conservan los selectores
- * existentes (`.acceso__logo`, `.nav-inferior__nombre`, …).
+ * Logotipo de solo texto: "Mi" en color de marca y "Xanab" en color de texto. La usan acceso/portada y la barra
+ * lateral; cambiar el nombre o sus colores aquí los cambia a todos. Sin ícono, sin cuadro y sin fondo sólido.
  * @param {"acceso" | "nav-inferior"} [contexto]
  * @param {boolean} [decorativa] La barra lateral es decorativa: no se anuncia a lectores de pantalla.
  * @returns {HTMLElement}
@@ -80,9 +79,8 @@ export function crearBotonCerrarSesion(alHacerClic) {
 export function crearMarca(contexto = "acceso", decorativa = false) {
   const prefijo = `${contexto}__`;
   return crear("div", { clase: `marca ${prefijo}marca`, attrs: { "aria-hidden": decorativa ? "true" : null } }, [
-    crear("span", { clase: `marca__icono ${prefijo}logo`, attrs: { "aria-hidden": "true" } }, [icono("zapato", { tam: 36 })]),
     crear("span", { clase: `marca__nombre ${prefijo}nombre` }, [
-      crear("span", { texto: "Mi" }),
+      crear("span", { clase: `marca__nombre-mi ${prefijo}nombre-mi`, texto: "Mi" }),
       crear("span", { clase: `marca__nombre-xanab ${prefijo}nombre-xanab`, texto: "Xanab" }),
     ]),
   ]);

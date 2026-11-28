@@ -191,16 +191,17 @@ html[data-escritorio] .nav-inferior {
 }
 
 html[data-escritorio] .nav-inferior__marca {
-  display: flex;
+  display: block;
 }
 
 html[data-escritorio] .nav-inferior__enlace {
   min-height: 68px;
 }
 
-/* La barra lateral comparte el componente .marca con acceso; aquí solo se coloca (se oculta en móvil arriba). */
+/* Barra lateral: el mismo logotipo de texto, alineado a la izquierda y sin recorte. */
 .nav-inferior__marca {
-  margin: 0 auto var(--espacio-4);
+  margin: 0 0 var(--espacio-4);
+  font-size: 22px;
 }
 
 /* Transición entre pantallas: el contenido y la barra superior entran con un fundido y suben 8px.

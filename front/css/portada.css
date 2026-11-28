@@ -11,16 +11,6 @@
   font-size: 34px;
 }
 
-.portada .marca__icono {
-  width: 56px;
-  height: 56px;
-}
-
-.portada .marca__icono .icono {
-  width: 40px;
-  height: 40px;
-}
-
 .portada__eslogan {
   margin: 0;
   font-family: var(--fuente-titulo);

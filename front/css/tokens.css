@@ -36,6 +36,9 @@
   --color-miel: #d99a2b; /* Solo estrellas */
   --color-espresso: #18181b; /* Texto (16.5:1 sobre el fondo) */
   --color-hueso: #f7f7f8; /* Fondo de las pantallas */
+  /* Alias usados por el logotipo de texto: siguen los tokens de marca y texto del tema activo. */
+  --brand: var(--color-cuero);
+  --text: var(--color-espresso);
   --color-arena: #f1f1f3; /* Superficie alterna: filtros, pestañas, esqueletos */
 
   /* Estados: color fuerte (texto e ícono) y suave (fondo de etiquetas y avisos). */
@@ -140,6 +143,8 @@ html[data-tema="oscuro"] {
   --color-sobre-color: #18181b; /* Texto sobre acento, apoyo y estados */
   --color-nav: #18181c;
   --color-mapa-fondo: #1d2024;
+  --brand: var(--color-cuero); /* Naranja aclarado del logotipo */
+  --text: var(--color-espresso); /* Blanco / gris muy claro del logotipo */
   --anillo-foco: 0 0 0 3px rgb(251 138 74 / 40%);
   --sombra-1: 0 1px 2px rgb(0 0 0 / 40%);
   --sombra-2: 0 4px 16px rgb(0 0 0 / 50%);
@@ -182,6 +187,8 @@ html[data-tema="oscuro"] {
     --color-sobre-color: #18181b; /* Texto sobre acento, apoyo y estados */
     --color-nav: #18181c;
     --color-mapa-fondo: #1d2024;
+    --brand: var(--color-cuero); /* Naranja aclarado del logotipo */
+    --text: var(--color-espresso); /* Blanco / gris muy claro del logotipo */
     --anillo-foco: 0 0 0 3px rgb(251 138 74 / 40%);
     --sombra-1: 0 1px 2px rgb(0 0 0 / 40%);
     --sombra-2: 0 4px 16px rgb(0 0 0 / 50%);
@@ -192,4 +199,12 @@ html[data-tema="oscuro"] {
     --filtro-mosaicos: brightness(0.72) contrast(1.15) saturate(0.8);
     color-scheme: dark;
   }
+}
+
+/* Alias para integraciones que usan `data-theme="dark"`. La app aplica el tema con `data-tema`,
+   pero estos dos tokens garantizan el mismo logotipo legible con cualquiera de los dos nombres. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --brand: #fb8a4a;
+  --text: #f4f4f5;
 }

@@ -29,7 +29,7 @@
   font-size: var(--texto-secundario);
 }
 
-/* 01 · Bienvenida: el contexto solo ajusta tamaño y separación; la marca la construye ui/layout.js. */
+/* 01 · Bienvenida: el contexto solo ajusta tamaño y separación; el logotipo de texto lo construye ui/layout.js. */
 .acceso__marca {
   margin: var(--espacio-4) 0 var(--espacio-3);
   font-size: 28px;

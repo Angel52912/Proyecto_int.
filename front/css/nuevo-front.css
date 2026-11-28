@@ -241,12 +241,6 @@ html[data-escritorio] .nav-inferior__enlace[aria-current="page"] {
   color: var(--color-cuero-oscuro);
 }
 
-.nav-inferior__marca {
-  background: var(--color-cuero);
-  box-shadow: none;
-  color: var(--color-sobre-color);
-}
-
 /* ── Avisos flotantes: oscuros y planos ── */
 .aviso-flotante {
   border-radius: var(--radio);

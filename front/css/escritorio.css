@@ -14,12 +14,9 @@ html[data-escritorio] .nav-inferior {
   padding: var(--espacio-4) var(--espacio-3);
 }
 
+/* El logotipo empieza en el mismo sitio que las etiquetas de los enlaces (12 px de padding interior). */
 html[data-escritorio] .nav-inferior__marca {
-  margin: 0 var(--espacio-2) var(--espacio-4);
-}
-
-.nav-inferior__nombre {
-  font-size: 18px;
+  padding-left: 12px;
 }
 
 html[data-escritorio] .nav-inferior ul {
@@ -462,16 +459,8 @@ html[data-escritorio] .solicitar__fotos {
     color: var(--color-cuero-oscuro);
   }
 
+  /* Barra angosta de tableta: solo íconos; el logotipo de texto se oculta entero para no recortarlo. */
   html:not([data-escritorio], [data-vista="movil"]) .nav-inferior__marca {
-    display: flex;
-    justify-content: center;
-    width: auto;
-    height: auto;
-    margin: 0 0 var(--espacio-3);
-    background: none;
-  }
-
-  html:not([data-escritorio], [data-vista="movil"]) .nav-inferior__nombre {
     display: none;
   }
 
