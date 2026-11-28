@@ -589,11 +589,6 @@ html[data-escritorio] .mi-taller__contenido > .mi-taller__resenas {
   grid-area: resenas;
 }
 
-/* Cerrar sesión, única acción al final, a la mitad del ancho en lugar de estirarse. */
-html[data-escritorio] .mi-taller .pantalla__cuerpo > :is(.boton, a.boton) {
-  max-width: 320px;
-}
-
 /* ── Mis pedidos en PC: tabla con la acción de cada fila ── */
 html[data-escritorio] .pedidos .pantalla__cuerpo {
   max-width: 1040px;

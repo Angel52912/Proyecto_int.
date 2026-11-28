@@ -6,7 +6,7 @@ import { crear, enlace } from "../../../ui/dom.js";
 import { cargarEn, crearVacio } from "../../../ui/estados.js";
 import { crearFoto } from "../../../ui/foto.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearBoton, crearEnlaceEditarPerfil, crearEstrellas, crearInsignia, crearPantalla } from "../../../ui/layout.js";
+import { crearBotonCerrarSesion, crearEnlaceEditarPerfil, crearEstrellas, crearInsignia, crearPantalla } from "../../../ui/layout.js";
 import { crearSelectorTema } from "../../../ui/tema.js";
 import { api } from "../index.js";
 
@@ -151,8 +151,7 @@ export async function renderMiTaller() {
   const pantalla = crearPantalla({ rol: "craftsman", activa: "perfil", clase: "mi-taller" }, [
     crear("h1", { clase: "pantalla__titulo", texto: "Mi taller" }),
     contenido,
-    crearSelectorTema(),
-    crearBoton("Cerrar sesión", { variante: "secundario", alHacerClic: () => cerrarSesion() }),
+    crear("div", { clase: "acciones-perfil" }, [crearSelectorTema(), crearBotonCerrarSesion(cerrarSesion)]),
   ]);
   cargarEn(contenido, async () => {
     const taller = await api.getMyWorkshop();

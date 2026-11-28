@@ -54,7 +54,19 @@ export function crearAvatarPerfil(rol) {
  * @returns {HTMLAnchorElement}
  */
 export function crearEnlaceEditarPerfil(origen) {
-  return enlace(`/acceso/perfil?desde=${origen}`, { clase: "btn-edit-profile" }, [icono("ajustes", { tam: 16 }), crear("span", { texto: "Editar perfil" })]);
+  return enlace(`/acceso/perfil?desde=${origen}`, { clase: "btn-edit-profile" }, [icono("lapiz", { tam: 18 }), crear("span", { texto: "Editar perfil" })]);
+}
+
+/**
+ * Botón «Cerrar sesión» compartido por el perfil del cliente y Mi taller. Se coloca al final,
+ * después del selector de tema, dentro de `.acciones-perfil` en ambas vistas.
+ * @param {EventListener} alHacerClic
+ * @returns {HTMLButtonElement}
+ */
+export function crearBotonCerrarSesion(alHacerClic) {
+  return /** @type {HTMLButtonElement} */ (
+    crear("button", { clase: "btn-logout", attrs: { type: "button" }, on: { click: alHacerClic } }, [crear("span", { texto: "Cerrar sesión" })])
+  );
 }
 
 /**

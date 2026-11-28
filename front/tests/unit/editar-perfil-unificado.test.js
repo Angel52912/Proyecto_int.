@@ -21,6 +21,10 @@ test("el botón comparte estilo de tema: borde y texto por variables, sin colore
 
   expect(reglas).toContain("var(--color-borde-fuerte)");
   expect(reglas).toContain("var(--color-texto)");
+  expect(reglas).toMatch(/display:\s*inline-flex/);
+  expect(reglas).toMatch(/align-items:\s*center/);
+  // --espacio-2 = 8 px: el ícono y el texto van separados 8 px y alineados al centro.
+  expect(reglas).toMatch(/gap:\s*var\(--espacio-2\)/);
   expect(reglas).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   expect(reglas).not.toMatch(/\b(?:rgba?|hsla?)\(/i);
 });
@@ -31,7 +35,13 @@ test("el componente compartido solo cambia el destino según la vista", () => {
     expect(boton.className).toBe("btn-edit-profile");
     expect(boton.getAttribute("href")).toBe(`#/acceso/perfil?desde=${origen}`);
     expect(boton.textContent).toBe("Editar perfil");
-    expect(boton.querySelector("svg")).not.toBeNull();
+    // Lápiz de 18 px, trazo con currentColor; ya no es el engrane.
+    const icono = boton.querySelector("svg");
+    expect(icono?.getAttribute("width")).toBe("18");
+    expect(icono?.getAttribute("height")).toBe("18");
+    expect(icono?.getAttribute("stroke")).toBe("currentColor");
+    expect(icono?.getAttribute("stroke-width")).toBe("2");
+    expect(icono?.querySelector("path")?.getAttribute("d")).toBe("M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z");
   }
 });
 

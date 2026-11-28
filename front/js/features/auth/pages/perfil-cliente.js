@@ -3,7 +3,7 @@
 import { crear, enlace, volverConHistorial } from "../../../ui/dom.js";
 import { cargarEn, crearVacio } from "../../../ui/estados.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearEnlaceEditarPerfil, crearInsignia, crearPantalla } from "../../../ui/layout.js";
+import { crearBotonCerrarSesion, crearEnlaceEditarPerfil, crearInsignia, crearPantalla } from "../../../ui/layout.js";
 import { crearAvatar } from "../avatar.js";
 import { cerrarSesion } from "../flujo.js";
 import { crearSelectorTema } from "../../../ui/tema.js";
@@ -66,8 +66,7 @@ function pintar(datos) {
       crear("h2", { clase: "perfil-seccion__titulo", texto: "Mi actividad", attrs: { id: "perfil-accesos" } }),
       crear("ul", { clase: "perfil-lista" }, [crearOpcion("/pedidos", "pedidos", "Mis pedidos"), crearOpcion("/avisos", "campana", "Avisos")]),
     ]),
-    crearSelectorTema(),
-    crear("button", { clase: "perfil-salir", attrs: { type: "button" }, on: { click: () => cerrarSesion() } }, [crear("span", { texto: "Cerrar sesión" })]),
+    crear("div", { clase: "acciones-perfil" }, [crearSelectorTema(), crearBotonCerrarSesion(cerrarSesion)]),
   ];
 }
 

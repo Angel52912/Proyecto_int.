@@ -191,22 +191,6 @@ html[data-escritorio] .perfil-cliente__contenido {
   font-size: 12px;
 }
 
-/* Cerrar sesión: acción destructiva suave, en rojo y sin relleno. */
-.perfil-salir {
-  min-height: 52px;
-  border: 1px solid rgb(179 38 30 / 25%);
-  border-radius: var(--radio);
-  background: var(--color-superficie);
-  color: var(--color-error);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.perfil-salir:active {
-  background: var(--color-error-suave);
-}
-
 .perfil-cliente__simulado {
   align-self: center;
 }

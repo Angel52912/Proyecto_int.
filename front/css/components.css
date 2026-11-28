@@ -109,6 +109,54 @@ h2 {
   box-shadow: var(--anillo-foco);
 }
 
+.btn-edit-profile .icono {
+  flex: none;
+}
+
+/* Acciones finales de perfil (tema + cerrar sesión): el mismo bloque y ancho en cliente y artesano. */
+.acciones-perfil {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.btn-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--espacio-4);
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-error);
+  font: inherit;
+  font-size: var(--texto-secundario);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--transicion), border-color var(--transicion);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .btn-logout:hover {
+    border-color: var(--color-error);
+    background: var(--color-error-suave);
+  }
+}
+
+.btn-logout:active {
+  background: var(--color-error-suave);
+}
+
+.btn-logout:focus-visible {
+  outline: none;
+  box-shadow: var(--anillo-foco);
+}
+
 .boton:disabled {
   opacity: 0.5;
   cursor: not-allowed;

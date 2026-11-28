@@ -33,6 +33,8 @@ const TRAZOS = {
   mas: ["M12 5v14", "M5 12h14"],
   cerrar: ["M6 6l12 12", "M18 6 6 18"],
   ajustes: [circulo(12, 12, 3), "M12 2v3", "M12 19v3", "M2 12h3", "M19 12h3", "M4.9 4.9 7 7", "M17 17l2.1 2.1", "M4.9 19.1 7 17", "M17 7l2.1-2.1"],
+  // Lápiz (edit-2): mismo trazo que el resto de íconos, para «Editar perfil».
+  lapiz: ["M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z", "M15 5l4 4"],
   qr: ["M4 4h6v6H4z", "M14 4h6v6h-6z", "M4 14h6v6H4z", "M14 14h2v2h-2z", "M18 18h2v2h-2z", "M14 18h2", "M18 14h2"],
   subir: ["M12 16V4", "M7 9l5-5 5 5", "M4 20h16"],
   dinero: ["M3 6h18v12H3z", circulo(12, 12, 2.5), "M6 9v.01", "M18 15v.01"],
