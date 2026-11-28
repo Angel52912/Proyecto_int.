@@ -1,9 +1,9 @@
 // Perfil del cliente (pestaña Perfil de la navegación inferior): nombre, foto, datos privados, accesos y cerrar sesión.
 // La edición usa la pantalla 05 · Completar perfil (CU-01) con `?desde=perfil`.
-import { crear, enlace, volverConHistorial } from "../../../ui/dom.js";
+import { crear, enlace } from "../../../ui/dom.js";
 import { cargarEn, crearVacio } from "../../../ui/estados.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearBotonCerrarSesion, crearEnlaceEditarPerfil, crearInsignia, crearPantalla } from "../../../ui/layout.js";
+import { crearBotonCerrarSesion, crearBotonVolver, crearEnlaceEditarPerfil, crearInsignia, crearPantalla } from "../../../ui/layout.js";
 import { crearAvatar } from "../avatar.js";
 import { cerrarSesion } from "../flujo.js";
 import { crearSelectorTema } from "../../../ui/tema.js";
@@ -75,8 +75,8 @@ export async function renderPerfilCliente() {
   const contenido = crear("div", { clase: "perfil-cliente__contenido" });
   const pantalla = crearPantalla({ rol: "client", activa: "perfil", clase: "perfil-cliente" }, [
     crear("div", { clase: "perfil-cliente__cabecera" }, [
-      // Mismo círculo y handler que el resto de pantallas: history.back() con #/principal de respaldo.
-      enlace("/principal", { clase: "barra__volver perfil-cliente__volver", attrs: { "aria-label": "Volver", title: "Volver" }, on: { click: volverConHistorial } }, [icono("atras", { tam: 22 })]),
+      // Mismo componente que Mi taller: history.back() con #/principal de respaldo.
+      crearBotonVolver("/principal", "perfil-cliente__volver"),
       crear("h1", { clase: "pantalla__titulo", texto: "Mi perfil" }),
     ]),
     contenido,

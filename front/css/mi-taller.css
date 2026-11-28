@@ -5,6 +5,57 @@
   gap: var(--espacio-3);
 }
 
+/* Volver móvil: el mismo círculo que el perfil del cliente, en una fila con el título. */
+.mi-taller__titulo-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: var(--espacio-2);
+}
+
+.mi-taller__titulo-fila .pantalla__titulo {
+  margin: 0;
+}
+
+.mi-taller__volver {
+  /* Colores del tema, sin valores fijos: en oscuro se usa el texto claro semitransparente. */
+  --volver-borde: var(--color-borde);
+  --volver-fondo: var(--color-superficie);
+  --volver-icono: var(--color-espresso);
+  --volver-sombra: var(--sombra-1);
+  display: none;
+  border-color: var(--volver-borde);
+  background: var(--volver-fondo);
+  color: var(--volver-icono);
+  box-shadow: var(--volver-sombra);
+}
+
+html[data-tema="oscuro"] .mi-taller__volver,
+html[data-theme="dark"] .mi-taller__volver {
+  --volver-borde: transparent;
+  --volver-fondo: color-mix(in srgb, var(--color-espresso) 12%, transparent);
+  --volver-icono: var(--color-espresso);
+  --volver-sombra: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-tema="claro"], [data-theme="light"]) .mi-taller__volver {
+    --volver-borde: transparent;
+    --volver-fondo: color-mix(in srgb, var(--color-espresso) 12%, transparent);
+    --volver-icono: var(--color-espresso);
+    --volver-sombra: none;
+  }
+}
+
+/* En escritorio la barra lateral ya permite volver; en móvil el círculo queda sobre el contenido. */
+@media (max-width: 768px) {
+  .mi-taller__volver {
+    position: relative;
+    z-index: 11;
+    display: inline-flex;
+  }
+}
+
 .reputacion {
   display: grid;
   grid-template-columns: auto 1fr;

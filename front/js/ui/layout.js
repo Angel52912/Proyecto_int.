@@ -70,6 +70,19 @@ export function crearBotonCerrarSesion(alHacerClic) {
 }
 
 /**
+ * Botón circular «Volver» compartido por las pantallas de detalle y los perfiles. Usa el historial cuando
+ * existe y, si no, sigue el `href` de respaldo. La clase de contexto permite colocarlo en cada pantalla
+ * sin repetir marcado ni estilo.
+ * @param {string} [ruta] Destino de respaldo (`/principal` para el cliente, `/artesano/tablero` para el artesano).
+ * @param {string} [claseContexto] Clase extra, p. ej. `perfil-cliente__volver`.
+ * @returns {HTMLAnchorElement}
+ */
+export function crearBotonVolver(ruta = "/principal", claseContexto = "") {
+  const clase = ["barra__volver", claseContexto].filter(Boolean).join(" ");
+  return enlace(ruta, { clase, attrs: { "aria-label": "Volver", title: "Volver" }, on: { click: volverConHistorial } }, [icono("atras", { tam: 22 })]);
+}
+
+/**
  * Logotipo de solo texto: "Mi" en color de marca y "Xanab" en color de texto. La usan acceso/portada y la barra
  * lateral; cambiar el nombre o sus colores aquí los cambia a todos. Sin ícono, sin cuadro y sin fondo sólido.
  * @param {"acceso" | "nav-inferior"} [contexto]
@@ -138,9 +151,7 @@ export function crearPantalla(opciones, contenido) {
   const barra =
     opciones.titulo !== undefined || opciones.volver !== undefined || conPerfil
       ? crear("header", { clase: conPerfil ? "barra barra--raiz" : "barra" }, [
-          opciones.volver !== undefined
-            ? enlace(opciones.volver ?? "/principal", { clase: "barra__volver", attrs: { "aria-label": "Volver", title: "Volver" }, on: { click: volverConHistorial } }, [icono("atras", { tam: 22 })])
-            : null,
+          opciones.volver !== undefined ? crearBotonVolver(opciones.volver ?? "/principal") : null,
           crear("h1", { clase: "barra__titulo", texto: opciones.titulo ?? "" }),
           opciones.accion ?? null,
           conPerfil ? crearAvatarPerfil(/** @type {"client" | "craftsman"} */ (opciones.rol)) : null,

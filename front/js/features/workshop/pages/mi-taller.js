@@ -6,7 +6,7 @@ import { crear, enlace } from "../../../ui/dom.js";
 import { cargarEn, crearVacio } from "../../../ui/estados.js";
 import { crearFoto } from "../../../ui/foto.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearBotonCerrarSesion, crearEnlaceEditarPerfil, crearEstrellas, crearInsignia, crearPantalla } from "../../../ui/layout.js";
+import { crearBotonCerrarSesion, crearBotonVolver, crearEnlaceEditarPerfil, crearEstrellas, crearInsignia, crearPantalla } from "../../../ui/layout.js";
 import { crearSelectorTema } from "../../../ui/tema.js";
 import { api } from "../index.js";
 
@@ -149,7 +149,11 @@ function pintar({ taller, stats, resenas }) {
 export async function renderMiTaller() {
   const contenido = crear("div", { clase: "mi-taller__contenido" });
   const pantalla = crearPantalla({ rol: "craftsman", activa: "perfil", clase: "mi-taller" }, [
-    crear("h1", { clase: "pantalla__titulo", texto: "Mi taller" }),
+    crear("div", { clase: "mi-taller__titulo-fila" }, [
+      // Mismo círculo y handler que el perfil del cliente; si no hay historial, vuelve al tablero.
+      crearBotonVolver("/artesano/tablero", "mi-taller__volver"),
+      crear("h1", { clase: "pantalla__titulo", texto: "Mi taller" }),
+    ]),
     contenido,
     crear("div", { clase: "acciones-perfil" }, [crearSelectorTema(), crearBotonCerrarSesion(cerrarSesion)]),
   ]);
