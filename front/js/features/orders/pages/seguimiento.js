@@ -12,7 +12,7 @@ import { crear, enlace } from "../../../ui/dom.js";
 import { cargarEn } from "../../../ui/estados.js";
 import { crearFoto } from "../../../ui/foto.js";
 import { icono } from "../../../ui/iconos.js";
-import { agregarChatEnBarra, crearInsignia, crearPantalla } from "../../../ui/layout.js";
+import { crearInsignia, crearPantalla } from "../../../ui/layout.js";
 import { ESTADO_ORDEN, NOMBRE_FASE } from "../fases.js";
 import { crearPasos } from "../pasos.js";
 import { api } from "../index.js";
@@ -124,7 +124,7 @@ function pintarSeguimiento({ pedido, avances, solicitud, taller, presupuesto }) 
       presupuesto
         ? crear("div", { clase: "fila-entre seguimiento__total" }, [crear("span", { texto: "Total a pagar al recoger" }), crear("strong", { texto: formatearMxn(presupuesto.amount_mxn) })])
         : null,
-      crear("div", { clase: "acciones acciones--columna" }, acciones),
+      crear("div", { clase: "acciones acciones--columna seguimiento__acciones" }, acciones),
     ]),
   ];
 }
@@ -139,7 +139,6 @@ export async function renderSeguimiento({ params }) {
       contenido,
       async () => {
         const pedido = await api.getOrder(params.orderId);
-        agregarChatEnBarra(pantalla, `/chat/${pedido.request_id}`, "Escribir al taller");
         const [avances, solicitud] = await Promise.all([api.listOrderUpdates(pedido.id), apiSolicitudes.getRequest(pedido.request_id).catch(() => null)]);
         const [taller, presupuesto] = await Promise.all([
           apiMapa.getWorkshopProfile(pedido.workshop_id).catch(() => null),

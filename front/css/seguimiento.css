@@ -71,3 +71,14 @@
 .acciones--columna {
   flex-direction: column;
 }
+
+/* En el celular la acción principal queda al alcance del pulgar, sin tapar la navegación inferior. */
+@media (max-width: 767px) {
+  .seguimiento__acciones {
+    position: sticky;
+    bottom: calc(var(--alto-nav) + var(--espacio-2) + env(safe-area-inset-bottom));
+    z-index: 5;
+    padding: var(--espacio-2) 0;
+    background: var(--color-hueso);
+  }
+}
