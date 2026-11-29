@@ -45,8 +45,8 @@ function crearFila(c, base, activa = null) {
 
 /** Diferencias por rol: a quién se le escribe y a dónde lleva cada conversación. */
 const POR_ROL = Object.freeze({
-  craftsman: { base: "/artesano/chat", contraparte: "Cliente", vacio: "Cuando un cliente te pida una cotización, la conversación aparece aquí.", presupuesto: "Presupuesto enviado" },
-  client: { base: "/chat", contraparte: "Taller", vacio: "Pide una cotización a un taller y aquí podrás platicar con él.", presupuesto: "Te enviaron un presupuesto" },
+  craftsman: { base: "/artesano/chat", contraparte: "Cliente", vacio: "Cuando un cliente te pida un presupuesto, la conversación aparece aquí.", presupuesto: "Presupuesto enviado" },
+  client: { base: "/chat", contraparte: "Taller", vacio: "Pide un presupuesto a un taller y aquí podrás platicar con él.", presupuesto: "Te enviaron un presupuesto" },
 });
 
 /**

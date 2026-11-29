@@ -17,7 +17,7 @@ import { api } from "../index.js";
 /**
  * @typedef {{ id: string, ruta: string, titulo: string, folio: string, taller: string, insignia: { texto: string, tono: any }, progreso: number | null, fecha: string, activo: boolean, foto: string | null, pendienteCalificar: boolean, rating: number | null, pedido: { phase: number, status: string } | null, aviso: string | null }} Elemento
  *   `pedido`: fase y estado para la barra de pasos (solo pedidos en proceso o listos).
- *   `aviso`: qué sigue en una solicitud ("Revisa la cotización", "Esperando cotización").
+ *   `aviso`: qué sigue en una solicitud ("Presupuesto por revisar", "Esperando el presupuesto").
  */
 
 /**
@@ -57,7 +57,7 @@ export function elementosDePedidos(pedidos, solicitudes, pendientes, nombres) {
   for (const s of solicitudes) {
     if (conPedido.has(s.id)) continue;
     const activa = ["draft", "open", "quoted"].includes(s.status);
-    const insignia = s.status === "quoted" ? { texto: "Cotización", tono: "cenote" } : s.status === "open" ? { texto: "Enviada", tono: "miel" } : ESTADO_SOLICITUD[s.status];
+    const insignia = s.status === "quoted" ? { texto: "Presupuesto", tono: "cenote" } : s.status === "open" ? { texto: "Enviada", tono: "miel" } : ESTADO_SOLICITUD[s.status];
     elementos.push({
       id: s.id,
       ruta: s.status === "draft" ? `/solicitar/${s.workshop_id}` : `/chat/${s.id}`,
@@ -72,7 +72,7 @@ export function elementosDePedidos(pedidos, solicitudes, pendientes, nombres) {
       pendienteCalificar: false,
       rating: null,
       pedido: null,
-      aviso: s.status === "quoted" ? "Tienes una cotización por revisar" : s.status === "open" ? "Esperando la cotización del taller" : s.status === "draft" ? "Termina de enviar tu solicitud" : null,
+      aviso: s.status === "quoted" ? "Tienes un presupuesto por revisar" : s.status === "open" ? "Esperando el presupuesto del taller" : s.status === "draft" ? "Termina de enviar tu solicitud" : null,
     });
   }
   return elementos.sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
@@ -160,7 +160,7 @@ function pintarPedidos(elementos) {
   const activos = elementos.filter((e) => e.activo);
   const historial = elementos.filter((e) => !e.activo);
   const panelActivos = crear("div", { clase: "pedidos__panel", attrs: { role: "tabpanel", id: "panel-activos", "aria-labelledby": "pestana-activos" } }, [
-    crearLista(activos, { titulo: "Sin pedidos en curso", texto: "Busca un taller, pide una cotización y aquí verás el avance de tu calzado." }),
+    crearLista(activos, { titulo: "Sin pedidos en curso", texto: "Busca un taller, pide un presupuesto y aquí verás el avance de tu calzado." }),
   ]);
   const panelHistorial = crear("div", { clase: "pedidos__panel", attrs: { role: "tabpanel", id: "panel-historial", "aria-labelledby": "pestana-historial", hidden: true } }, [
     crearLista(historial, { titulo: "Aún no tienes pedidos terminados", texto: "Cuando recojas un pedido, quedará guardado aquí." }),
