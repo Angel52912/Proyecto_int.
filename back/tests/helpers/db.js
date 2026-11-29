@@ -76,11 +76,13 @@ export async function crearUsuarioConRol(cliente, rol, opciones = {}) {
 
 /**
  * Devuelve `usuarioConRol(rol, nombre)` ligado a una conexión para no repetirlo en cada archivo de pruebas.
- * @param {pg.Client} cliente
+ * La conexión se resuelve en cada llamada: `beforeAll` todavía no corrió cuando se crea la fábrica.
+ * @param {pg.Client | (() => pg.Client)} cliente
  * @returns {(rol: "client" | "craftsman" | "admin" | null, nombre?: string) => Promise<string>}
  */
 export function crearUsuarioFactory(cliente) {
-  return (rol, nombre) => crearUsuarioConRol(cliente, rol, { nombre });
+  const obtenerCliente = typeof cliente === "function" ? cliente : () => cliente;
+  return (rol, nombre) => crearUsuarioConRol(obtenerCliente(), rol, { nombre });
 }
 
 /**

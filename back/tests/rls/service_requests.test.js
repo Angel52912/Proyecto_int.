@@ -15,7 +15,7 @@ describe("service_requests", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /**
    * @param {string} taller

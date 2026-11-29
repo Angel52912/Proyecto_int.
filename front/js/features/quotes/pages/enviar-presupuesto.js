@@ -1,5 +1,5 @@
 // 19 · Enviar presupuesto (Artesano, CU-04): fotos y descripción de la solicitud, costo, entrega y detalle.
-// Si ya hay un presupuesto vigente, el mismo formulario lo rectifica (A2).
+// Si ya hay un presupuesto vigente, el mismo formulario lo actualiza (A2).
 import { crearAvatar } from "../../auth/avatar.js";
 import { NOMBRE_SERVICIO } from "../../map/componentes.js";
 import { api as apiSolicitudes } from "../../requests/index.js";
@@ -90,7 +90,7 @@ function pintar({ solicitud, vigente }) {
     detalle.value = descripcionDelDetalle(vigente.detail ?? {});
   }
   const aviso = crear("div", { attrs: { "aria-live": "assertive" } });
-  const enviar = crearBoton(vigente ? "Rectificar presupuesto" : "Enviar presupuesto", { tipo: "submit", icono: "enviar" });
+  const enviar = crearBoton(vigente ? "Actualizar presupuesto" : "Enviar presupuesto", { tipo: "submit", icono: "enviar" });
 
   const campos = { monto: crearCampo("monto", "Costo (MXN)", monto, "dinero"), fecha: crearCampo("fecha", "Entrega", fecha, "calendario"), detalle: crearCampo("detalle", "Detalle del trabajo", detalle) };
   validarEnVivo({ monto, fecha, detalle }, () => validarFormularioPresupuesto({ monto: monto.value, fecha: fecha.value, detalle: detalle.value }).errores);
@@ -131,13 +131,13 @@ function pintar({ solicitud, vigente }) {
       },
     },
     [
-      crear("h2", { clase: "seccion__titulo", texto: vigente ? "Rectificar presupuesto" : "Tu presupuesto" }),
+      crear("h2", { clase: "seccion__titulo", texto: vigente ? "Actualizar presupuesto" : "Tu presupuesto" }),
       vigente ? crear("p", { clase: "texto-secundario", texto: `Vigente: ${formatearMxn(vigente.amount_mxn)}. Al enviar uno nuevo, el anterior queda reemplazado.` }) : null,
       crear("div", { clase: "filtros__fila" }, [campos.monto, campos.fecha]),
       campos.detalle,
       aviso,
       crear("div", { clase: "acciones" }, [
-        enlace(`/artesano/chat/${solicitud.id}`, { clase: "boton boton--secundario boton--icono", attrs: { "aria-label": "Abrir el chat con el cliente" } }, [icono("chat")]),
+        enlace(`/artesano/chat/${solicitud.id}`, { clase: "boton boton--secundario boton--chico", texto: "Abrir chat con el cliente" }),
         enviar,
       ]),
     ],

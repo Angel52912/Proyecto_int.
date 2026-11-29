@@ -20,7 +20,7 @@ describe("backend completo (0019 y 0020)", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /** Taller publicado con colonia única (y nombre indicado). */
   async function taller(/** @type {string} */ colonia, /** @type {Record<string, unknown>} */ extra = {}) {

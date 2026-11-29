@@ -100,7 +100,7 @@ function pintar({ pedido, solicitud }) {
 
   const listo =
     pedido.phase === 4
-      ? crearBoton("Marcar listo para entrega", {
+      ? crearBoton("Marcar listo y avisar", {
           variante: "cenote",
           icono: "check",
           alHacerClic: async () => {
@@ -156,11 +156,12 @@ function pintar({ pedido, solicitud }) {
         },
       },
     },
-    [entradaFoto, marco, errorFoto, opciones, nota, aviso, crear("div", { clase: "acciones acciones--columna" }, [listo, guardar])],
+    [entradaFoto, marco, errorFoto, opciones, nota, aviso, crear("div", { clase: "acciones acciones--columna" }, pedido.phase === 4 ? [listo] : [guardar])],
   );
 
   raiz.append(
     crear("p", { clase: "texto-secundario", texto: `${NOMBRE_SERVICIO[/** @type {"repair" | "cleaning"} */ (solicitud?.service_type)] ?? "Pedido"} de ${solicitud?.counterpart?.full_name ?? "cliente"} · Fase ${pedido.phase} de 4` }),
+    crear("p", { clase: "texto-secundario", texto: "Avanza de una en una; para corregir, elige otra fase y escribe por qué. La foto es obligatoria." }),
     formulario,
   );
   return raiz;

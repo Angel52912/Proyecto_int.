@@ -27,9 +27,9 @@ test("la dirección no repite la colonia", () => {
 test("pantalla vacía con título, frase y acción", () => {
   const boton = document.createElement("a");
   boton.textContent = "Buscar taller";
-  const vacio = crearVacio("Pide una cotización.", boton, { icono: "chat", titulo: "Aún no tienes conversaciones" });
+  const vacio = crearVacio("Pide un presupuesto.", boton, { icono: "chat", titulo: "Aún no tienes conversaciones" });
   expect(vacio.querySelector(".estado-vacio__titulo")?.textContent).toBe("Aún no tienes conversaciones");
-  expect(vacio.textContent).toContain("Pide una cotización.");
+  expect(vacio.textContent).toContain("Pide un presupuesto.");
   expect(vacio.lastElementChild).toBe(boton);
 });
 

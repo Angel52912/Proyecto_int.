@@ -1,4 +1,4 @@
-// 10 · Pedir cotización (CU-03), nuevo front: 3 pasos cortos con barra de avance (servicio, fotos y nota) y
+// 10 · Pedir presupuesto (CU-03), nuevo front: 3 pasos cortos con barra de avance (servicio, fotos y nota) y
 // Enviar al final. Todo vive en un solo formulario; cada paso es un fieldset que se muestra a la vez.
 import { api as apiMapa } from "../../map/index.js";
 import { comprimirImagen } from "../../../lib/imagen.js";
@@ -13,6 +13,9 @@ import { mensajeDeError } from "../../../ui/mensajes.js";
 import { api } from "../index.js";
 import { MAX_DESCRIPCION, MAX_FOTOS_SOLICITUD } from "../../../../../apis/api-mixanab/requests/validar.js";
 import { mostrarAvisoFlotante } from "../../../ui/aviso-flotante.js";
+
+/** Título visible del formulario: terminología coherente con presupuestos (S8). */
+export const TITULO_SOLICITAR = "Pedir presupuesto";
 
 // UI: varias opciones marcables; el contrato sigue enviando un solo service_type (el primero compatible del taller).
 const SERVICIOS_FORMULARIO = Object.freeze([
@@ -59,8 +62,10 @@ function crearFormulario(taller) {
   const fotos = [];
   /** @type {string | null} */
   let borradorId = null;
+  const primerServicio = taller.services[0];
   /** @type {Set<string>} */
-  const seleccionados = new Set(taller.services[0] ? [taller.services[0]] : []);
+  const seleccionados = new Set(primerServicio ? [primerServicio] : []);
+  const etiquetaServicio = SERVICIOS_FORMULARIO.find((s) => s.id === primerServicio || s.api === primerServicio)?.texto ?? primerServicio ?? "";
 
   const rejilla = crear("div", { clase: "solicitar__fotos" });
   const contadorFotos = crear("span", { clase: "solicitar__contador-fotos", texto: `0/${MAX_FOTOS_SOLICITUD}` });
@@ -152,11 +157,11 @@ function crearFormulario(taller) {
     })
   );
   const contador = crear("span", { clase: "texto-secundario contador", texto: `0/${MAX_DESCRIPCION}` });
+  const errorGeneral = crear("div", { attrs: { "aria-live": "assertive" } });
   descripcion.addEventListener("input", () => {
     contador.textContent = `${descripcion.value.length}/${MAX_DESCRIPCION}`;
+    errorGeneral.replaceChildren();
   });
-
-  const errorGeneral = crear("div", { attrs: { "aria-live": "assertive" } });
   const enviar = crearBoton("Enviar solicitud", { tipo: "submit", icono: "enviar" });
   /** @param {string} texto */
   const textoBoton = (texto) => {
@@ -209,7 +214,7 @@ function crearFormulario(taller) {
   const secciones = [
     crear("fieldset", { clase: "campo solicitar__seccion" }, [
       crear("legend", { clase: "solicitar__leyenda", texto: "¿Qué servicio necesitas?" }),
-      crear("p", { clase: "solicitar__ayuda", texto: "Puedes elegir más de uno." }),
+      crear("p", { clase: "solicitar__ayuda", texto: `Ya seleccionamos ${etiquetaServicio} porque es el servicio principal del taller. Puedes elegir otro.` }),
       crear("div", { clase: "chips solicitar__servicios", attrs: { role: "group", "aria-label": "Tipo de servicio (puedes elegir varios)" } }, chips),
       errorServicios,
     ]),
@@ -287,7 +292,7 @@ function crearFormulario(taller) {
 /** @param {import("../../../router.js").Contexto} contexto */
 export async function renderSolicitar({ params }) {
   const contenido = crear("div", { clase: "solicitar__contenido" });
-  const pantalla = crearPantalla({ titulo: "Pedir cotización", volver: `/taller/${params.tallerId}`, clase: "solicitar" }, [contenido]);
+  const pantalla = crearPantalla({ titulo: TITULO_SOLICITAR, volver: `/taller/${params.tallerId}`, clase: "solicitar" }, [contenido]);
   cargarEn(contenido, () => apiMapa.getWorkshopProfile(params.tallerId), crearFormulario, {
     not_found: "Este taller ya no está disponible.",
     invalid_input: "Este taller ya no está disponible.",

@@ -16,7 +16,7 @@ describe("reseñas y calificación (CU-06)", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /**
    * Orden con el estado indicado. Con `base` reutiliza el artesano y el taller (para varias reseñas del mismo taller).

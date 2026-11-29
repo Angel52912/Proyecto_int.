@@ -16,7 +16,7 @@ describe("fases del pedido (CU-05)", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /** Cliente, artesano, taller y una orden `in_progress` en la fase indicada. */
   const escenario = (fase = 1) => crearEscenarioPedido(c, { fase });

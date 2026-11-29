@@ -854,7 +854,6 @@ a.boton-texto {
 .tarjeta {
   border-color: var(--color-borde);
   background: var(--color-superficie);
-  box-shadow: var(--sombra-1);
 }
 
 .tarjeta--enlace,
@@ -877,7 +876,7 @@ a.boton-texto {
 
 @media (hover: hover) {
   .tarjeta--enlace:hover {
-    box-shadow: var(--sombra-2);
+    border-color: var(--color-borde-fuerte);
   }
 }
 

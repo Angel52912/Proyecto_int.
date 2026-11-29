@@ -16,7 +16,7 @@ describe("submit_request y cancel_request", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /** @param {"draft" | "open" | "quoted" | "accepted" | "declined" | "cancelled"} [status] */
   const escenario = (status = "draft") => crearEscenarioSolicitud(c, status);

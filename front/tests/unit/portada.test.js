@@ -17,17 +17,20 @@ describe("portada pública y adaptación PC", () => {
     reiniciarSimulacion();
   });
 
-  test("muestra marca, eslogan, inicio de sesión y acceso simulado", () => {
+  test("muestra marca, eslogan, explicación, inicio de sesión y accesos de demo", () => {
     const pantalla = /** @type {HTMLElement} */ (renderPortada());
     expect(pantalla.classList.contains("portada")).toBe(true);
     expect(pantalla.querySelector(".acceso__marca")?.textContent).toContain("MiXanab");
     expect(pantalla.querySelector(".portada__eslogan")?.textContent).toBe("No lo tires, restáuralo.");
+    expect(pantalla.textContent).toContain("En 3 pasos: elige un taller, describe el daño y paga al recoger.");
     const enlaces = [...pantalla.querySelectorAll("a")];
-    expect(enlaces).toHaveLength(2);
+    expect(enlaces).toHaveLength(3);
     expect(enlaces[0].getAttribute("href")).toBe("#/acceso");
     expect(enlaces[0].textContent).toBe("Iniciar sesión");
     expect(enlaces[1].getAttribute("href")).toBe("#/simulacion");
     expect(enlaces[1].classList.contains("portada__simulado")).toBe(true);
+    expect(enlaces[2].getAttribute("href")).toBe("#/mapa");
+    expect(enlaces[2].textContent).toBe("Explorar talleres (demo)");
   });
 
   test("las rutas de inicio son públicas", () => {

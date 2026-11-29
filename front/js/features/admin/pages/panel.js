@@ -64,7 +64,7 @@ function pintar(panel) {
       [
         ["Total", s.total],
         ["Abiertas", s.open],
-        ["Cotizadas", s.quoted],
+        ["Presupuestos enviados", s.quoted],
         ["Aceptadas", s.accepted],
         ["Canceladas", s.cancelled],
       ],

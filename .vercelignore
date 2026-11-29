@@ -1,0 +1,11 @@
+# Solo se sube lo que necesita el build. El sitio publicado sale de dist/, no de estos archivos.
+.env
+.env.*
+!.env.example
+back/supabase/
+back/tests/
+docs/
+front/tests/
+coverage/
+.claude/
+dist/

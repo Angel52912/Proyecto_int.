@@ -15,7 +15,7 @@ describe("workshop-photos: lectura del dueño (0022)", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   async function conArchivo() {
     const artesano = await usuarioConRol("craftsman");

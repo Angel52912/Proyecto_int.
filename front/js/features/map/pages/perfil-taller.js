@@ -1,4 +1,4 @@
-// 09 · Perfil del taller (CU-02): calificación, servicios, horario, precio "desde", trabajos recientes y Solicitar cotización.
+// 09 · Perfil del taller (CU-02): calificación, servicios, horario, precio "desde", trabajos recientes y Solicitar presupuesto.
 import { api as apiSolicitudes } from "../../requests/index.js";
 import { estadoDeHoy, urlComoLlegar } from "../../orders/pages/recoger.js";
 import { crear, enlace } from "../../../ui/dom.js";
@@ -164,7 +164,7 @@ function pintarPerfil(taller) {
 
   const accionesRapidas = crearAccionesRapidas(taller);
   const acciones = crear("div", { clase: "acciones perfil-taller__acciones" }, [
-    enlace(`/solicitar/${taller.id}`, { clase: "boton boton--bloque" }, [crear("span", { texto: "Solicitar cotización" })]),
+    enlace(`/solicitar/${taller.id}`, { clase: "boton boton--bloque" }, [crear("span", { texto: "Solicitar presupuesto" })]),
   ]);
   // Columna derecha en escritorio; en móvil sigue siendo un bloque más de la hoja.
   const lateral = crear("div", { clase: "seccion perfil-taller__lateral" }, [crearPrecio(taller), crearHorario(taller), acciones]);

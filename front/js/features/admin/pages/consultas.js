@@ -51,7 +51,7 @@ export function renderSolicitudesAdmin() {
       [
         { texto: "Todas", valor: "" },
         { texto: "Abiertas", valor: "open" },
-        { texto: "Cotizadas", valor: "quoted" },
+        { texto: "Presupuestos enviados", valor: "quoted" },
         { texto: "Aceptadas", valor: "accepted" },
         { texto: "Rechazadas", valor: "declined" },
         { texto: "Canceladas", valor: "cancelled" },

@@ -24,18 +24,23 @@ export function versionEscrita(texto = readFileSync(SW, "utf8")) {
   return PATRON_VERSION.exec(texto)?.[1] ?? "";
 }
 
-/** @returns {string} `mixanab-ui-` + 10 caracteres del sha256 de la interfaz. */
-export function calcularVersion() {
+/**
+ * @param {string} [raiz] carpeta desde la que se leen los archivos (por defecto, el repositorio).
+ * @param {string} [archivoBloqueo] package-lock.json a usar (dist/ no lo copia).
+ * @returns {string} `mixanab-ui-` + 10 caracteres del sha256 de la interfaz.
+ */
+export function calcularVersion(raiz = RAIZ, archivoBloqueo = join(raiz, "package-lock.json")) {
   const hash = createHash("sha256");
-  for (const ruta of rutasInterfaz()) {
+  const textoSW = readFileSync(join(raiz, "sw.js"), "utf8");
+  for (const ruta of rutasInterfaz(textoSW)) {
     if (ruta.startsWith("front/js/vendor/")) continue;
-    let contenido = readFileSync(join(RAIZ, ruta));
+    let contenido = readFileSync(join(raiz, ruta));
     // Texto con saltos de línea normalizados: Git en Windows puede dejar CRLF y en Mac/Linux LF,
     // y la versión debe salir igual para todo el equipo.
     if (!BINARIO.test(ruta)) contenido = Buffer.from(contenido.toString("utf8").replace(/\r\n/g, "\n"), "utf8");
     hash.update(ruta).update("\0").update(contenido).update("\0");
   }
-  const bloqueo = JSON.parse(readFileSync(join(RAIZ, "package-lock.json"), "utf8"));
+  const bloqueo = JSON.parse(readFileSync(archivoBloqueo, "utf8"));
   for (const dep of DEPENDENCIAS) hash.update(`${dep}@${bloqueo.packages?.[`node_modules/${dep}`]?.version ?? "?"}\0`);
   return `mixanab-ui-${hash.digest("hex").slice(0, 10)}`;
 }

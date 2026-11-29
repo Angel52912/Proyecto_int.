@@ -17,7 +17,7 @@ describe("fotos de perfil (bucket avatars)", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   const subir = (/** @type {string} */ ruta) => intentar(c, "insert into storage.objects (bucket_id, name) values ('avatars', $1) returning id", [ruta]);
   const leer = (/** @type {string} */ ruta) => intentar(c, "select id from storage.objects where bucket_id = 'avatars' and name = $1", [ruta]);

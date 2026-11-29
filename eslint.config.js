@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  { ignores: ["node_modules/**", "front/js/vendor/**", "back/supabase/**", "coverage/**"] },
+  { ignores: ["node_modules/**", "dist/**", "front/js/vendor/**", "back/supabase/**", "coverage/**"] },
   js.configs.recommended,
   {
     files: ["front/js/**/*.js", "apis/**/*.js", "sw.js"],

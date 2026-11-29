@@ -16,7 +16,7 @@ describe("request_photos y Storage", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /**
    * Escenario base: cliente, artesano dueño y una solicitud con el estado indicado.

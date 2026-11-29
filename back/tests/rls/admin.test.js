@@ -19,7 +19,7 @@ describe("administración (CU-08)", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol @param {string} [nombre] */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /** Llama a una función de public como el usuario actual. */
   const llamar = (/** @type {string} */ funcion, /** @type {unknown[]} */ args = []) =>
