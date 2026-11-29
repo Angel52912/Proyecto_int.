@@ -23,10 +23,12 @@ beforeEach(() => {
 describe("avisos", () => {
   test("texto y destino según el tipo", () => {
     expect(textoDelAviso({ type: "quote_received", payload: { quote_id: "q1" } })).toMatchObject({ titulo: "Te enviaron un presupuesto", ruta: "/presupuesto/q1" });
+    expect(textoDelAviso({ type: "quote_received", payload: { quote_id: "q1" } }).detalle).toBe("Toca para revisar el presupuesto y decidir si lo aceptas.");
     expect(textoDelAviso({ type: "order_ready", payload: { order_id: "o1" } }).ruta).toBe("/pedido/o1/recoger");
+    expect(textoDelAviso({ type: "order_ready", payload: { order_id: "o1" } }).detalle).toBe("Toca para ver tu PIN o QR y recogerlo.");
     expect(textoDelAviso({ type: "order_delivered", payload: { order_id: "o1" } }).ruta).toBe("/pedido/o1/calificar");
-    expect(textoDelAviso({ type: "order_phase_changed", payload: { order_id: "o1", phase: 2, corrected: false } }).detalle).toBe("Ahora está en Desinfección / pretratamiento.");
-    expect(textoDelAviso({ type: "order_phase_changed", payload: { phase: 3, corrected: true } }).detalle).toMatch(/^Se corrigió la fase/);
+    expect(textoDelAviso({ type: "order_phase_changed", payload: { order_id: "o1", phase: 2, corrected: false } }).detalle).toBe("Toca para ver la fase: Ahora está en Desinfección / pretratamiento.");
+    expect(textoDelAviso({ type: "order_phase_changed", payload: { phase: 3, corrected: true } }).detalle).toBe("Toca para ver la fase: Se corrigió la fase: ahora está en Limpieza / reparación.");
     expect(textoDelAviso({ type: "request_received", payload: { request_id: "r1" } }).ruta).toBe("/artesano/chat/r1");
     expect(textoDelAviso({ type: "review_received", payload: { rating: 1 } }).detalle).toBe("Te calificaron con 1 estrella.");
     expect(textoDelAviso({ type: "workshop_suspended", payload: {} }).ruta).toBe("/artesano/taller");

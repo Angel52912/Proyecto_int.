@@ -91,11 +91,16 @@ beforeAll(async () => {
 });
 
 test("pedido completo por las pantallas: solicitud → chat → presupuesto → fases → entrega → calificación", async () => {
-  // 1) Cliente: solicita una cotización con foto y descripción.
+  // 1) Cliente: solicita un presupuesto con foto y descripción; el error se limpia al corregir.
   comoCliente();
   await ir(`/solicitar/${sim.ID_TALLER_SIMULADO}`);
+  expect(texto()).toContain("Ya seleccionamos");
   adjuntarFoto("#fotos-calzado");
+  escribir("#descripcion", "cor");
+  await enviarFormulario(".solicitar__formulario");
+  expect(texto()).toContain("Describe el problema con al menos 5 letras.");
   escribir("#descripcion", "La suela izquierda está despegada y el cuero tiene manchas de agua.");
+  expect(texto()).not.toContain("Describe el problema con al menos 5 letras.");
   await enviarFormulario(".solicitar__formulario");
   const chatCliente = await esperarRuta("/chat/");
   const solicitudId = chatCliente.split("/")[2];
@@ -135,7 +140,9 @@ test("pedido completo por las pantallas: solicitud → chat → presupuesto → 
     expect((await pedidos.getOrder(pedidoId)).phase).toBe(fase);
   }
   expect(ultimoAviso()).toContain("Fase actualizada");
-  boton("Marcar listo para entrega").click();
+  expect(texto()).toContain("Avanza de una en una; para corregir, elige otra fase y escribe por qué. La foto es obligatoria.");
+  expect(texto()).not.toContain("Guardar y notificar");
+  boton("Marcar listo y avisar").click();
   await esperar(30);
   expect((await pedidos.getOrder(pedidoId)).status).toBe("ready");
   expect(ultimoAviso()).toContain("está listo");
