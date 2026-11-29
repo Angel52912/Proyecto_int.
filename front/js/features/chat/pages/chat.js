@@ -45,7 +45,7 @@ function pintarConversacion(rol, solicitud, pantalla) {
     crearTarjeta: (m) =>
       crearTarjetaPresupuesto(/** @type {string} */ (m.quote_id), {
         ruta: (p) => (esCliente ? `/presupuesto/${p.id}` : p.status === "sent" ? `/artesano/solicitud/${solicitud.id}` : null),
-        textoBoton: esCliente ? "Ver presupuesto" : "Rectificar presupuesto",
+        textoBoton: esCliente ? "Ver presupuesto" : "Actualizar presupuesto",
         responder: esCliente,
       }),
   });
@@ -54,7 +54,7 @@ function pintarConversacion(rol, solicitud, pantalla) {
   const acciones = crear("div", { clase: "chat-solicitud__acciones" });
   const avisoAccion = crear("p", { clase: "campo__error", attrs: { "aria-live": "polite" } });
   if (esCliente && (solicitud.status === "open" || solicitud.status === "quoted")) {
-    // A2: cancelar solicitud (solo abierta o cotizada).
+    // A2: cancelar solicitud (solo abierta o con presupuesto enviado).
     acciones.append(
       crear("button", {
         clase: "boton-texto",
@@ -81,7 +81,7 @@ function pintarConversacion(rol, solicitud, pantalla) {
     );
   }
   if (!esCliente && (solicitud.status === "open" || solicitud.status === "quoted")) {
-    acciones.append(enlace(`/artesano/solicitud/${solicitud.id}`, { clase: "boton-texto", texto: solicitud.status === "quoted" ? "Rectificar presupuesto" : "Enviar presupuesto" }));
+    acciones.append(enlace(`/artesano/solicitud/${solicitud.id}`, { clase: "boton-texto", texto: solicitud.status === "quoted" ? "Actualizar presupuesto" : "Enviar presupuesto" }));
   }
   if (solicitud.status === "accepted") {
     apiPedidos

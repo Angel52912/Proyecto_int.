@@ -23,7 +23,7 @@ export const ESTADO_ORDEN = Object.freeze({
 export const ESTADO_SOLICITUD = Object.freeze({
   draft: { texto: "Borrador", tono: "neutra" },
   open: { texto: "Nueva", tono: "miel" },
-  quoted: { texto: "Cotizada", tono: "cenote" },
+  quoted: { texto: "Presupuesto enviado", tono: "cenote" },
   accepted: { texto: "Aceptada", tono: "exito" },
   declined: { texto: "Rechazada", tono: "error" },
   cancelled: { texto: "Cancelada", tono: "error" },
