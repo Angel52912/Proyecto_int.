@@ -18,7 +18,7 @@ describe("workshop_photos y Storage", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /**
    * @param {string} owner
@@ -120,7 +120,7 @@ describe("workshop_photos y Storage", () => {
         `${borrador}/${UUID_A}`,
       ]);
       await actuarComo(c, cliente);
-      const sel = await intentar(c, "select workshop_id from public.workshop_photos");
+      const sel = await intentar(c, "select workshop_id from public.workshop_photos where workshop_id = any($1::uuid[])", [[publicado, borrador]]);
       expect(sel.rows).toEqual([{ workshop_id: publicado }]);
       expect((await insertarFoto(publicado, "work", UUID_B)).error?.code).toBe(PERMISO_DENEGADO);
       expect((await intentar(c, "delete from public.workshop_photos")).rowCount).toBe(0);

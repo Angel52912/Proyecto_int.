@@ -18,7 +18,7 @@ describe("auditoría 0018", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /** Taller publicado con colonia única, y un cliente. */
   async function escenario() {

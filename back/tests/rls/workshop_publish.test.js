@@ -17,7 +17,7 @@ describe("publicar taller", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /** Artesano con taller completo (borrador). */
   async function artesanoConTallerCompleto() {
@@ -37,7 +37,8 @@ describe("publicar taller", () => {
     const r = await intentar(c, "select public.publish_my_workshop() as r");
     expect(r.rows[0].r).toEqual({ published: true, missing: [] });
     await actuarComo(c, cliente);
-    expect((await intentar(c, "select id from public.workshops")).rows).toHaveLength(1);
+    const visibles = await intentar(c, "select id from public.workshops where owner_id = $1", [uid]);
+    expect(visibles.rows).toHaveLength(1);
   });
 
   test("A1: taller incompleto no se publica y devuelve los campos faltantes", async () => {
@@ -50,7 +51,7 @@ describe("publicar taller", () => {
       published: false,
       missing: ["address", "colonia", "location", "services", "hours", "price_from"],
     });
-    const taller = await intentar(c, "select published from public.workshops");
+    const taller = await intentar(c, "select published from public.workshops where owner_id = $1", [uid]);
     expect(taller.rows).toEqual([{ published: false }]);
   });
 

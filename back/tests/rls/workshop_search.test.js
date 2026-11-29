@@ -18,7 +18,7 @@ describe("búsqueda de talleres (CU-02)", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /**
    * Inserta un taller como superusuario. `colonia` único por prueba para aislar los resultados de otros datos.

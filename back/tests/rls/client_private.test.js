@@ -16,7 +16,7 @@ describe("client_private", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   test("el cliente hace CRUD de sus propios datos", async () => {
     const uid = await usuarioConRol("client");

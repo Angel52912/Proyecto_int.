@@ -16,7 +16,7 @@ describe("PIN de entrega (CU-06)", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /** Cliente, artesano, taller y una orden con el estado indicado (fase 4). */
   const escenario = (status = "ready") => crearEscenarioPedido(c, { fase: 4, statusOrden: status });

@@ -16,7 +16,7 @@ describe("messages, notifications y Realtime", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /** @param {"draft" | "open" | "quoted" | "accepted" | "declined" | "cancelled"} [status] */
   const escenario = (status = "open") => crearEscenarioSolicitud(c, status);

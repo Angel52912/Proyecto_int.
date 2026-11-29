@@ -17,7 +17,7 @@ describe("quotes y orders: RLS", () => {
   });
 
   /** @param {"client" | "craftsman" | "admin" | null} rol */
-  const usuarioConRol = crearUsuarioFactory(c);
+  const usuarioConRol = crearUsuarioFactory(() => c);
 
   /** Solicitud aceptada con su presupuesto y su orden, más usuarios ajenos de cada rol. */
   async function escenario() {
