@@ -59,8 +59,10 @@ function crearFormulario(taller) {
   const fotos = [];
   /** @type {string | null} */
   let borradorId = null;
+  const primerServicio = taller.services[0];
   /** @type {Set<string>} */
-  const seleccionados = new Set(taller.services[0] ? [taller.services[0]] : []);
+  const seleccionados = new Set(primerServicio ? [primerServicio] : []);
+  const etiquetaServicio = SERVICIOS_FORMULARIO.find((s) => s.id === primerServicio || s.api === primerServicio)?.texto ?? primerServicio ?? "";
 
   const rejilla = crear("div", { clase: "solicitar__fotos" });
   const contadorFotos = crear("span", { clase: "solicitar__contador-fotos", texto: `0/${MAX_FOTOS_SOLICITUD}` });
@@ -152,11 +154,11 @@ function crearFormulario(taller) {
     })
   );
   const contador = crear("span", { clase: "texto-secundario contador", texto: `0/${MAX_DESCRIPCION}` });
+  const errorGeneral = crear("div", { attrs: { "aria-live": "assertive" } });
   descripcion.addEventListener("input", () => {
     contador.textContent = `${descripcion.value.length}/${MAX_DESCRIPCION}`;
+    errorGeneral.replaceChildren();
   });
-
-  const errorGeneral = crear("div", { attrs: { "aria-live": "assertive" } });
   const enviar = crearBoton("Enviar solicitud", { tipo: "submit", icono: "enviar" });
   /** @param {string} texto */
   const textoBoton = (texto) => {
@@ -209,7 +211,7 @@ function crearFormulario(taller) {
   const secciones = [
     crear("fieldset", { clase: "campo solicitar__seccion" }, [
       crear("legend", { clase: "solicitar__leyenda", texto: "¿Qué servicio necesitas?" }),
-      crear("p", { clase: "solicitar__ayuda", texto: "Puedes elegir más de uno." }),
+      crear("p", { clase: "solicitar__ayuda", texto: `Ya seleccionamos ${etiquetaServicio} porque es el servicio principal del taller. Puedes elegir otro.` }),
       crear("div", { clase: "chips solicitar__servicios", attrs: { role: "group", "aria-label": "Tipo de servicio (puedes elegir varios)" } }, chips),
       errorServicios,
     ]),
