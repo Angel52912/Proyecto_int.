@@ -23,11 +23,11 @@ export function textoDelAviso({ type, payload }) {
     case "request_received":
       return { titulo: "Nueva solicitud", detalle: "Toca para revisar la solicitud y enviar un presupuesto.", ruta: p.request_id ? `/artesano/chat/${p.request_id}` : null, icono: "solicitudes" };
     case "request_cancelled":
-      return { titulo: "Solicitud cancelada", detalle: "El cliente canceló su solicitud.", ruta: p.request_id ? `/artesano/chat/${p.request_id}` : null, icono: "cerrar" };
+      return { titulo: "Solicitud cancelada", detalle: "Toca para ver el chat de la solicitud cancelada.", ruta: p.request_id ? `/artesano/chat/${p.request_id}` : null, icono: "cerrar" };
     case "quote_received":
       return { titulo: "Te enviaron un presupuesto", detalle: "Toca para revisar el presupuesto y decidir si lo aceptas.", ruta: p.quote_id ? `/presupuesto/${p.quote_id}` : null, icono: "dinero" };
     case "quote_accepted":
-      return { titulo: "Presupuesto aceptado", detalle: "El cliente aceptó; ya puedes empezar el pedido.", ruta: p.order_id ? `/artesano/pedido/${p.order_id}` : null, icono: "check" };
+      return { titulo: "Presupuesto aceptado", detalle: "Toca para ver el pedido y empezar el trabajo.", ruta: p.order_id ? `/artesano/pedido/${p.order_id}` : null, icono: "check" };
     case "quote_rejected":
       return { titulo: "Presupuesto rechazado", detalle: "Toca para enviar un nuevo presupuesto desde el chat.", ruta: p.request_id ? `/artesano/chat/${p.request_id}` : null, icono: "dinero" };
     case "order_created":
@@ -43,13 +43,13 @@ export function textoDelAviso({ type, payload }) {
       return { titulo: "Pedido entregado", detalle: "Toca para calificar al taller.", ruta: p.order_id ? `/pedido/${p.order_id}/calificar` : null, icono: "estrella" };
     case "review_received": {
       const estrellas = Number(p.rating);
-      const detalle = Number.isInteger(estrellas) ? `Te calificaron con ${estrellas} ${estrellas === 1 ? "estrella" : "estrellas"}.` : "Un cliente calificó tu trabajo.";
-      return { titulo: "Nueva calificación", detalle, ruta: "/artesano/perfil", icono: "estrella" };
+      const calificacion = Number.isInteger(estrellas) ? `Te calificaron con ${estrellas} ${estrellas === 1 ? "estrella" : "estrellas"}.` : "Un cliente calificó tu trabajo.";
+      return { titulo: "Nueva calificación", detalle: `Toca para ver tu calificación en el perfil. ${calificacion}`, ruta: "/artesano/perfil", icono: "estrella" };
     }
     case "workshop_suspended":
-      return { titulo: "Tu taller fue suspendido", detalle: "No aparece en las búsquedas. Escríbenos si crees que es un error.", ruta: "/artesano/taller", icono: "escudo" };
+      return { titulo: "Tu taller fue suspendido", detalle: "Toca para revisar tu taller: no aparece en búsquedas. Escríbenos si crees que es un error.", ruta: "/artesano/taller", icono: "escudo" };
     case "workshop_reactivated":
-      return { titulo: "Tu taller está activo de nuevo", detalle: "Ya aparece en las búsquedas.", ruta: "/artesano/taller", icono: "escudo" };
+      return { titulo: "Tu taller está activo de nuevo", detalle: "Toca para confirmar que tu taller vuelve a aparecer en búsquedas.", ruta: "/artesano/taller", icono: "escudo" };
     default:
       return { titulo: "Aviso", detalle: "Tienes una novedad.", ruta: null, icono: "campana" };
   }

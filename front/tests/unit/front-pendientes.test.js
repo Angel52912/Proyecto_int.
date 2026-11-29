@@ -30,9 +30,31 @@ describe("avisos", () => {
     expect(textoDelAviso({ type: "order_phase_changed", payload: { order_id: "o1", phase: 2, corrected: false } }).detalle).toBe("Toca para ver la fase: Ahora está en Desinfección / pretratamiento.");
     expect(textoDelAviso({ type: "order_phase_changed", payload: { phase: 3, corrected: true } }).detalle).toBe("Toca para ver la fase: Se corrigió la fase: ahora está en Limpieza / reparación.");
     expect(textoDelAviso({ type: "request_received", payload: { request_id: "r1" } }).ruta).toBe("/artesano/chat/r1");
-    expect(textoDelAviso({ type: "review_received", payload: { rating: 1 } }).detalle).toBe("Te calificaron con 1 estrella.");
+    expect(textoDelAviso({ type: "review_received", payload: { rating: 1 } }).detalle).toBe("Toca para ver tu calificación en el perfil. Te calificaron con 1 estrella.");
     expect(textoDelAviso({ type: "workshop_suspended", payload: {} }).ruta).toBe("/artesano/taller");
     expect(textoDelAviso({ type: "desconocido", payload: {} })).toMatchObject({ titulo: "Aviso", ruta: null });
+  });
+
+  test("todo aviso con destino dice qué hacer con Toca para", () => {
+    const casos = [
+      ["request_received", { request_id: "r1" }],
+      ["request_cancelled", { request_id: "r1" }],
+      ["quote_received", { quote_id: "q1" }],
+      ["quote_accepted", { order_id: "o1" }],
+      ["quote_rejected", { request_id: "r1" }],
+      ["order_created", { order_id: "o1" }],
+      ["order_phase_changed", { order_id: "o1", phase: 2 }],
+      ["order_ready", { order_id: "o1" }],
+      ["order_delivered", { order_id: "o1" }],
+      ["review_received", { rating: 5 }],
+      ["workshop_suspended", {}],
+      ["workshop_reactivated", {}],
+    ];
+    for (const [type, payload] of casos) {
+      const aviso = textoDelAviso({ type, payload });
+      expect(aviso.ruta).not.toBeNull();
+      expect(aviso.detalle.startsWith("Toca para")).toBe(true);
+    }
   });
 
   test("contador de la campana", () => {

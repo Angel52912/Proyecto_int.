@@ -11,7 +11,7 @@ import { esCorreccion } from "../../js/features/orders/pages/actualizar-fase.js"
 import { elementosDePedidos } from "../../js/features/orders/pages/pedidos.js";
 import { crearPasos, estadosDePasos, textoDeAvance } from "../../js/features/orders/pasos.js";
 import { saludoPorHora } from "../../js/features/map/pages/inicio.js";
-import { textoFaltante } from "../../js/features/requests/pages/solicitar.js";
+import { TITULO_SOLICITAR, textoFaltante } from "../../js/features/requests/pages/solicitar.js";
 import { textoHorarioHoy, urlComoLlegar } from "../../js/features/orders/pages/recoger.js";
 import { lineaDeTiempo } from "../../js/features/orders/pages/seguimiento.js";
 import { columnasDelTablero, textoEntrega } from "../../js/features/orders/pages/tablero.js";
@@ -202,6 +202,11 @@ describe("tablero (CU-05)", () => {
 });
 
 describe("solicitar presupuesto (CU-03)", () => {
+  test("el título usa presupuesto, no cotización", () => {
+    expect(TITULO_SOLICITAR).toBe("Pedir presupuesto");
+    expect(TITULO_SOLICITAR).not.toMatch(/cotizaci[oó]n/i);
+  });
+
   test("dice qué falta para enviar", () => {
     expect(textoFaltante({ fotos: 0, texto: "" })).toBe("Falta agregar una foto y describir el problema.");
     expect(textoFaltante({ fotos: 2, texto: "  " })).toBe("Falta describir el problema.");
