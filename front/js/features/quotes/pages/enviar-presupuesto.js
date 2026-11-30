@@ -62,14 +62,15 @@ function crearCampo(id, etiqueta, control, iconoNombre) {
 }
 
 /**
- * Mueve el error de un campo al contenedor con altura reservada, sin cambiar su id ni su aria.
+ * Agrupa error y aviso de un campo en un contenedor de una sola línea, sin cambiar ids ni aria.
  * @param {HTMLElement} campo
  */
-function reservarError(campo) {
-  const error = campo.querySelector(".campo__error");
-  if (!error || error.parentElement?.classList.contains("enviar-presupuesto__mensaje")) return;
-  error.remove();
-  campo.append(crear("div", { clase: "enviar-presupuesto__mensaje" }, [error]));
+function reservarMensajes(campo) {
+  const mensajes = Array.from(campo.children).filter((hijo) => hijo.classList.contains("campo__error") || hijo.classList.contains("campo__limite"));
+  if (mensajes.length === 0) return;
+  const contenedor = crear("div", { clase: "enviar-presupuesto__mensaje" });
+  campo.append(contenedor);
+  for (const mensaje of mensajes) contenedor.append(mensaje);
 }
 
 /** @param {{ solicitud: any, vigente: any | null }} datos */
@@ -102,10 +103,7 @@ function pintar({ solicitud, vigente }) {
   }
 
   const { campo: campoMonto, input: monto } = crearPriceInput({ id: "monto", etiqueta: "Costo (MXN)", valor: vigente ? String(vigente.amount_mxn) : "", placeholder: "450", requerido: true });
-  // El aviso de límite va a todo el ancho debajo de la fila: no parte el texto en dos columnas.
-  const limitePrecio = /** @type {HTMLElement | null} */ (campoMonto.querySelector(".campo__limite"));
-  limitePrecio?.remove();
-  reservarError(campoMonto);
+  reservarMensajes(campoMonto);
   const fecha = /** @type {HTMLInputElement} */ (crear("input", { attrs: { class: "enviar-presupuesto__fecha", type: "date", min: fechaDeHoy(), required: true } }));
   const detalle = /** @type {HTMLTextAreaElement} */ (crear("textarea", { attrs: { rows: 4, maxlength: 1500, placeholder: "Ej. Cambio de suela de cuero, costura reforzada y limpieza con nutrición." } }));
   if (vigente) {
@@ -117,7 +115,6 @@ function pintar({ solicitud, vigente }) {
 
   const campoFecha = crearCampo("fecha", "Entrega", fecha, "calendario");
   const fila = crear("div", { clase: "enviar-presupuesto__fila" }, [campoMonto, campoFecha]);
-  const filaMensajes = crear("div", { clase: "enviar-presupuesto__fila-mensajes" }, [limitePrecio]);
   const campos = { monto: campoMonto, fecha: campoFecha, detalle: crearCampo("detalle", "Detalle del trabajo", detalle) };
   validarEnVivo({ monto, fecha, detalle }, () => validarFormularioPresupuesto({ monto: monto.value, fecha: fecha.value, detalle: detalle.value }).errores);
 
@@ -160,7 +157,6 @@ function pintar({ solicitud, vigente }) {
       crear("h2", { clase: "seccion__titulo", texto: vigente ? "Actualizar presupuesto" : "Tu presupuesto" }),
       vigente ? crear("p", { clase: "texto-secundario", texto: `Vigente: ${formatearMxn(vigente.amount_mxn)}. Al enviar uno nuevo, el anterior queda reemplazado.` }) : null,
       fila,
-      filaMensajes,
       campos.detalle,
       aviso,
       crear("div", { clase: "acciones" }, [

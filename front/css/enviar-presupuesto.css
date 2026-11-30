@@ -22,55 +22,100 @@
   min-height: 96px;
 }
 
-/* Costo y Entrega: misma fila, misma altura de control y espacio reservado para mensajes. */
+/* Costo y Entrega: filas idénticas (etiqueta / input / mensaje) en un grid de dos columnas. */
 .enviar-presupuesto__fila {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   align-items: start;
   gap: var(--espacio-2);
 }
 
 .enviar-presupuesto__fila .campo {
+  display: grid;
+  grid-template-rows: 20px var(--tactil-min) 16px;
+  align-items: start;
+  row-gap: var(--espacio-1);
   margin-bottom: 0;
 }
 
-.enviar-presupuesto__fila .campo label,
-.enviar-presupuesto__fila .campo legend {
-  display: flex;
-  align-items: center;
-  min-height: calc(var(--texto-secundario) * 1.5);
+.enviar-presupuesto__fila .campo > label,
+.enviar-presupuesto__fila .campo > legend {
+  align-self: center;
   margin: 0;
+  font-size: var(--texto-secundario);
+  line-height: 20px;
+}
+
+.enviar-presupuesto__fila .field-icon {
+  height: var(--tactil-min);
 }
 
 .enviar-presupuesto__fila .campo input,
 .enviar-presupuesto__fila .campo select {
+  width: 100%;
   height: var(--tactil-min);
   min-height: var(--tactil-min);
+  margin: 0;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
 }
 
-/* Tres líneas de error caben sin mover el bloque siguiente al aparecer. */
+/* Una sola línea reservada: el mensaje aparece a 4px del input sin desplazar "Detalle". */
 .enviar-presupuesto__mensaje {
-  min-height: 60px;
+  min-height: 16px;
+  min-width: 0;
+}
+
+.enviar-presupuesto__mensaje > * {
+  width: 100%;
+  min-width: 0;
 }
 
 .enviar-presupuesto__mensaje > .campo__error,
-.enviar-presupuesto__fila-mensajes .campo__limite {
+.enviar-presupuesto__mensaje > .campo__limite {
   margin: 0;
-  line-height: 20px;
-}
-
-.enviar-presupuesto__fila-mensajes {
-  min-height: 20px;
-  margin-top: var(--espacio-1);
-}
-
-.enviar-presupuesto__fila-mensajes .campo__limite {
-  font-size: 12px;
+  line-height: 16px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Un solo icono de calendario: el SVG de la izquierda. El indicador nativo se vuelve
-   una capa transparente sobre todo el input, así que cualquier clic abre el selector. */
+.enviar-presupuesto__mensaje > .campo__error {
+  font-size: 11px;
+}
+
+.enviar-presupuesto__mensaje > .campo__limite {
+  font-size: 10px;
+  letter-spacing: -0.01em;
+}
+
+.enviar-presupuesto__mensaje > .campo__error:empty {
+  display: none;
+}
+
+/* Selector nativo con el tema y el acento de la app; el SVG de la izquierda sigue siendo el único icono. */
+.enviar-presupuesto__formulario .enviar-presupuesto__fecha {
+  color-scheme: light;
+  accent-color: var(--brand);
+}
+
+html[data-tema="oscuro"] .enviar-presupuesto__formulario .enviar-presupuesto__fecha {
+  color-scheme: dark;
+}
+
+html[data-tema="claro"] .enviar-presupuesto__formulario .enviar-presupuesto__fecha {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-tema="claro"]) .enviar-presupuesto__formulario .enviar-presupuesto__fecha {
+    color-scheme: dark;
+  }
+}
+
 .enviar-presupuesto__formulario .enviar-presupuesto__fecha::-webkit-calendar-picker-indicator {
   opacity: 0;
   position: absolute;
