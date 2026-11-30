@@ -132,7 +132,8 @@ writeFileSync(
 
 // La versión del caché debe calcularse sobre los archivos ya generados: si cambia una variable, cambia el SW.
 const rutaSW = join(dist, "sw.js");
-const version = calcularVersion(dist, join(raiz, "package-lock.json"));
+const configuracionGenerada = ["apis/config.js", "apis/config-mapa.js"].map((ruta) => readFileSync(join(dist, ruta)));
+const version = calcularVersion(dist, join(raiz, "package-lock.json"), configuracionGenerada);
 const textoSW = readFileSync(rutaSW, "utf8").replace(/const CACHE_VERSION = "[^"]*";/, `const CACHE_VERSION = "${version}";`);
 writeFileSync(rutaSW, textoSW);
 

@@ -444,14 +444,22 @@ function pintarFormulario(tallerInicial) {
     if (temporizadorCampos) clearTimeout(temporizadorCampos);
   });
 
+  /** El mapa se destruye al cambiar de pantalla: sus `invalidateSize` programados no deben correr después. */
+  let mapaVivo = false;
   setTimeout(() => {
+    // Si el artesano ya cambió de pantalla antes de este turno, no se crea un mapa sobre un contenedor suelto.
+    if (!mapaContenedor.isConnected) return;
     mapaTaller = crearMapaLeaflet(mapaContenedor, { centro: ubicacion ?? CENTRO_MERIDA, zoom: ubicacion ? 16 : 13 });
     if (mapaTaller === null) {
       textoUbicacion.textContent = "No se pudo cargar el mapa.";
       mostrarAviso("No se pudo cargar el mapa. Revisa tu conexión e inténtalo de nuevo.");
       return;
     }
-    alSalir(() => mapaTaller && quitarMapa(mapaTaller));
+    mapaVivo = true;
+    alSalir(() => {
+      mapaVivo = false;
+      if (mapaTaller) quitarMapa(mapaTaller);
+    });
     if (ubicacion) colocar(ubicacion);
     mapaTaller.on("click", (/** @type {any} */ e) => fijarAMano(e.latlng));
   }, 0);
@@ -470,7 +478,9 @@ function pintarFormulario(tallerInicial) {
     botonAmpliar.textContent = "Ampliar mapa";
     botonAmpliar.setAttribute("aria-label", "Ampliar mapa");
     botonAmpliar.setAttribute("aria-pressed", "false");
-    setTimeout(() => mapaTaller?.invalidateSize(), 0);
+    setTimeout(() => {
+      if (mapaVivo && mapaTaller) mapaTaller.invalidateSize();
+    }, 0);
   };
   botonAmpliar.addEventListener("click", () => {
     if (overlayMapa) {
@@ -484,7 +494,9 @@ function pintarFormulario(tallerInicial) {
     botonAmpliar.textContent = "Cerrar mapa";
     botonAmpliar.setAttribute("aria-label", "Cerrar mapa");
     botonAmpliar.setAttribute("aria-pressed", "true");
-    setTimeout(() => mapaTaller?.invalidateSize(), 0);
+    setTimeout(() => {
+      if (mapaVivo && mapaTaller) mapaTaller.invalidateSize();
+    }, 0);
   });
   const alPulsarEscape = (/** @type {KeyboardEvent} */ evento) => {
     if (evento.key === "Escape" && contenedorMapa.classList.contains("taller__mapa-contenedor--expandido")) cerrarMapa();

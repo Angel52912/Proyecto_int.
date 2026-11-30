@@ -20,6 +20,15 @@
 
 #app {
   padding: 0;
+  /* Las pantallas de detalle entran con un desplazamiento de 24 px (ver `entrada-adelante`).
+     `animation-fill-mode: both` conserva ese margen como área de desbordamiento y en móvil la
+     pantalla se podía arrastrar 24 px a la derecha. `clip` lo recorta sin crear scroll. */
+  overflow-x: clip;
+}
+
+/* Al enfocar con Tab, el navegador no deja el elemento debajo de la barra inferior fija. */
+html {
+  scroll-padding-bottom: calc(var(--alto-nav) + var(--espacio-3));
 }
 
 .pantalla {

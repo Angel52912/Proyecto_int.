@@ -211,6 +211,11 @@ html[data-vista="movil"] .nav-inferior {
   box-shadow: none;
 }
 
+/* La pestaña activa también muestra el anillo de foco del teclado (arriba se anula la sombra). */
+.nav-inferior__enlace[aria-current="page"]:focus-visible {
+  box-shadow: var(--anillo-foco);
+}
+
 @media (hover: hover) {
   .nav-inferior__enlace:hover:not([aria-current="page"]) {
     background: var(--color-arena);
