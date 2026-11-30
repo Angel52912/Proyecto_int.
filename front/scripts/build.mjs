@@ -3,7 +3,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { calcularVersion } from "./version-cache.mjs";
+import { calcularVersion, rutasInterfaz } from "./version-cache.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const dist = join(raiz, "dist");
@@ -96,7 +96,10 @@ for (const ruta of ["front/js/vendor/supabase.js", "front/js/vendor/leaflet.js",
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 
-for (const ruta of ["index.html", "manifest.webmanifest", "sw.js", "404.html"]) copiarArchivo(ruta);
+// Raíz: los archivos que el service worker cachea se derivan de INTERFAZ para que cualquier
+// icono nuevo (favicon, apple-touch-icon, etc.) se publique también en dist/.
+const archivosRaiz = [...new Set([...rutasInterfaz().filter((ruta) => !ruta.includes("/")), "sw.js", "404.html"])];
+for (const ruta of archivosRaiz) copiarArchivo(ruta);
 
 // front/: se publican css, js (incluido vendor), fuentes, íconos y hojas sueltas; no tests ni scripts de build.
 copiarCarpeta("front", (ruta) => {
