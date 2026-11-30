@@ -189,6 +189,28 @@ function pintarFormulario(tallerInicial) {
         crear("div", { clase: "solicitar__foto" }, [
           crearFoto(f.url, f.kind === "profile" ? "Foto de perfil del taller" : "Foto de trabajo"),
           f.kind === "profile" ? crearInsignia("Perfil", "cuero") : null,
+          f.kind !== "profile"
+            ? crear("button", {
+                clase: "boton-texto",
+                texto: "Usar como perfil",
+                attrs: { type: "button", "aria-label": "Usar esta foto como foto de perfil del taller" },
+                on: {
+                  click: async (evento) => {
+                    const boton = /** @type {HTMLButtonElement} */ (evento.currentTarget);
+                    boton.disabled = true;
+                    try {
+                      await api.setWorkshopProfilePhoto(f.id);
+                      taller = await api.getMyWorkshop();
+                      pintarFotos();
+                      avisoFotos.textContent = "Foto de perfil actualizada.";
+                    } catch (error) {
+                      avisoFotos.textContent = mensajeDeError(error);
+                      boton.disabled = false;
+                    }
+                  },
+                },
+              })
+            : null,
           crear(
             "button",
             {

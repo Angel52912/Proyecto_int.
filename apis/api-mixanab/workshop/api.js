@@ -139,6 +139,20 @@ export async function addWorkshopPhoto(archivo, kind) {
 }
 
 /**
+ * Elige una foto ya subida como foto de perfil del taller (RPC `set_workshop_profile_photo`).
+ * La anterior pasa a ser de trabajo; no se sube ni borra ningún archivo.
+ * @param {string} photoId
+ * @returns {Promise<FotoTaller>}
+ */
+export async function setWorkshopProfilePhoto(photoId) {
+  if (typeof photoId !== "string" || photoId.length === 0) throw new ApiError("invalid_input");
+  const { data, error } = await obtenerCliente().rpc("set_workshop_profile_photo", { p_photo_id: photoId });
+  if (error) throw traducirError(error);
+  if (!data) throw new ApiError("not_found");
+  return aFoto(data);
+}
+
+/**
  * Elimina una foto propia (registro y archivo).
  * @param {string} photoId
  * @returns {Promise<void>}
