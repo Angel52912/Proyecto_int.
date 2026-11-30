@@ -3,7 +3,7 @@ import { jest } from "@jest/globals";
 
 jest.unstable_mockModule("../../../apis/supabaseClient.js", () => ({ obtenerCliente: () => ({}), obtenerSesion: async () => null }));
 
-const { direccionCompleta, proximaApertura } = await import("../../js/features/map/pages/perfil-taller.js");
+const { crearDescripcion, direccionCompleta, proximaApertura } = await import("../../js/features/map/pages/perfil-taller.js");
 const { crearVacio } = await import("../../js/ui/estados.js");
 
 // Lunes a viernes de 09:00 a 18:00 (el 23 de noviembre de 2026 es lunes).
@@ -22,6 +22,42 @@ test("la dirección no repite la colonia", () => {
   expect(direccionCompleta("Calle 60 #500, Centro", "Centro")).toBe("Calle 60 #500, Centro, Mérida");
   expect(direccionCompleta("Calle 21 #102", "Itzimná")).toBe("Calle 21 #102, Itzimná, Mérida");
   expect(direccionCompleta("Calle 21 #102", "")).toBe("Calle 21 #102, Mérida");
+});
+
+test("«Acerca del taller» solo aparece con descripción y respeta saltos de línea", () => {
+  expect(crearDescripcion({ description: null })).toBeNull();
+  expect(crearDescripcion({ description: "   " })).toBeNull();
+
+  const seccion = crearDescripcion({ description: "Taller familiar.\nReparamos calzado de piel." });
+  expect(seccion?.querySelector(".seccion__titulo")?.textContent).toBe("Acerca del taller");
+  const parrafo = seccion?.querySelector(".perfil-taller__descripcion");
+  expect(parrafo?.textContent).toBe("Taller familiar.\nReparamos calzado de piel.");
+  expect(parrafo?.innerHTML).toContain("\n");
+  expect(seccion?.querySelector(".perfil-taller__descripcion-toggle")).toBeNull();
+});
+
+test("la descripción larga muestra extracto y alterna Ver más/Ver menos sin HTML", () => {
+  const texto = `${"<script>alert(1)</script>\n".repeat(30)}`;
+  const seccion = crearDescripcion({ description: texto });
+  const parrafo = /** @type {HTMLElement} */ (seccion?.querySelector(".perfil-taller__descripcion"));
+  const boton = /** @type {HTMLButtonElement} */ (seccion?.querySelector(".perfil-taller__descripcion-toggle"));
+
+  expect(texto.length).toBeGreaterThan(280);
+  expect(parrafo.textContent?.endsWith("…")).toBe(true);
+  expect(parrafo.textContent).not.toBe(texto.trim());
+  expect(parrafo.querySelector("script")).toBeNull();
+  expect(boton.textContent).toBe("Ver más");
+  expect(boton.getAttribute("aria-expanded")).toBe("false");
+
+  boton.click();
+  expect(parrafo.textContent).toBe(texto.trim());
+  expect(boton.textContent).toBe("Ver menos");
+  expect(boton.getAttribute("aria-expanded")).toBe("true");
+
+  boton.click();
+  expect(parrafo.textContent?.endsWith("…")).toBe(true);
+  expect(boton.textContent).toBe("Ver más");
+  expect(boton.getAttribute("aria-expanded")).toBe("false");
 });
 
 test("pantalla vacía con título, frase y acción", () => {
