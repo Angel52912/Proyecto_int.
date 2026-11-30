@@ -143,7 +143,7 @@ Otras pantallas: **Pedidos** (apartados "En curso" e "Historial"), **Chats** (li
 | 8 | Historial | Entregados del más reciente al más viejo, filtros por mes y servicio, resumen (entregados, a tiempo, calificación) | Ver detalle |
 
 Cada tarjeta del Tablero lleva su acción directa ("Hacer presupuesto", "Entregar").
-**Mi taller** (CU-07: datos, horario, fotos, servicios, reseñas, Publicar taller) se abre desde el avatar.
+**Mi taller** (CU-07: datos, horario, fotos, servicios, reseñas; «Guardar cambios» guarda y publica en el mapa) se abre desde el avatar.
 
 ## Acceso (CU-01)
 
