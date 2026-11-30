@@ -1,5 +1,5 @@
 // 17 · Datos del taller (Artesano, CU-07): nombre, fotos, dirección, ubicación en el mapa, servicios, horario,
-// precio "desde", Guardar y Publicar taller. A1: resalta los campos obligatorios que faltan.
+// precio "desde", Guardar cambios (guarda y publica) y Cancelar. A1: resalta los campos obligatorios que faltan.
 import { CENTRO_MERIDA, NOMBRE_SERVICIO, crearMapaLeaflet, ponerPin, quitarMapa } from "../../map/componentes.js";
 import { geocodificarDireccion, reverseGeocodeDetallado } from "../../../lib/geocodificar.js";
 import { comprimirImagen } from "../../../lib/imagen.js";
@@ -229,13 +229,20 @@ function pintarFormulario(tallerInicial) {
   // al tocar el mapa o arrastrar el pin la dirección que ya escribió NO se reemplaza: solo se llenan los campos vacíos y lo
   // distinto se ofrece como sugerencia. Con el pin ya fijo, escribir no lo mueve: hay un botón para eso (cambio de local).
   const mapaContenedor = crear("div", { clase: "taller__mapa", attrs: { role: "application", "aria-label": "Toca el mapa o arrastra el pin para marcar la ubicación del taller" } });
-  const textoUbicacion = crear("p", { clase: "texto-secundario", texto: "Toca el mapa para marcar tu taller o escribe la dirección." });
+  const botonAmpliar = crear("button", {
+    clase: "boton-texto taller__ampliar",
+    texto: "Ampliar mapa",
+    attrs: { type: "button", "aria-label": "Ampliar mapa", "aria-pressed": "false" },
+  });
+  const contenedorMapa = crear("div", { clase: "taller__mapa-contenedor" }, [mapaContenedor, botonAmpliar]);
+  const textoUbicacion = crear("p", { clase: "texto-secundario", texto: "Toca el mapa para marcar tu taller, escribe la dirección o amplía el mapa para verlo más grande." });
   const avisoUbicacion = crear("p", { clase: "campo__error", attrs: { role: "alert", "aria-live": "assertive" } });
   avisoUbicacion.hidden = true;
   const sugerencia = crear("div", { clase: "taller__sugerencia", attrs: { "aria-live": "polite" } });
   sugerencia.hidden = true;
   const botonMover = crear("button", { clase: "boton-texto taller__mover-pin", texto: "Mover el pin a esta dirección", attrs: { type: "button" } });
   botonMover.hidden = true;
+  const campoUbicacion = crear("div", { clase: "campo", attrs: { "data-campo": "ubicacion" } }, [crear("span", { clase: "campo__etiqueta", texto: "Ubicación en el mapa" }), contenedorMapa, textoUbicacion, botonMover, sugerencia, avisoUbicacion]);
   /** @type {any} */
   let mapaTaller = null;
   /** @type {any} */
@@ -416,6 +423,43 @@ function pintarFormulario(tallerInicial) {
     if (ubicacion) colocar(ubicacion);
     mapaTaller.on("click", (/** @type {any} */ e) => fijarAMano(e.latlng));
   }, 0);
+
+  // Ampliar el mapa: se mueve al body porque la animación de la pantalla convierte al formulario en contenedor
+  // de los elementos con posición fija. Leaflet necesita recalcular su tamaño al cambiar de contenedor.
+  /** @type {HTMLDivElement | null} */
+  let overlayMapa = null;
+  const cerrarMapa = () => {
+    if (!overlayMapa) return;
+    campoUbicacion.insertBefore(contenedorMapa, textoUbicacion);
+    overlayMapa.remove();
+    overlayMapa = null;
+    contenedorMapa.classList.remove("taller__mapa-contenedor--expandido");
+    document.body.classList.remove("taller__mapa-abierto");
+    botonAmpliar.textContent = "Ampliar mapa";
+    botonAmpliar.setAttribute("aria-label", "Ampliar mapa");
+    botonAmpliar.setAttribute("aria-pressed", "false");
+    setTimeout(() => mapaTaller?.invalidateSize(), 0);
+  };
+  botonAmpliar.addEventListener("click", () => {
+    if (overlayMapa) {
+      cerrarMapa();
+      return;
+    }
+    overlayMapa = crear("div", { clase: "taller__mapa-overlay" }, [contenedorMapa]);
+    document.body.append(overlayMapa);
+    contenedorMapa.classList.add("taller__mapa-contenedor--expandido");
+    document.body.classList.add("taller__mapa-abierto");
+    botonAmpliar.textContent = "Cerrar mapa";
+    botonAmpliar.setAttribute("aria-label", "Cerrar mapa");
+    botonAmpliar.setAttribute("aria-pressed", "true");
+    setTimeout(() => mapaTaller?.invalidateSize(), 0);
+  });
+  const alPulsarEscape = (/** @type {KeyboardEvent} */ evento) => {
+    if (evento.key === "Escape" && contenedorMapa.classList.contains("taller__mapa-contenedor--expandido")) cerrarMapa();
+  };
+  document.addEventListener("keydown", alPulsarEscape);
+  alSalir(() => document.removeEventListener("keydown", alPulsarEscape));
+  alSalir(cerrarMapa);
 
   // Servicios: tarjetas de color como las categorías de la pantalla principal (Reparación cuero, Limpieza cenote).
   // Siguen siendo botones con aria-pressed y data-servicio; la clase "chips" del grupo se conserva para el borde de error.
@@ -661,38 +705,40 @@ function pintarFormulario(tallerInicial) {
     }
   }
 
-  const botonGuardar = crearBoton("Guardar", {
-    variante: "secundario",
+  /** Guarda los cambios y publica el taller; si faltan datos, los resalta y no publica. */
+  async function guardarYPublicar() {
+    if (!(await guardar())) return false;
+    try {
+      const resultado = await api.publishMyWorkshop();
+      if (!resultado.published) {
+        // A1: resaltar los campos obligatorios faltantes.
+        resaltarFaltantes(resultado.missing);
+        aviso.replaceChildren(
+          crear("div", { clase: "aviso aviso--miel", attrs: { role: "alert" } }, [
+            crear("p", { texto: `Para publicar falta: ${resultado.missing.map((/** @type {string} */ c) => CAMPO_FALTANTE[/** @type {keyof typeof CAMPO_FALTANTE} */ (c)] ?? c).join(", ")}.` }),
+          ]),
+        );
+        return false;
+      }
+      if (taller) taller.published = true;
+      pintarEstado();
+      return true;
+    } catch (error) {
+      aviso.replaceChildren(crear("p", { clase: "aviso aviso--error", attrs: { role: "alert" }, texto: mensajeDeError(error, { forbidden: "Tu taller está suspendido y no se puede publicar." }) }));
+      return false;
+    }
+  }
+
+  const botonGuardar = crearBoton("Guardar cambios", {
     alHacerClic: async () => {
       botonGuardar.disabled = true;
-      if (await guardar()) mostrarAvisoFlotante("Cambios guardados.");
+      if (await guardarYPublicar()) mostrarAvisoFlotante("Cambios guardados y publicados.");
       botonGuardar.disabled = false;
     },
   });
-  const botonPublicar = crearBoton(tallerInicial?.published ? "Guardar y seguir publicado" : "Publicar taller", {
-    alHacerClic: async () => {
-      botonPublicar.disabled = true;
-      try {
-        if (!(await guardar())) return;
-        const resultado = await api.publishMyWorkshop();
-        if (!resultado.published) {
-          // A1: resaltar los campos obligatorios faltantes.
-          resaltarFaltantes(resultado.missing);
-          aviso.replaceChildren(
-            crear("div", { clase: "aviso aviso--miel", attrs: { role: "alert" } }, [
-              crear("p", { texto: `Para publicar falta: ${resultado.missing.map((/** @type {string} */ c) => CAMPO_FALTANTE[/** @type {keyof typeof CAMPO_FALTANTE} */ (c)] ?? c).join(", ")}.` }),
-            ]),
-          );
-          return;
-        }
-        mostrarAvisoFlotante("Tu taller está publicado en el mapa.");
-        irSinRegreso("/artesano/perfil");
-      } catch (error) {
-        aviso.replaceChildren(crear("p", { clase: "aviso aviso--error", texto: mensajeDeError(error, { forbidden: "Tu taller está suspendido y no se puede publicar." }) }));
-      } finally {
-        botonPublicar.disabled = false;
-      }
-    },
+  const botonCancelar = crearBoton("Cancelar", {
+    variante: "secundario",
+    alHacerClic: () => irSinRegreso("/artesano/perfil"),
   });
 
   raiz.append(
@@ -702,7 +748,7 @@ function pintarFormulario(tallerInicial) {
     crear("div", { clase: "campo" }, [crear("span", { clase: "campo__etiqueta", texto: "Fotos del taller" }), entradaFoto, fotos, avisoFotos]),
     campo("direccion", "Dirección", direccion, "mapa"),
     crear("div", { clase: "filtros__fila" }, [campo("colonia", "Colonia", colonia), campo("cp", "C.P.", cp)]),
-    crear("div", { clase: "campo", attrs: { "data-campo": "ubicacion" } }, [crear("span", { clase: "campo__etiqueta", texto: "Ubicación en el mapa" }), mapaContenedor, textoUbicacion, botonMover, sugerencia, avisoUbicacion]),
+    campoUbicacion,
     crear("div", { clase: "campo", attrs: { "data-campo": "servicios" } }, [crear("span", { clase: "campo__etiqueta", texto: "Servicios" }), chipsServicios]),
     crear("section", { clase: "campo taller__horario", attrs: { "data-campo": "horario" } }, [
       crear("span", { clase: "campo__etiqueta", texto: "Horario" }),
@@ -712,7 +758,7 @@ function pintarFormulario(tallerInicial) {
     ]),
     campo("precio", "Precio desde (MXN)", precio, "dinero"),
     aviso,
-    crear("div", { clase: "acciones" }, [botonGuardar, botonPublicar]),
+    crear("div", { clase: "acciones" }, [botonGuardar, botonCancelar]),
   );
   return raiz;
 }
