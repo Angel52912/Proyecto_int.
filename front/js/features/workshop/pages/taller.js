@@ -3,7 +3,7 @@
 import { CENTRO_MERIDA, NOMBRE_SERVICIO, crearMapaLeaflet, ponerPin, quitarMapa } from "../../map/componentes.js";
 import { geocodificarDireccion, reverseGeocodeDetallado } from "../../../lib/geocodificar.js";
 import { comprimirImagen } from "../../../lib/imagen.js";
-import { TIPOS_IMAGEN, validarImagen } from "../../../../../apis/lib/validate.js";
+import { MAX_PRICE, MENSAJE_MAX_PRICE, TIPOS_IMAGEN, validarImagen } from "../../../../../apis/lib/validate.js";
 import { alSalir } from "../../../ui/ciclo.js";
 import { crear, irSinRegreso } from "../../../ui/dom.js";
 import { cargarEn } from "../../../ui/estados.js";
@@ -11,6 +11,7 @@ import { crearFoto } from "../../../ui/foto.js";
 import { icono } from "../../../ui/iconos.js";
 import { crearBoton, crearInsignia, crearPantalla } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
+import { crearPriceInput } from "../../../ui/price-input.js";
 import { api } from "../index.js";
 import { mostrarAvisoFlotante } from "../../../ui/aviso-flotante.js";
 import { validarEnVivo } from "../../../ui/validacion.js";
@@ -86,7 +87,12 @@ export function erroresDeTaller({ cp, precio }) {
   /** @type {Record<string, string>} */
   const errores = {};
   if (cp.trim() !== "" && !/^\d{5}$/.test(cp.trim())) errores.cp = "El código postal debe tener 5 dígitos.";
-  if (precio.trim() !== "" && !(Number(precio) > 0)) errores.precio = "Escribe un precio mayor a 0.";
+  if (precio.trim() !== "") {
+    const numero = Number(precio);
+    if (!(numero > 0)) errores.precio = "Escribe un precio mayor a 0.";
+    else if (numero > MAX_PRICE) errores.precio = MENSAJE_MAX_PRICE;
+    else if (Math.abs(Math.round(numero * 100) - numero * 100) > 1e-6) errores.precio = "Usa máximo 2 decimales.";
+  }
   return errores;
 }
 
@@ -165,7 +171,7 @@ function pintarFormulario(tallerInicial) {
   const descripcion = /** @type {HTMLTextAreaElement} */ (
     crear("textarea", { attrs: { rows: 3, maxlength: 500, placeholder: "Ej. Talabartería familiar desde 1985: reparamos bolsas, cinturones, sillas de montar y calzado de piel." } })
   );
-  const precio = entrada({ type: "number", min: "1", step: "10", inputmode: "decimal", placeholder: "120" });
+  const { campo: campoPrecio, input: precio } = crearPriceInput({ id: "precio", etiqueta: "Precio desde (MXN)", placeholder: "120" });
   validarEnVivo({ cp, precio }, () => erroresDeTaller({ cp: cp.value, precio: precio.value }));
   /** @type {{ lat: number, lng: number } | null} */
   let ubicacion = null;
@@ -678,6 +684,10 @@ function pintarFormulario(tallerInicial) {
       aviso.replaceChildren(crear("p", { clase: "aviso aviso--error", texto: "El código postal debe tener 5 dígitos." }));
       return null;
     }
+    if (precio.value !== "" && Number(precio.value) > MAX_PRICE) {
+      aviso.replaceChildren(crear("p", { clase: "aviso aviso--error", texto: MENSAJE_MAX_PRICE }));
+      return null;
+    }
     const precioNumero = Number(precio.value);
     /** @type {Record<string, unknown>} */
     const datos = { services: [...servicios], hours: horario, postal_code: cp.value === "" ? null : cp.value };
@@ -766,7 +776,7 @@ function pintarFormulario(tallerInicial) {
       listaDias,
       avisoHorario,
     ]),
-    campo("precio", "Precio desde (MXN)", precio, "dinero"),
+    campoPrecio,
     aviso,
     crear("div", { clase: "acciones" }, [botonGuardar, botonCancelar]),
   );

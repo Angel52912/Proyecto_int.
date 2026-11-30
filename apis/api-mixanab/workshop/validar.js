@@ -1,6 +1,6 @@
 // Validación compartida por api.js y api.mock.js (CU-07). Refleja las restricciones de la migración 0004.
 import { ApiError } from "../../lib/apiError.js";
-import { validarCoordenadas } from "../../lib/validate.js";
+import { MAX_PRICE, validarCoordenadas } from "../../lib/validate.js";
 
 export const DIAS = /** @type {ReadonlyArray<string>} */ (["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
 export const SERVICIOS = /** @type {ReadonlyArray<string>} */ (["repair", "cleaning"]);
@@ -100,7 +100,7 @@ export function validarDatosTaller(datos) {
   }
   if (datos.price_from !== undefined) {
     const precio = datos.price_from;
-    if (typeof precio !== "number" || !Number.isFinite(precio) || precio <= 0 || precio >= 100000000) throw new ApiError("invalid_input");
+    if (typeof precio !== "number" || !Number.isFinite(precio) || precio <= 0 || precio > MAX_PRICE) throw new ApiError("invalid_input");
     fila.price_from = Math.round(precio * 100) / 100;
   }
   if (datos.description !== undefined) {

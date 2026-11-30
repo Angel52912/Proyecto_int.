@@ -13,8 +13,10 @@ import { crearFoto } from "../../../ui/foto.js";
 import { icono } from "../../../ui/iconos.js";
 import { crearBoton, crearInsignia, crearPantalla } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
+import { crearPriceInput } from "../../../ui/price-input.js";
 import { api } from "../index.js";
-import { MAX_MONTO_MXN, fechaDeHoy } from "../../../../../apis/api-mixanab/quotes/validar.js";
+import { MAX_PRICE, MENSAJE_MAX_PRICE } from "../../../../../apis/lib/validate.js";
+import { fechaDeHoy } from "../../../../../apis/api-mixanab/quotes/validar.js";
 import { descripcionDelDetalle } from "./presupuesto.js";
 import { mostrarAvisoFlotante } from "../../../ui/aviso-flotante.js";
 import { validarEnVivo } from "../../../ui/validacion.js";
@@ -29,7 +31,9 @@ export function validarFormularioPresupuesto(valores, ahora = new Date()) {
   /** @type {Record<string, string>} */
   const errores = {};
   const monto = Number(valores.monto);
-  if (!Number.isFinite(monto) || monto <= 0 || monto > MAX_MONTO_MXN || Math.abs(Math.round(monto * 100) - monto * 100) > 1e-6) {
+  if (monto > MAX_PRICE) {
+    errores.monto = MENSAJE_MAX_PRICE;
+  } else if (!Number.isFinite(monto) || monto <= 0 || Math.abs(Math.round(monto * 100) - monto * 100) > 1e-6) {
     errores.monto = "Escribe un costo mayor a $0 (máximo 2 decimales).";
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(valores.fecha) || valores.fecha < fechaDeHoy(ahora)) errores.fecha = "Elige una fecha de hoy en adelante.";
@@ -49,7 +53,8 @@ function crearCampo(id, etiqueta, control, iconoNombre) {
   control.id = id;
   const error = crear("span", { clase: "campo__error", attrs: { id: `${id}-error`, "aria-live": "polite" } });
   control.setAttribute("aria-describedby", `${id}-error`);
-  return crear("div", { clase: `campo${iconoNombre ? " campo--icono" : ""}` }, [crear("label", { texto: etiqueta, attrs: { for: id } }), iconoNombre ? icono(iconoNombre, { tam: 18 }) : null, control, error]);
+  const controlConIcono = iconoNombre ? crear("div", { clase: "field-icon" }, [icono(iconoNombre, { tam: 18 }), control]) : control;
+  return crear("div", { clase: "campo" }, [crear("label", { texto: etiqueta, attrs: { for: id } }), controlConIcono, error]);
 }
 
 /** @param {{ solicitud: any, vigente: any | null }} datos */
@@ -81,18 +86,17 @@ function pintar({ solicitud, vigente }) {
     ];
   }
 
-  const monto = /** @type {HTMLInputElement} */ (crear("input", { attrs: { type: "number", min: "1", step: "0.01", inputmode: "decimal", placeholder: "450", required: true } }));
+  const { campo: campoMonto, input: monto } = crearPriceInput({ id: "monto", etiqueta: "Costo (MXN)", valor: vigente ? String(vigente.amount_mxn) : "", placeholder: "450", requerido: true });
   const fecha = /** @type {HTMLInputElement} */ (crear("input", { attrs: { type: "date", min: fechaDeHoy(), required: true } }));
   const detalle = /** @type {HTMLTextAreaElement} */ (crear("textarea", { attrs: { rows: 4, maxlength: 1500, placeholder: "Ej. Cambio de suela de cuero, costura reforzada y limpieza con nutrición." } }));
   if (vigente) {
-    monto.value = String(vigente.amount_mxn);
     fecha.value = vigente.delivery_date;
     detalle.value = descripcionDelDetalle(vigente.detail ?? {});
   }
   const aviso = crear("div", { attrs: { "aria-live": "assertive" } });
   const enviar = crearBoton(vigente ? "Actualizar presupuesto" : "Enviar presupuesto", { tipo: "submit", icono: "enviar" });
 
-  const campos = { monto: crearCampo("monto", "Costo (MXN)", monto, "dinero"), fecha: crearCampo("fecha", "Entrega", fecha, "calendario"), detalle: crearCampo("detalle", "Detalle del trabajo", detalle) };
+  const campos = { monto: campoMonto, fecha: crearCampo("fecha", "Entrega", fecha, "calendario"), detalle: crearCampo("detalle", "Detalle del trabajo", detalle) };
   validarEnVivo({ monto, fecha, detalle }, () => validarFormularioPresupuesto({ monto: monto.value, fecha: fecha.value, detalle: detalle.value }).errores);
 
   const formulario = crear(

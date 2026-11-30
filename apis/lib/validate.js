@@ -1,6 +1,8 @@
 export const LONGITUD_CODIGO = 6;
 export const LONGITUD_MINIMA_CONTRASENA = 8;
 export const MAX_IMAGEN_BYTES = 5 * 1024 * 1024;
+export const MAX_PRICE = 99999;
+export const MENSAJE_MAX_PRICE = "El precio máximo permitido es $99,999";
 export const TIPOS_IMAGEN = /** @type {ReadonlyArray<string>} */ (["image/jpeg", "image/png", "image/webp"]);
 
 /**

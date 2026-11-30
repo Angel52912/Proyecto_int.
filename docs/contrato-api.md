@@ -123,7 +123,7 @@ Tipos:
 - **Errores:** `not_authenticated`. **Roles permitidos:** `craftsman` (los demás reciben `null`).
 
 ### `saveMyWorkshop(datos)`
-- **Parámetros:** `datos: { name?, address?, colonia?, postal_code?, lat?, lng?, services?, hours?, price_from?, description? }`, al menos un campo. `name` 1 a 100, `address` 1 a 300, `colonia` 1 a 100, `postal_code` 5 dígitos o `null`, `lat` y `lng` siempre juntas, `services` sin repetidos, `price_from` > 0 (MXN, 2 decimales). `description` opcional, hasta 500 caracteres; vacía o `null` la borra.
+- **Parámetros:** `datos: { name?, address?, colonia?, postal_code?, lat?, lng?, services?, hours?, price_from?, description? }`, al menos un campo. `name` 1 a 100, `address` 1 a 300, `colonia` 1 a 100, `postal_code` 5 dígitos o `null`, `lat` y `lng` siempre juntas, `services` sin repetidos, `price_from` > 0 y ≤ 99999 (MXN, 2 decimales). `description` opcional, hasta 500 caracteres; vacía o `null` la borra.
 - **Respuesta:** `Taller`. Crea el taller propio si no existe; si existe, actualiza solo los campos enviados. Se puede guardar incompleto (borrador).
 - **Errores:** `not_authenticated`, `invalid_input` (también si deja incompleto un taller ya publicado), `forbidden` (no es artesano activo), `inactive_user` (solo mock).
 - **Roles permitidos:** `craftsman` activo. No puede tocar `published`, `suspended` ni `rating_*`.
@@ -256,7 +256,7 @@ Tipos:
 - `Orden = { id, quote_id, request_id, client_id, workshop_id, phase: 1 a 4, status: 'in_progress' | 'ready' | 'delivered' | 'cancelled', due_date, ready_at, delivered_at, created_at, updated_at }`. El PIN de entrega nunca se devuelve.
 - `Notificacion.type` nuevos: `quote_received` (al cliente; `request_id`, `quote_id`), `quote_accepted` (al artesano; `request_id`, `quote_id`, `order_id`), `order_created` (al cliente; mismos campos), `quote_rejected` (al artesano; `request_id`, `quote_id`).
 
-Reglas: monto en MXN mayor que 0, máximo 2 decimales y menor a 100 000 000; fecha de entrega no anterior a hoy. Una sola cotización vigente (`sent`) por solicitud. Presupuesto reemplazado = `superseded`. Sin pago en la app.
+Reglas: monto en MXN mayor que 0, máximo 2 decimales y menor o igual a 99999; fecha de entrega no anterior a hoy. Una sola cotización vigente (`sent`) por solicitud. Presupuesto reemplazado = `superseded`. Sin pago en la app.
 Estados de la solicitud: `send_quote` la deja en `quoted`; aceptar la pasa a `accepted` (el chat sigue abierto); rechazar deja el presupuesto en `rejected` y la solicitud en `quoted` con el chat abierto, para que el artesano envíe otro. Las rondas de presupuesto y rechazo se repiten hasta que el cliente acepta (`accepted`) o cancela la solicitud (`cancelRequest`). `declined` no se usa en este flujo.
 Sin códigos de error nuevos.
 
