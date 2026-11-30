@@ -123,8 +123,47 @@ test("el título y los iconos PWA no usan estrella ni zapato en cuadro", () => {
   const html = readFileSync(new URL("../../../index.html", import.meta.url), "utf8");
   expect(html).toContain("<title>MiXanab</title>");
   expect(html).not.toContain("destello");
-  for (const nombre of ["icon-192.png", "icon-512.png"]) {
+  expect(html).not.toContain("front/icons/icon-192.png");
+  expect(html).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
+  expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="32x32" type="image/x-icon">');
+  expect(html).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">');
+
+  const manifest = JSON.parse(readFileSync(new URL("../../../manifest.webmanifest", import.meta.url), "utf8"));
+  expect(manifest.icons).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ src: "front/icons/icon-192.png", sizes: "192x192", purpose: "any" }),
+      expect.objectContaining({ src: "front/icons/icon-512.png", sizes: "512x512", purpose: "any" }),
+      expect.objectContaining({ src: "front/icons/icon-512-maskable.png", sizes: "512x512", purpose: "maskable" }),
+    ]),
+  );
+  expect(manifest.icons.every((/** @type {{ src: string }} */ icono) => !/circulo|estrella|zapato|shoe|star/i.test(icono.src))).toBe(true);
+
+  for (const nombre of ["icon-192.png", "icon-512.png", "icon-512-maskable.png"]) {
     const png = readFileSync(new URL(`../../icons/${nombre}`, import.meta.url));
     expect(png.subarray(1, 4).toString()).toBe("PNG");
+  }
+  const apple = readFileSync(new URL("../../../apple-touch-icon.png", import.meta.url));
+  expect(apple.subarray(1, 4).toString()).toBe("PNG");
+});
+
+test("el favicon es un monograma MX en trazos, sin depender de la tipografía", () => {
+  const svg = readFileSync(new URL("../../../favicon.svg", import.meta.url), "utf8");
+  expect(svg).not.toMatch(/<(text|tspan)\b/i);
+  expect(svg.match(/<path\b/g)).toHaveLength(2);
+  expect(svg).toContain("@media (prefers-color-scheme: dark)");
+  expect(svg).toContain("#12172B");
+  expect(svg).toContain("#FB8A4A");
+  expect(svg).toContain("#7FA8FF");
+  expect(svg).toContain('rx="14"');
+
+  const ico = readFileSync(new URL("../../../favicon.ico", import.meta.url));
+  expect(ico.readUInt16LE(0)).toBe(0);
+  expect(ico.readUInt16LE(2)).toBe(1);
+  expect(ico[6]).toBe(32);
+  expect(ico[7]).toBe(32);
+
+  const sw = readFileSync(new URL("../../../sw.js", import.meta.url), "utf8");
+  for (const ruta of ["./favicon.svg", "./favicon.ico", "./apple-touch-icon.png", "./front/icons/icon-512-maskable.png"]) {
+    expect(sw).toContain(ruta);
   }
 });

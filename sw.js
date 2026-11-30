@@ -1,14 +1,18 @@
 // Service worker: solo cachea la interfaz (HTML, CSS, JS, íconos).
 // Nunca cachea Supabase, tiles del mapa ni fotos. Ignora todo lo que no sea GET del mismo origen.
-const CACHE_VERSION = "mixanab-ui-409e545e47";
+const CACHE_VERSION = "mixanab-ui-7f0fd2f253";
 
 // Toda la interfaz: los módulos ES se cargan por import, así que cada archivo debe estar aquí para funcionar sin red.
 const INTERFAZ = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./favicon.svg",
+  "./favicon.ico",
+  "./apple-touch-icon.png",
   "./front/icons/icon-192.png",
   "./front/icons/icon-512.png",
+  "./front/icons/icon-512-maskable.png",
   "./front/css/actualizar-fase.css",
   "./front/css/calificar.css",
   "./front/css/chat.css",
