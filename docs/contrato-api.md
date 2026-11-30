@@ -116,7 +116,7 @@ Tipos:
 - `Horario = { mon?: Rango[], tue?: Rango[], wed?: Rango[], thu?: Rango[], fri?: Rango[], sat?: Rango[], sun?: Rango[] }` con `Rango = { open: "HH:MM", close: "HH:MM" }`. Formato propuesto para la duda 5: hasta 2 rangos por día, `open < close`, 24 h; día ausente o `[]` = cerrado.
 - `FotoTaller = { id, path, kind: 'profile' | 'work', sort: number, url: string }` (url pública).
 - `Taller = { id, owner_id, name, address, colonia, postal_code, lat, lng, services: ('repair' | 'cleaning')[], hours: Horario | null, price_from: number | null, description: string | null, published, suspended, rating_avg: number | null, rating_count, photos: FotoTaller[] }`. Los campos de texto, `lat`, `lng`, `hours`, `price_from` y `description` son `null` hasta que se capturan.
-- **Resuelto en la migración `0023_workshop_description.sql`:** `workshops.description text check (char_length(description) <= 500)`, con `grant insert (description), update (description)` a `authenticated` (RLS de `0004` deniega el resto) y `description` incluida en `COLUMNAS_TALLER` de `api.js`. Queda pendiente de que Angel aplique la migración `0023` al proyecto de desarrollo; sin eso el backend sigue devolviendo `PGRST204`.
+- **Resuelto en la migración `0023_workshop_description.sql`:** `workshops.description text check (char_length(description) <= 500)`, con `grant insert (description), update (description)` a `authenticated` (RLS de `0004` deniega el resto) y `description` incluida en `COLUMNAS_TALLER` de `api.js`. Queda pendiente de que Angel aplique la migración `0023` al proyecto de desarrollo; sin eso el backend sigue devolviendo `PGRST204`. La migración `0024` expone además `description` en `get_workshop_profile` para la vista pública.
 
 ### `getMyWorkshop()`
 - **Respuesta:** `Taller | null` (`null` si aún no lo crea o si el usuario no es artesano).
@@ -370,7 +370,7 @@ Tipos:
 
 ### `getWorkshopProfile(workshopId, ubicacion?)` (RPC `get_workshop_profile`)
 - **Parámetros:** `workshopId: uuid`; `ubicacion?: { lat, lng }` solo para calcular `distance_km`.
-- **Respuesta:** `PerfilTaller` (calificación, servicios, horario, precio "desde", `is_open` y fotos de trabajos).
+- **Respuesta:** `PerfilTaller` (descripción, calificación, servicios, horario, precio "desde", `is_open` y fotos de trabajos). La descripción viene de `workshops.description` desde la migración `0024`.
 - **Errores:** `not_authenticated`, `invalid_input`, `inactive_user`, `forbidden` (no es cliente), `not_found` (no existe, no está publicado o está suspendido: no se distingue). **Roles permitidos:** `client` activo.
 
 ## CU-08. Administración de la plataforma (módulo `admin`)

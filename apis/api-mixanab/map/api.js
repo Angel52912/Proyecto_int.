@@ -11,7 +11,7 @@ const BUCKET = "workshop-photos";
  * @typedef {{ id: string, name: string, address: string, colonia: string, postal_code: string | null, lat: number, lng: number, services: ("repair" | "cleaning")[], hours: import("../workshop/validar.js").Horario, price_from: number, rating_avg: number | null, rating_count: number, distance_km: number | null, is_open: boolean }} TallerBase
  * @typedef {TallerBase & { profile_photo_url: string | null }} ResultadoBusqueda
  * @typedef {{ id: string, path: string, kind: "profile" | "work", sort: number, url: string }} FotoPerfil
- * @typedef {TallerBase & { photos: FotoPerfil[] }} PerfilTaller
+ * @typedef {TallerBase & { description: string | null, photos: FotoPerfil[] }} PerfilTaller
  */
 
 /**

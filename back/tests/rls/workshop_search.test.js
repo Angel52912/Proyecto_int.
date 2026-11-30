@@ -255,6 +255,7 @@ describe("búsqueda de talleres (CU-02)", () => {
     test("flujo principal: datos, calificación, horario, precio y fotos (perfil primero, trabajos recientes primero)", async () => {
       const { colonia, cliente } = await clienteConColonia();
       const id = await crearTaller(colonia, { rating_avg: 4.2, rating_count: 5, price_from: 150 });
+      await c.query("update public.workshops set description = $1 where id = $2", ["Taller familiar en el Centro.", id]);
       const insertar = (/** @type {string} */ kind, /** @type {string} */ fecha) =>
         c.query(
           "insert into public.workshop_photos (workshop_id, path, kind, created_at) values ($1::uuid, $1::text || '/' || gen_random_uuid()::text, $2::public.workshop_photo_kind, $3)",
@@ -266,7 +267,7 @@ describe("búsqueda de talleres (CU-02)", () => {
       await actuarComo(c, cliente);
       const r = await perfil(id, CENTRO.lat, CENTRO.lng);
       expect(r.error).toBeNull();
-      expect(r.rows[0].r).toMatchObject({ id, rating_avg: 4.2, rating_count: 5, price_from: 150, distance_km: 0, is_open: true, services: ["repair", "cleaning"] });
+      expect(r.rows[0].r).toMatchObject({ id, rating_avg: 4.2, rating_count: 5, price_from: 150, description: "Taller familiar en el Centro.", distance_km: 0, is_open: true, services: ["repair", "cleaning"] });
       expect(r.rows[0].r).not.toHaveProperty("owner_id");
       expect(r.rows[0].r).not.toHaveProperty("suspended");
       const fotos = r.rows[0].r.photos;
