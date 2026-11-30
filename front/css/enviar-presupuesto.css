@@ -22,6 +22,64 @@
   min-height: 96px;
 }
 
+/* Costo y Entrega: misma fila, misma altura de control y espacio reservado para mensajes. */
+.enviar-presupuesto__fila {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--espacio-2);
+}
+
+.enviar-presupuesto__fila .campo {
+  margin-bottom: 0;
+}
+
+.enviar-presupuesto__fila .campo label,
+.enviar-presupuesto__fila .campo legend {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--texto-secundario) * 1.5);
+  margin: 0;
+}
+
+.enviar-presupuesto__fila .campo input,
+.enviar-presupuesto__fila .campo select {
+  height: var(--tactil-min);
+  min-height: var(--tactil-min);
+}
+
+/* Tres líneas de error caben sin mover el bloque siguiente al aparecer. */
+.enviar-presupuesto__mensaje {
+  min-height: 60px;
+}
+
+.enviar-presupuesto__mensaje > .campo__error,
+.enviar-presupuesto__fila-mensajes .campo__limite {
+  margin: 0;
+  line-height: 20px;
+}
+
+.enviar-presupuesto__fila-mensajes {
+  min-height: 20px;
+  margin-top: var(--espacio-1);
+}
+
+.enviar-presupuesto__fila-mensajes .campo__limite {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Un solo icono de calendario: el SVG de la izquierda. El indicador nativo se vuelve
+   una capa transparente sobre todo el input, así que cualquier clic abre el selector. */
+.enviar-presupuesto__formulario .enviar-presupuesto__fecha::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
 /* Escritorio: la solicitud del cliente a la izquierda y el presupuesto a la derecha. */
 
 html[data-escritorio] .enviar-presupuesto__contenido {
