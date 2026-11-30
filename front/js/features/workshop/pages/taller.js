@@ -145,10 +145,14 @@ function pintarFormulario(tallerInicial) {
   const campo = (id, etiqueta, control, nombreIcono) => {
     control.id = id;
     control.setAttribute("aria-describedby", `${id}-error`);
-    return crear("div", { clase: `campo${nombreIcono ? " campo--icono" : ""}`, attrs: { "data-campo": id } }, [
+    // Ícono y control comparten el contenedor relative: el SVG se centra dentro del input
+    // en vez de caer en una línea nueva entre la etiqueta y el campo.
+    const controlConIcono = nombreIcono
+      ? crear("div", { clase: "field-icon" }, [icono(nombreIcono, { tam: 18 }), control])
+      : control;
+    return crear("div", { clase: "campo", attrs: { "data-campo": id } }, [
       crear("label", { texto: etiqueta, attrs: { for: id } }),
-      nombreIcono ? icono(nombreIcono, { tam: 18 }) : null,
-      control,
+      controlConIcono,
       crear("p", { clase: "campo__error", attrs: { id: `${id}-error`, "aria-live": "polite" } }),
     ]);
   };
@@ -565,8 +569,10 @@ function pintarFormulario(tallerInicial) {
   function pintarDia(estado) {
     const cabecera = crear("div", { clase: "horario__cabecera" }, [
       crear("span", { clase: "horario__nombre", texto: estado.etiqueta }),
-      interruptor(estado),
-      crear("span", { clase: `horario__estado${estado.abierto ? "" : " horario__estado--cerrado"}`, texto: estado.abierto ? "Abierto" : "Cerrado" }),
+      crear("div", { clase: "horario__control" }, [
+        interruptor(estado),
+        crear("span", { clase: `horario__estado${estado.abierto ? "" : " horario__estado--cerrado"}`, texto: estado.abierto ? "Abierto" : "Cerrado" }),
+      ]),
     ]);
     if (!estado.abierto) {
       estado.contenedor.replaceChildren(cabecera);
@@ -751,7 +757,7 @@ function pintarFormulario(tallerInicial) {
     campo("descripcion-taller", "Descripción del taller (opcional)", descripcion),
     crear("div", { clase: "campo" }, [crear("span", { clase: "campo__etiqueta", texto: "Fotos del taller" }), entradaFoto, fotos, avisoFotos]),
     campo("direccion", "Dirección", direccion, "mapa"),
-    crear("div", { clase: "filtros__fila" }, [campo("colonia", "Colonia", colonia), campo("cp", "C.P.", cp)]),
+    crear("div", { clase: "filtros__fila" }, [campo("colonia", "Colonia", colonia, "mapa"), campo("cp", "C.P.", cp, "navegar")]),
     campoUbicacion,
     crear("div", { clase: "campo", attrs: { "data-campo": "servicios" } }, [crear("span", { clase: "campo__etiqueta", texto: "Servicios" }), chipsServicios]),
     crear("section", { clase: "campo taller__horario", attrs: { "data-campo": "horario" } }, [

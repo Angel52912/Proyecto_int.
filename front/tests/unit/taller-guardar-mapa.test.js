@@ -94,3 +94,32 @@ test("el mapa se amplía a pantalla completa y se puede cerrar", async () => {
   expect(document.body.classList.contains("taller__mapa-abierto")).toBe(false);
   expect(boton.getAttribute("aria-pressed")).toBe("false");
 });
+
+test("los íconos están dentro de .field-icon junto al control, no en otra línea", async () => {
+  const pantalla = await pantallaConTaller();
+
+  for (const id of ["nombre-taller", "direccion", "colonia", "cp", "precio"]) {
+    const control = pantalla.querySelector(`#${id}`);
+    const envoltorio = control?.parentElement;
+    expect(envoltorio?.classList.contains("field-icon")).toBe(true);
+    expect(envoltorio?.querySelector("svg.icono")).not.toBeNull();
+    expect(envoltorio?.querySelector("input, select, textarea")).toBe(control);
+  }
+
+  // Los campos sin ícono no deben arrastrar el padding-left extra.
+  expect(pantalla.querySelector("#descripcion-taller")?.parentElement.classList.contains("field-icon")).toBe(false);
+});
+
+test("la cabecera de cada día mantiene el interruptor y el estado dentro del contenedor", async () => {
+  const pantalla = await pantallaConTaller();
+  const cabeceras = pantalla.querySelectorAll(".horario__dia .horario__cabecera");
+
+  expect(cabeceras).toHaveLength(7);
+  for (const cabecera of cabeceras) {
+    const control = cabecera.querySelector(".horario__control");
+    expect(control?.querySelector(".interruptor")).not.toBeNull();
+    expect(control?.querySelector(".horario__estado")?.textContent).toMatch(/Abierto|Cerrado/);
+    expect(cabecera.querySelector(":scope > .interruptor")).toBeNull();
+  }
+  expect(pantalla.querySelector(".horario__dia")?.querySelectorAll(".horario__selector")).toHaveLength(2);
+});

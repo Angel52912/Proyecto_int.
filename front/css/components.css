@@ -635,6 +635,31 @@ div.estado-error {
   margin: 0;
 }
 
+/* Contenedor canónico de los campos con ícono: el SVG vive junto al control, nunca suelto
+   entre la etiqueta y el error. Centrado sobre la altura del input, en claro y en oscuro. */
+.field-icon {
+  position: relative;
+  max-width: 100%;
+}
+
+.field-icon .icono {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.field-icon input,
+.field-icon select,
+.field-icon textarea {
+  padding-left: 44px;
+  max-width: 100%;
+}
+
 .campo--icono {
   position: relative;
 }
