@@ -1,5 +1,5 @@
 // Campo de precio reutilizable: bloquea e/E/+/-, limita el valor a MAX_PRICE y avisa al superarlo.
-import { MAX_PRICE, MENSAJE_MAX_PRICE } from "../../../apis/lib/validate.js";
+import { ayudaPrecio, MAX_PRICE, MENSAJE_MAX_PRICE, MIN_PRICE, PLACEHOLDER_PRICE } from "../../../apis/lib/validate.js";
 import { crear } from "./dom.js";
 import { icono } from "./iconos.js";
 
@@ -8,20 +8,20 @@ const limpiar = (/** @type {string} */ texto) => texto.replace(/[eE+-]/g, "");
 const redondear = (/** @type {number} */ numero) => String(Math.round(numero * 100) / 100);
 
 /**
- * @param {{ id: string, etiqueta: string, valor?: string, placeholder?: string, icono?: string, requerido?: boolean }} opciones
+ * @param {{ id: string, etiqueta: string, valor?: string, sustantivo?: string, icono?: string, requerido?: boolean }} opciones
  * @returns {{ campo: HTMLElement, input: HTMLInputElement }}
  */
-export function crearPriceInput({ id, etiqueta, valor = "", placeholder = "", icono: nombreIcono = "dinero", requerido = false }) {
+export function crearPriceInput({ id, etiqueta, valor = "", sustantivo = "precio", icono: nombreIcono = "dinero", requerido = false }) {
   const input = /** @type {HTMLInputElement} */ (
     crear("input", {
       attrs: {
         id,
         type: "number",
-        min: "0.01",
+        min: String(MIN_PRICE),
         max: String(MAX_PRICE),
         step: "0.01",
         inputmode: "decimal",
-        placeholder,
+        placeholder: PLACEHOLDER_PRICE,
         required: requerido,
         "aria-describedby": `${id}-error ${id}-limite`,
       },
@@ -30,7 +30,8 @@ export function crearPriceInput({ id, etiqueta, valor = "", placeholder = "", ic
   if (valor !== "") input.value = valor;
 
   const error = crear("p", { clase: "campo__error", attrs: { id: `${id}-error`, "aria-live": "polite" } });
-  const limite = crear("p", { clase: "campo__limite", attrs: { id: `${id}-limite`, role: "alert", hidden: true }, texto: MENSAJE_MAX_PRICE });
+  const ayuda = ayudaPrecio(sustantivo);
+  const limite = crear("p", { clase: "campo__limite", attrs: { id: `${id}-limite`, "aria-live": "polite" }, texto: ayuda });
   // Ícono y control comparten el contenedor relativo; el mensaje queda fuera, debajo del input.
   const campo = crear("div", { clase: "campo", attrs: { "data-campo": id } }, [
     crear("label", { texto: etiqueta, attrs: { for: id } }),
@@ -41,7 +42,10 @@ export function crearPriceInput({ id, etiqueta, valor = "", placeholder = "", ic
 
   /** @param {boolean} excedido */
   const avisar = (excedido) => {
-    limite.hidden = !excedido;
+    limite.textContent = excedido ? MENSAJE_MAX_PRICE : ayuda;
+    limite.classList.toggle("campo__limite--aviso", excedido);
+    if (excedido) limite.setAttribute("role", "alert");
+    else limite.removeAttribute("role");
   };
 
   /**

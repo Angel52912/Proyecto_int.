@@ -1,9 +1,20 @@
 export const LONGITUD_CODIGO = 6;
 export const LONGITUD_MINIMA_CONTRASENA = 8;
 export const MAX_IMAGEN_BYTES = 5 * 1024 * 1024;
+export const MIN_PRICE = 1;
 export const MAX_PRICE = 99999;
 export const MENSAJE_MAX_PRICE = "El precio máximo permitido es $99,999";
+export const PLACEHOLDER_PRICE = "Ej. 1500";
 export const TIPOS_IMAGEN = /** @type {ReadonlyArray<string>} */ (["image/jpeg", "image/png", "image/webp"]);
+
+/**
+ * Ayuda compartida para los campos de precio, derivada de los límites permitidos.
+ * @param {string} [sustantivo]
+ */
+export function ayudaPrecio(sustantivo = "precio") {
+  const formato = new Intl.NumberFormat("es-MX");
+  return `El ${sustantivo} debe estar entre $${formato.format(MIN_PRICE)} y $${formato.format(MAX_PRICE)}. ${PLACEHOLDER_PRICE}`;
+}
 
 /**
  * @param {unknown} valor
