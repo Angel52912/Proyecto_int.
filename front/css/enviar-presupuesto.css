@@ -32,7 +32,7 @@
 
 .enviar-presupuesto__fila .campo {
   display: grid;
-  grid-template-rows: 20px var(--tactil-min) 16px;
+  grid-template-rows: 20px var(--tactil-min) 1fr;
   align-items: start;
   row-gap: var(--espacio-1);
   margin-bottom: 0;
@@ -63,10 +63,11 @@
   font: inherit;
 }
 
-/* Una sola línea reservada: el mensaje aparece a 4px del input sin desplazar "Detalle". */
+/* La ayuda/error va a 4px del input; la fila crece sola sin dejar un hueco grande. */
 .enviar-presupuesto__mensaje {
   min-height: 16px;
   min-width: 0;
+  margin-bottom: var(--espacio-3);
 }
 
 .enviar-presupuesto__mensaje > * {
@@ -90,6 +91,11 @@
 .enviar-presupuesto__mensaje > .campo__limite {
   font-size: 10px;
   letter-spacing: -0.01em;
+  color: var(--color-gris);
+}
+
+.enviar-presupuesto__mensaje > .campo__limite--aviso {
+  color: var(--color-aviso);
 }
 
 .enviar-presupuesto__mensaje > .campo__error:empty {

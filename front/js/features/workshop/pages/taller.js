@@ -171,7 +171,7 @@ function pintarFormulario(tallerInicial) {
   const descripcion = /** @type {HTMLTextAreaElement} */ (
     crear("textarea", { attrs: { rows: 3, maxlength: 500, placeholder: "Ej. Talabartería familiar desde 1985: reparamos bolsas, cinturones, sillas de montar y calzado de piel." } })
   );
-  const { campo: campoPrecio, input: precio } = crearPriceInput({ id: "precio", etiqueta: "Precio desde (MXN)", placeholder: "120" });
+  const { campo: campoPrecio, input: precio } = crearPriceInput({ id: "precio", etiqueta: "Precio desde (MXN)" });
   validarEnVivo({ cp, precio }, () => erroresDeTaller({ cp: cp.value, precio: precio.value }));
   /** @type {{ lat: number, lng: number } | null} */
   let ubicacion = null;
