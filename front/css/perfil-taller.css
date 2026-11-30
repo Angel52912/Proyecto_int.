@@ -52,6 +52,13 @@ html[data-navegacion] .perfil-taller .pantalla__cuerpo {
   pointer-events: none;
 }
 
+/* La portada es ampliable (role=button): debe responder al toque, no solo al teclado. Los botones
+   de acciones rápidas van por encima (z-20), así que siguen recibiendo su clic. */
+.perfil-taller__portada .foto--ampliable {
+  pointer-events: auto;
+  cursor: zoom-in;
+}
+
 .perfil-taller__portada .foto--vacia .icono {
   width: 48px;
   height: 48px;

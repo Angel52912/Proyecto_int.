@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import { analizarHash, compilarRuta, crearRouter, resolverRuta } from "../../js/router.js";
 
 describe("analizarHash", () => {
@@ -84,8 +85,24 @@ describe("crearRouter", () => {
       contenedor,
       obtenerSesion: async () => null,
     });
+    const consola = jest.spyOn(console, "error").mockImplementation(() => {});
     await mal.iniciar();
     expect(contenedor.textContent).toBe("Algo salió mal. Intenta de nuevo.");
+    expect(contenedor.querySelector("h1.estado-error")).not.toBeNull();
+    expect(consola).toHaveBeenCalled();
+    consola.mockRestore();
+  });
+  test("la ruta desconocida muestra un h1 y lo enfoca al cambiar de pantalla", async () => {
+    const contenedor = /** @type {HTMLElement} */ (document.getElementById("app"));
+    window.location.hash = "#/uno";
+    const router = crearRouter({ rutas: [{ path: "/uno", render: () => document.createElement("div") }], contenedor, obtenerSesion: async () => null });
+    await router.iniciar();
+    window.location.hash = "#/no-existe";
+    await new Promise((r) => setTimeout(r, 20));
+    const h1 = contenedor.querySelector("h1.estado-error");
+    expect(h1?.textContent).toBe("No encontramos esa página.");
+    expect(h1?.getAttribute("tabindex")).toBe("-1");
+    expect(document.activeElement).toBe(h1);
   });
   test("al cambiar de pantalla enfoca el h1 (no en la primera) y vuelve arriba", async () => {
     const contenedor = /** @type {HTMLElement} */ (document.getElementById("app"));

@@ -11,6 +11,12 @@ export default {
       testEnvironment: "jsdom",
       transform: {},
       testMatch: ["<rootDir>/front/tests/unit/**/*.test.js"],
+      // Las pruebas unitarias trabajan contra la API simulada, sin importar cómo esté configurado el
+      // backend en `apis/config.js` en la máquina de cada quien (ver front/tests/config-pruebas.js).
+      moduleNameMapper: {
+        "^(?:\\.\\./)+apis/config\\.js$": "<rootDir>/front/tests/config-pruebas.js",
+        "^\\./config\\.js$": "<rootDir>/front/tests/config-pruebas.js",
+      },
     },
     {
       // Requiere un proyecto de Supabase de pruebas (TEST_DATABASE_URL en .env.test) o Supabase local (`npm run db:start`).

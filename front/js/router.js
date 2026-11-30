@@ -75,10 +75,12 @@ export function resolverRuta(rutas, ruta) {
 export function crearRouter({ rutas, contenedor, obtenerSesion }) {
   /** @param {string} mensaje */
   function mostrarMensaje(mensaje) {
-    const parrafo = document.createElement("p");
-    parrafo.className = "estado-error";
-    parrafo.textContent = mensaje;
-    contenedor.replaceChildren(parrafo);
+    // Un h1 (no un párrafo) para que el lector anuncie la pantalla de error y el foco tenga dónde ir.
+    const titulo = document.createElement("h1");
+    titulo.className = "estado-error";
+    titulo.textContent = mensaje;
+    contenedor.replaceChildren(titulo);
+    prepararVista();
   }
 
   /** La primera pantalla no mueve el foco: el lector ya lee la página al abrirla. */
@@ -142,7 +144,9 @@ export function crearRouter({ rutas, contenedor, obtenerSesion }) {
       prepararVista();
       // Aviso para quien decora la pantalla ya pintada (contadores de la barra, ui/… y features/…).
       window.dispatchEvent(new CustomEvent("mixanab:pantalla", { detail: { ruta } }));
-    } catch {
+    } catch (error) {
+      // La pantalla falló: queda la traza en la consola para poder diagnosticarla.
+      console.error("No se pudo pintar la pantalla:", error);
       mostrarMensaje("Algo salió mal. Intenta de nuevo.");
     }
   }
