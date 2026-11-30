@@ -39,6 +39,8 @@
   /* Alias usados por el logotipo de texto: siguen los tokens de marca y texto del tema activo. */
   --brand: var(--color-cuero);
   --text: var(--color-espresso);
+  /* Texto secundario de íconos decorativos: sigue --color-gris en claro y en oscuro. */
+  --muted: var(--color-gris);
   --color-arena: #f1f1f3; /* Superficie alterna: filtros, pestañas, esqueletos */
 
   /* Estados: color fuerte (texto e ícono) y suave (fondo de etiquetas y avisos). */

@@ -2,6 +2,25 @@
 .taller__formulario {
   display: flex;
   flex-direction: column;
+  max-width: 100%;
+}
+
+/* Ningún bloque de la pantalla debe cortarse en el borde derecho: el ancho se mide
+   con borde incluido y los hijos pueden encogerse dentro de la cuadrícula. */
+.taller__formulario .campo,
+.taller__formulario .field-icon,
+.taller__formulario .horario__dia,
+.taller__formulario .horario__cabecera,
+.taller__formulario .horario__control,
+.taller__formulario .horario__bloque,
+.taller__formulario .horario__rango,
+.taller__formulario .horario__selector,
+.taller__formulario input,
+.taller__formulario select,
+.taller__formulario textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .taller__estado {
@@ -136,17 +155,29 @@ html[data-vista="movil"] .taller__mapa {
 
 .horario__cabecera {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--espacio-2);
 }
 
 /* Nombre del día con tamaño de subtítulo (Poppins 20). */
 .horario__nombre {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   font-family: var(--fuente-titulo);
   font-size: var(--texto-subtitulo);
   font-weight: 700;
   line-height: 1.25;
+}
+
+/* Interruptor y etiqueta «Abierto/Cerrado» viajan juntos, dentro del borde de la tarjeta. */
+.horario__control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
 }
 
 /* Estado del día: recuadro de su color con texto blanco (Abierto verde 5.1:1, Cerrado gris 5.9:1). */
@@ -218,23 +249,26 @@ html[data-vista="movil"] .taller__mapa {
 }
 
 .horario__numero {
-  color: var(--color-gris);
+  flex: none;
+  align-self: flex-end;
+  color: var(--muted);
   font-size: var(--texto-secundario);
 }
 
 .horario__rango {
   display: grid;
   flex: 1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--espacio-2);
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
 .horario__selector {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  width: 100%;
   min-width: 0;
-  color: var(--color-gris);
+  color: var(--muted);
   font-size: var(--texto-secundario);
 }
 
@@ -256,6 +290,7 @@ html[data-vista="movil"] .taller__mapa {
 .horario__quitar {
   display: inline-flex;
   flex: none;
+  align-self: flex-end;
   align-items: center;
   justify-content: center;
   width: var(--tactil-min);
@@ -289,10 +324,6 @@ html[data-vista="movil"] .taller__mapa {
 @media (min-width: 720px) {
   .horario__dia {
     padding: var(--espacio-3);
-  }
-
-  .horario__rango {
-    gap: var(--espacio-3);
   }
 }
 
