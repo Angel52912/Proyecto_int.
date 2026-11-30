@@ -1,7 +1,9 @@
 // Validación compartida por api.js y api.mock.js de presupuestos (CU-04). Refleja las restricciones de 0011_quotes_orders.
 import { ApiError } from "../../lib/apiError.js";
+import { MAX_PRICE } from "../../lib/validate.js";
 
-export const MAX_MONTO_MXN = 99999999.99;
+/** Nombre anterior del límite, conservado por compatibilidad; ahora apunta a MAX_PRICE. */
+export const MAX_MONTO_MXN = MAX_PRICE;
 export const MAX_DETALLE_CARACTERES = 2000;
 const FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
 

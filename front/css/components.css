@@ -304,6 +304,16 @@ textarea {
   font-size: var(--texto-secundario);
 }
 
+/* Aviso del límite de precio: color de atención, distinto del error de validación. */
+.campo__limite {
+  color: var(--color-aviso);
+  font-size: var(--texto-secundario);
+}
+
+.campo__limite[hidden] {
+  display: none;
+}
+
 :focus-visible {
   outline: 3px solid var(--color-miel);
   outline-offset: 2px;
