@@ -1,15 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="mx-titulo">
-  <title id="mx-titulo">MiXanab</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="m-titulo">
+  <title id="m-titulo">MiXanab</title>
   <style>
-    .mx-fondo { fill: #12172B; }
+    .m-fondo { fill: #FFF4E6; }
+    .m-borde { stroke: #C2410C; }
+    .m-letra { stroke: #C2410C; }
     @media (prefers-color-scheme: dark) {
-      .mx-fondo { fill: #0D1223; }
+      .m-fondo { fill: #C2410C; }
+      .m-borde { stroke: none; }
+      .m-letra { stroke: #FFF4E6; }
     }
   </style>
-  <rect class="mx-fondo" width="64" height="64" rx="14"/>
-  
-  <g fill="none" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter">
-    <path d="M13 49V15L21 40 29 15V49" stroke="#FB8A4A"/>
-    <path d="M35 15L51 49M51 15L35 49" stroke="#7FA8FF"/>
-  </g>
+  <rect class="m-fondo" width="64" height="64" rx="15.36"/>
+  <rect class="m-borde" x="1.92" y="1.92" width="60.16" height="60.16" rx="13.44" fill="none" stroke-width="3.84"/>
+  <path class="m-letra" d="M17.5 46.3V17.7L32 37L46.5 17.7V46.3" fill="none" stroke-width="8.6" stroke-linecap="butt" stroke-linejoin="miter"/>
 </svg>

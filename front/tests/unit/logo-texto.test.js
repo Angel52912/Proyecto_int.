@@ -127,8 +127,12 @@ test("el título y los iconos PWA no usan estrella ni zapato en cuadro", () => {
   expect(html).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
   expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="32x32" type="image/x-icon">');
   expect(html).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">');
+  expect(html).toContain('<meta name="theme-color" content="#FFF4E6" media="(prefers-color-scheme: light)">');
+  expect(html).toContain('<meta name="theme-color" content="#C2410C" media="(prefers-color-scheme: dark)">');
 
   const manifest = JSON.parse(readFileSync(new URL("../../../manifest.webmanifest", import.meta.url), "utf8"));
+  expect(manifest.background_color).toBe("#FFF4E6");
+  expect(manifest.theme_color).toBe("#C2410C");
   expect(manifest.icons).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ src: "front/icons/icon-192.png", sizes: "192x192", purpose: "any" }),
@@ -146,15 +150,16 @@ test("el título y los iconos PWA no usan estrella ni zapato en cuadro", () => {
   expect(apple.subarray(1, 4).toString()).toBe("PNG");
 });
 
-test("el favicon es un monograma MX en trazos, sin depender de la tipografía", () => {
+test("el favicon es una M en trazos, con tema claro y oscuro, sin depender de la tipografía", () => {
   const svg = readFileSync(new URL("../../../favicon.svg", import.meta.url), "utf8");
   expect(svg).not.toMatch(/<(text|tspan)\b/i);
-  expect(svg.match(/<path\b/g)).toHaveLength(2);
+  expect(svg.match(/<path\b/g)).toHaveLength(1);
   expect(svg).toContain("@media (prefers-color-scheme: dark)");
-  expect(svg).toContain("#12172B");
-  expect(svg).toContain("#FB8A4A");
-  expect(svg).toContain("#7FA8FF");
-  expect(svg).toContain('rx="14"');
+  expect(svg).toContain("#FFF4E6");
+  expect(svg).toContain("#C2410C");
+  expect(svg).toContain('rx="15.36"');
+  expect(svg).toContain('stroke-width="3.84"');
+  expect(svg).not.toMatch(/#12172B|#0D1223|#7FA8FF|#FB8A4A|#18181c/i);
 
   const ico = readFileSync(new URL("../../../favicon.ico", import.meta.url));
   expect(ico.readUInt16LE(0)).toBe(0);
