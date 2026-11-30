@@ -143,6 +143,14 @@ Tipos:
 - **Errores:** `not_authenticated`, `invalid_input` (tipo, tamaño o `kind`), `not_found` (sin taller), `forbidden`, `limit_reached`.
 - **Roles permitidos:** `craftsman` activo, solo en su taller.
 
+### `setWorkshopProfilePhoto(photoId)` (RPC `set_workshop_profile_photo`)
+- **Parámetros:** `photoId: string` (id de una foto del propio taller).
+- **Respuesta:** `FotoTaller` (la foto elegida, con `kind: 'profile'` y su `url` pública).
+- **Comportamiento:** atómico: la foto `profile` anterior pasa a `kind: 'work'` y la elegida pasa a `profile`, conservando `id`, `path` y `sort`. No sube ni borra archivos. Idempotente: si la foto ya era `profile`, la devuelve sin cambios.
+- **Errores:** `not_authenticated`, `invalid_input` (id vacío o no texto), `not_found` (sin taller o foto inexistente/ajena), `forbidden` (no es `craftsman` activo dueño o el taller está suspendido).
+- **Roles permitidos:** `craftsman` activo dueño del taller, con taller no suspendido.
+- **Notas:** no se concede `UPDATE(kind)` directo a `authenticated`: el cambio va por la función `security definer`, que valida `can_manage_workshop_photos` (dueño, activo y taller no suspendido). Una cuenta desactivada recibe `inactive_user` en el simulado, igual que las demás acciones de artesano. La galería de "Tu taller" ofrece «Usar como perfil» en las fotos de trabajo; la primera foto subida sigue siendo `profile`.
+
 ### `getMyWorkshopStats()` (RPC `get_my_workshop_stats`, pantalla "Mi taller")
 - **Respuesta:** `{ workshop_id, published, suspended, rating_avg: number | null, rating_count, orders: { total, in_progress, ready, delivered, on_time_pct: number | null }, requests: { open, quoted, accepted, cancelled } }`. `on_time_pct` (1 decimal) es el % de pedidos entregados en o antes de la fecha prometida, con la hora de Mérida; es `null` si aún no hay entregados. Las solicitudes no cuentan los borradores.
 - **Errores:** `not_authenticated`, `inactive_user`, `forbidden` (no es artesano), `not_found` (aún no crea su taller). **Roles permitidos:** `craftsman` activo. Simulado: `fijarDatosMiTallerSimulados({ resenas, pedidos, solicitudes })`.

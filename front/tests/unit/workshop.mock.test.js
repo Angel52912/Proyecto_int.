@@ -12,6 +12,7 @@ const FUNCIONES_DEL_CONTRATO = [
   "unpublishMyWorkshop",
   "addWorkshopPhoto",
   "removeWorkshopPhoto",
+  "setWorkshopProfilePhoto",
 ];
 
 const HORARIO = { mon: [{ open: "09:00", close: "18:00" }], sat: [{ open: "09:00", close: "14:00" }] };
@@ -128,6 +129,53 @@ describe("workshop/api.mock.js", () => {
     await mock.removeWorkshopPhoto(foto.id);
     expect((await mock.getMyWorkshop())?.photos).toEqual([]);
     expect(await codigoDe(mock.removeWorkshopPhoto(foto.id))).toBe("not_found");
+  });
+
+  test("setWorkshopProfilePhoto: la anterior pasa a work y la elegida conserva id, path y sort", async () => {
+    await mock.saveMyWorkshop({ name: "Mi taller" });
+    const perfil = await mock.addWorkshopPhoto(FOTO, "profile");
+    const trabajo = await mock.addWorkshopPhoto(FOTO, "work");
+
+    const resultado = await mock.setWorkshopProfilePhoto(trabajo.id);
+    expect(resultado).toMatchObject({ id: trabajo.id, path: trabajo.path, sort: trabajo.sort, kind: "profile", url: trabajo.url });
+    const fotos = (await mock.getMyWorkshop())?.photos ?? [];
+    expect(fotos.map((f) => [f.id, f.kind, f.sort])).toEqual([
+      [perfil.id, "work", perfil.sort],
+      [trabajo.id, "profile", trabajo.sort],
+    ]);
+    expect(fotos[1].path).toBe(trabajo.path);
+
+    // Idempotente: repetir la llamada no cambia nada.
+    expect(await mock.setWorkshopProfilePhoto(trabajo.id)).toEqual(resultado);
+    expect((await mock.getMyWorkshop())?.photos.map((f) => f.kind)).toEqual(["work", "profile"]);
+  });
+
+  test("setWorkshopProfilePhoto: sin taller o con id ajeno es not_found", async () => {
+    expect(await codigoDe(mock.setWorkshopProfilePhoto("otro"))).toBe("not_found");
+    await mock.saveMyWorkshop({ name: "Mi taller" });
+    await mock.addWorkshopPhoto(FOTO, "profile");
+    expect(await codigoDe(mock.setWorkshopProfilePhoto("00000000-0000-4000-8000-000000000099"))).toBe("not_found");
+  });
+
+  test("setWorkshopProfilePhoto: id vacío o no texto es invalid_input", async () => {
+    expect(await codigoDe(mock.setWorkshopProfilePhoto(""))).toBe("invalid_input");
+    expect(await codigoDe(mock.setWorkshopProfilePhoto(/** @type {any} */ (42)))).toBe("invalid_input");
+  });
+
+  test("setWorkshopProfilePhoto: anónimo y cliente no pueden; suspendido es forbidden", async () => {
+    await mock.saveMyWorkshop({ name: "Mi taller" });
+    const foto = await mock.addWorkshopPhoto(FOTO, "work");
+
+    mock.fijarSesionSimulada({ sesion: false });
+    expect(await codigoDe(mock.setWorkshopProfilePhoto(foto.id))).toBe("not_authenticated");
+    mock.fijarSesionSimulada({ sesion: true, rol: "client" });
+    expect(await codigoDe(mock.setWorkshopProfilePhoto(foto.id))).toBe("forbidden");
+
+    mock.fijarSesionSimulada({ rol: "craftsman" });
+    const taller = await mock.getMyWorkshop();
+    mock.fijarDatosMiTallerSimulados({ taller: { ...taller, suspended: true } });
+    expect(await codigoDe(mock.setWorkshopProfilePhoto(foto.id))).toBe("forbidden");
+    expect((await mock.getMyWorkshop())?.photos[0].kind).toBe("work");
   });
 
   test("roles: anónimo, cliente, sin rol, admin y desactivado", async () => {

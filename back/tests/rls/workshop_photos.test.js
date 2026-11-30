@@ -152,6 +152,78 @@ describe("workshop_photos y Storage", () => {
     });
   });
 
+  describe("set_workshop_profile_photo", () => {
+    /** @param {string} id */
+    const promover = (id) => intentar(c, "select id, path, kind, sort from public.set_workshop_profile_photo($1)", [id]);
+
+    test("el dueño promueve una foto de trabajo y la anterior de perfil vuelve a trabajo", async () => {
+      const uid = await usuarioConRol("craftsman");
+      const taller = await crearTaller(uid);
+      await actuarComo(c, uid);
+      const anterior = (await insertarFoto(taller, "profile", UUID_A)).rows[0].id;
+      const elegida = (await insertarFoto(taller, "work", UUID_B)).rows[0].id;
+      expect((await intentar(c, "update public.workshop_photos set sort = 4 where id = $1", [elegida])).error).toBeNull();
+
+      const r = await promover(elegida);
+      expect(r.error).toBeNull();
+      expect(r.rows).toEqual([{ id: elegida, path: `${taller}/${UUID_B}`, kind: "profile", sort: 4 }]);
+
+      const fotos = await intentar(c, "select id, path, kind, sort from public.workshop_photos where workshop_id = $1 order by sort", [taller]);
+      expect(fotos.rows).toEqual([
+        { id: anterior, path: `${taller}/${UUID_A}`, kind: "work", sort: 0 },
+        { id: elegida, path: `${taller}/${UUID_B}`, kind: "profile", sort: 4 },
+      ]);
+      const perfiles = await intentar(c, "select count(*)::int as n from public.workshop_photos where workshop_id = $1 and kind = 'profile'", [taller]);
+      expect(perfiles.rows[0].n).toBe(1);
+    });
+
+    test("promover la foto que ya es de perfil es idempotente", async () => {
+      const uid = await usuarioConRol("craftsman");
+      const taller = await crearTaller(uid);
+      await actuarComo(c, uid);
+      const perfil = (await insertarFoto(taller, "profile", UUID_A)).rows[0].id;
+      const trabajo = (await insertarFoto(taller, "work", UUID_B)).rows[0].id;
+
+      const r = await promover(perfil);
+      expect(r.error).toBeNull();
+      expect(r.rows).toEqual([{ id: perfil, path: `${taller}/${UUID_A}`, kind: "profile", sort: 0 }]);
+      const fotos = await intentar(c, "select id, kind from public.workshop_photos where workshop_id = $1 order by sort", [taller]);
+      expect(fotos.rows).toEqual([
+        { id: perfil, kind: "profile" },
+        { id: trabajo, kind: "work" },
+      ]);
+    });
+
+    test("otro artesano y un cliente no pueden promover fotos ajenas", async () => {
+      const dueno = await usuarioConRol("craftsman");
+      const taller = await crearTaller(dueno);
+      await actuarComo(c, dueno);
+      const foto = (await insertarFoto(taller, "work", UUID_B)).rows[0].id;
+
+      for (const rol of ["craftsman", "client"]) {
+        await actuarComo(c, await usuarioConRol(rol));
+        expect(/forbidden|not_found/.test((await promover(foto)).error?.message ?? "")).toBe(true);
+      }
+      await actuarComo(c, dueno);
+      expect((await intentar(c, "select kind from public.workshop_photos where id = $1", [foto])).rows).toEqual([{ kind: "work" }]);
+    });
+
+    test("el dueño de un taller suspendido recibe forbidden", async () => {
+      const uid = await usuarioConRol("craftsman");
+      const taller = await crearTaller(uid);
+      await actuarComo(c, uid);
+      const foto = (await insertarFoto(taller, "work", UUID_B)).rows[0].id;
+
+      await c.query("reset role");
+      await c.query("update public.workshops set suspended = true where id = $1", [taller]);
+      await actuarComo(c, uid);
+      expect((await promover(foto)).error?.message).toContain("forbidden");
+
+      await c.query("reset role");
+      await c.query("update public.workshops set suspended = false where id = $1", [taller]);
+    });
+  });
+
   describe("bucket workshop-photos", () => {
     /** @param {string} ruta */
     const subir = (ruta) => intentar(c, "insert into storage.objects (bucket_id, name) values ('workshop-photos', $1)", [ruta]);

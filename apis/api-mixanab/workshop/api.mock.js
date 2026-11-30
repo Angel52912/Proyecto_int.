@@ -144,6 +144,27 @@ export async function removeWorkshopPhoto(photoId) {
 }
 
 /**
+ * Elige una foto de trabajo como foto de perfil. Igual que la RPC `set_workshop_profile_photo`: la anterior pasa a
+ * `work` y la elegida a `profile`, sin tocar los archivos. Idempotente.
+ * @param {string} photoId
+ * @returns {Promise<{ id: string, path: string, kind: string, sort: number, url: string }>}
+ */
+export async function setWorkshopProfilePhoto(photoId) {
+  if (typeof photoId !== "string" || photoId.length === 0) throw new ApiError("invalid_input");
+  exigirArtesano();
+  if (!estado.taller) throw new ApiError("not_found");
+  const foto = estado.fotos.find((f) => f.id === photoId);
+  if (!foto) throw new ApiError("not_found");
+  if (estado.taller.suspended) throw new ApiError("forbidden");
+  if (foto.kind !== "profile") {
+    const anterior = estado.fotos.find((f) => f.kind === "profile");
+    if (anterior) anterior.kind = "work";
+    foto.kind = "profile";
+  }
+  return { ...foto, url: urlFotoSimulada("workshop-photos", foto.path) };
+}
+
+/**
  * Datos de ejemplo para "Mi taller" (solo para pruebas y demostraciones): reseñas `{ id, rating, tags, comment, created_at, hidden? }`,
  * pedidos `{ status, due_date, delivered_at }` y solicitudes `{ status }`.
  * @param {{ resenas?: any[], pedidos?: any[], solicitudes?: any[] }} datos
