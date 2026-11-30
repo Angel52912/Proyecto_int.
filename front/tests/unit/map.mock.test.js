@@ -131,7 +131,7 @@ describe("searchWorkshops (simulado)", () => {
     const [primero] = await mapa.searchWorkshops({ service: "repair" });
     expect(Object.keys(primero).sort()).toEqual(
       [
-        "address", "colonia", "distance_km", "hours", "id", "is_open", "lat", "lng", "name", "postal_code",
+        "address", "colonia", "description", "distance_km", "hours", "id", "is_open", "lat", "lng", "name", "postal_code",
         "price_from", "profile_photo_url", "rating_avg", "rating_count", "services",
       ].sort(),
     );
@@ -236,7 +236,7 @@ describe("searchWorkshops (simulado)", () => {
 describe("getWorkshopProfile (simulado)", () => {
   test("flujo principal: datos, calificación, horario, precio y fotos con la de perfil primero", async () => {
     const perfil = await mapa.getWorkshopProfile(ID_TALLER_SIMULADO);
-    expect(perfil).toMatchObject({ id: ID_TALLER_SIMULADO, name: "Calzado El Buen Paso", rating_avg: 4.8, price_from: 120, distance_km: null });
+    expect(perfil).toMatchObject({ id: ID_TALLER_SIMULADO, name: "Calzado El Buen Paso", rating_avg: 4.8, price_from: 120, distance_km: null, description: "Taller familiar en el Centro de Mérida: reparamos y limpiamos calzado y artículos de piel." });
     expect(perfil.photos.map((f) => f.kind)).toEqual(["profile", "work"]);
     expect(perfil.photos[0].url).toContain(perfil.photos[0].path);
     expect(perfil).not.toHaveProperty("owner_id");

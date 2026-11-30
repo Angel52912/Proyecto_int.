@@ -9,7 +9,7 @@ import { urlFotoSimulada } from "../../lib/fotoSimulada.js";
 export { fijarSesionSimulada } from "../requests/simulacion.js";
 
 /**
- * @typedef {{ id: string, name: string, address: string, colonia: string, postal_code: string | null, lat: number, lng: number, services: ("repair" | "cleaning")[], hours: import("../workshop/validar.js").Horario, price_from: number, rating_avg: number | null, rating_count: number, published: boolean, suspended: boolean, photos: { id: string, path: string, kind: "profile" | "work", sort: number }[] }} TallerSim
+ * @typedef {{ id: string, name: string, address: string, colonia: string, postal_code: string | null, lat: number, lng: number, services: ("repair" | "cleaning")[], hours: import("../workshop/validar.js").Horario, price_from: number, rating_avg: number | null, rating_count: number, description: string | null, published: boolean, suspended: boolean, photos: { id: string, path: string, kind: "profile" | "work", sort: number }[] }} TallerSim
  */
 
 const URL_FOTOS = "workshop-photos";
@@ -52,6 +52,7 @@ function talleresIniciales() {
       price_from: 120,
       rating_avg: 4.8,
       rating_count: 25,
+      description: "Taller familiar en el Centro de Mérida: reparamos y limpiamos calzado y artículos de piel.",
       published: true,
       suspended: false,
       photos: [foto(ID_TALLER_SIMULADO, "profile", 0), foto(ID_TALLER_SIMULADO, "work", 1)],
@@ -69,6 +70,7 @@ function talleresIniciales() {
       price_from: 80,
       rating_avg: 4.2,
       rating_count: 10,
+      description: null,
       published: true,
       suspended: false,
       photos: [foto(idTaller("a2"), "profile", 0)],
@@ -86,6 +88,7 @@ function talleresIniciales() {
       price_from: 150,
       rating_avg: null,
       rating_count: 0,
+      description: null,
       published: true,
       suspended: false,
       photos: [],
@@ -103,6 +106,7 @@ function talleresIniciales() {
       price_from: 200,
       rating_avg: 3.9,
       rating_count: 4,
+      description: null,
       published: true,
       suspended: false,
       photos: [],
@@ -120,6 +124,7 @@ function talleresIniciales() {
       price_from: 90,
       rating_avg: 5,
       rating_count: 3,
+      description: null,
       published: true,
       suspended: true,
       photos: [],
@@ -172,6 +177,7 @@ function aTallerBase(t, origen) {
     price_from: t.price_from,
     rating_avg: t.rating_avg,
     rating_count: t.rating_count,
+    description: t.description,
     distance_km: origen ? distanciaKm(origen.lat, origen.lng, t.lat, t.lng) : null,
     is_open: estaAbierto(t.hours),
   };
