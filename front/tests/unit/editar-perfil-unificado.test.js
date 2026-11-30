@@ -85,3 +85,31 @@ test("Mi taller lo coloca en la tarjeta principal y quita los dos accesos duplic
   expect(pantalla.textContent).toContain("Tema de color");
   expect(pantalla.textContent).toContain("Cerrar sesión");
 });
+
+test("Mi taller siempre ofrece un acceso directo al editor del taller", async () => {
+  const datosBase = {
+    name: "Taller Prueba",
+    address: "Calle 60",
+    colonia: "Centro",
+    lat: 20.9,
+    lng: -89.6,
+    services: ["repair"],
+    hours: { mon: [{ open: "09:00", close: "18:00" }] },
+    price_from: 100,
+  };
+
+  for (const descripcion of [undefined, "Reparación artesanal en Mérida."]) {
+    tallerMock.reiniciarSimulacion();
+    await tallerMock.saveMyWorkshop(descripcion ? { ...datosBase, description: descripcion } : datosBase);
+    await tallerMock.publishMyWorkshop();
+
+    const pantalla = await renderMiTaller();
+    await esperar();
+
+    const accesos = [...pantalla.querySelectorAll('.mi-taller__perfil a[href="#/artesano/taller"]')];
+    const editarDatos = accesos.filter((acceso) => acceso.textContent === "Editar datos del taller");
+    expect(editarDatos).toHaveLength(1);
+    expect(editarDatos[0]?.closest(".tarjeta__cuerpo")).not.toBeNull();
+    expect(pantalla.textContent).toContain("Editar perfil");
+  }
+});

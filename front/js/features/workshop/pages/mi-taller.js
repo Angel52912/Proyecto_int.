@@ -101,6 +101,7 @@ function pintar({ taller, stats, resenas }) {
           crear("p", { clase: "tarjeta__detalle mi-taller__ubicacion" }, [icono("mapa", { tam: 14 }), crear("span", { texto: taller.colonia ? `${taller.colonia}, Mérida` : "Sin dirección" })]),
           estado,
           crearEnlaceEditarPerfil("taller"),
+          enlace("/artesano/taller", { clase: "btn-edit-profile", texto: "Editar datos del taller" }),
         ]),
       ]),
       // Descripción opcional del taller; si está vacía, una invitación discreta a escribirla.
