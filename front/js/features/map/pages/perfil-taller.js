@@ -23,6 +23,9 @@ const DIAS = /** @type {const} */ ([
 /** Qué incluye cada servicio (mismos textos que las categorías de Inicio). */
 const DETALLE_SERVICIO = Object.freeze({ repair: "Suelas, costuras, tacones", cleaning: "Lavado, desinfección, tinte" });
 
+/** Caracteres visibles antes de ofrecer «Ver más» en la descripción del taller. */
+const LIMITE_DESCRIPCION = 280;
+
 /**
  * Filas del horario ("Lunes · 09:00–18:00" o "Cerrado").
  * @param {Record<string, { open: string, close: string }[]> | null} horario
@@ -153,6 +156,44 @@ function crearHorario(taller) {
   ]);
 }
 
+/**
+ * Sección «Acerca del taller» con la descripción que ya trae el perfil. Se renderiza como texto,
+ * respeta saltos de línea y solo ofrece «Ver más/Ver menos» cuando pasa del extracto.
+ * @param {any} taller
+ */
+export function crearDescripcion(taller) {
+  const texto = typeof taller?.description === "string" ? taller.description.trim() : "";
+  if (texto === "") return null;
+
+  const extensa = texto.length > LIMITE_DESCRIPCION;
+  const extracto = () => `${texto.slice(0, LIMITE_DESCRIPCION).trimEnd()}…`;
+  const parrafo = crear("p", { clase: "perfil-taller__descripcion", texto: extensa ? extracto() : texto });
+  const boton = extensa
+    ? crear(
+        "button",
+        {
+          clase: "boton-texto perfil-taller__descripcion-toggle",
+          attrs: { type: "button", "aria-expanded": "false" },
+          texto: "Ver más",
+          on: {
+            click: () => {
+              const expandido = boton.getAttribute("aria-expanded") === "true";
+              parrafo.textContent = expandido ? extracto() : texto;
+              boton.textContent = expandido ? "Ver más" : "Ver menos";
+              boton.setAttribute("aria-expanded", String(!expandido));
+            },
+          },
+        },
+      )
+    : null;
+
+  return crear("section", { clase: "seccion perfil-taller__seccion perfil-taller__acerca" }, [
+    crear("h2", { clase: "seccion__titulo", texto: "Acerca del taller" }),
+    parrafo,
+    boton,
+  ]);
+}
+
 /** @param {any} taller */
 function pintarPerfil(taller) {
   const portada = taller.photos.find((/** @type {any} */ f) => f.kind === "profile");
@@ -161,6 +202,7 @@ function pintarPerfil(taller) {
   const distancia = taller.distance_km === null ? "" : ` · ${taller.distance_km.toFixed(1)} km`;
   const estado = estadoDeHoy(taller);
   const abre = taller.is_open ? null : proximaApertura(taller.hours);
+  const descripcion = crearDescripcion(taller);
 
   const accionesRapidas = crearAccionesRapidas(taller);
   const acciones = crear("div", { clase: "acciones perfil-taller__acciones" }, [
@@ -182,7 +224,7 @@ function pintarPerfil(taller) {
       crearFoto(portada?.url, `Foto de ${taller.name}`, "perfil-taller__foto", taller.name),
       accionesRapidas,
     ]),
-    crear("article", { clase: "perfil-taller__hoja" }, [
+    crear("article", { clase: `perfil-taller__hoja${descripcion ? " perfil-taller__hoja--con-descripcion" : ""}` }, [
       crear("header", { clase: "perfil-taller__encabezado" }, [
         crear("h1", { clase: "perfil-taller__nombre", texto: taller.name }),
         crear("p", { clase: "tarjeta__detalle linea-calificacion" }, [
@@ -196,6 +238,7 @@ function pintarPerfil(taller) {
           abre && !estado.texto.startsWith("Abre") ? crear("span", { clase: "perfil-taller__abre", texto: abre }) : null,
         ]),
       ]),
+      descripcion,
       crear("section", { clase: "seccion perfil-taller__seccion perfil-taller__servicios" }, [
         crear("h2", { clase: "seccion__titulo", texto: "Servicios" }),
         crear("ul", { clase: "lista servicios" }, taller.services.map(crearServicio)),

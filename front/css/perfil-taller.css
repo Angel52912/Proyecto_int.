@@ -103,6 +103,21 @@ html[data-navegacion] .perfil-taller .pantalla__cuerpo {
   gap: var(--espacio-2);
 }
 
+/* Descripción pública del taller: mismo tono secundario que los detalles de servicios. */
+.perfil-taller__descripcion {
+  margin: 0;
+  color: var(--color-gris);
+  font-size: var(--texto-secundario);
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.perfil-taller__descripcion-toggle {
+  align-self: flex-start;
+  padding-left: 0;
+}
+
 /* Precio + Horario + CTA: una sola columna en móvil, columna derecha sticky en escritorio. */
 .perfil-taller__lateral {
   display: flex;
@@ -379,7 +394,17 @@ html[data-escritorio] .perfil-taller__hoja {
   border-radius: 24px 24px 0 0;
 }
 
+/* Solo se crea la fila de «Acerca del taller» cuando hay descripción: sin hueco vacío. */
+html[data-escritorio] .perfil-taller__hoja--con-descripcion {
+  grid-template-areas:
+    "encabezado lateral"
+    "descripcion lateral"
+    "servicios lateral"
+    "trabajos trabajos";
+}
+
 html[data-escritorio] .perfil-taller__encabezado { grid-area: encabezado; }
+html[data-escritorio] .perfil-taller__acerca { grid-area: descripcion; }
 html[data-escritorio] .perfil-taller__servicios { grid-area: servicios; }
 html[data-escritorio] .perfil-taller__lateral { grid-area: lateral; }
 html[data-escritorio] .perfil-taller__trabajos { grid-area: trabajos; }
