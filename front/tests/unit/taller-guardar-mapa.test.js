@@ -51,10 +51,13 @@ test("el editor solo ofrece «Guardar cambios» y «Cancelar»", async () => {
   expect(pantalla.textContent).not.toContain("Guardar y seguir publicado");
 });
 
-test("«Guardar cambios» guarda y publica el taller", async () => {
+test("«Guardar cambios» guarda, publica el taller y vuelve a Mi taller", async () => {
   const pantalla = await pantallaConTaller();
+  location.hash = "#/artesano/taller";
   /** @type {HTMLButtonElement} */ (botonPorTexto(pantalla, "Guardar cambios")).click();
   await esperar(40);
+
+  expect(location.hash).toBe("#/artesano/perfil");
 
   const taller = await tallerMock.getMyWorkshop();
   expect(taller?.published).toBe(true);

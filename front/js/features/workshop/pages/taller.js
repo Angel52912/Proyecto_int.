@@ -1,5 +1,5 @@
 // 17 · Datos del taller (Artesano, CU-07): nombre, fotos, dirección, ubicación en el mapa, servicios, horario,
-// precio "desde", Guardar cambios (guarda y publica) y Cancelar. A1: resalta los campos obligatorios que faltan.
+// precio "desde", Guardar cambios (guarda, publica y vuelve a Mi taller) y Cancelar. A1: resalta los campos obligatorios que faltan.
 import { CENTRO_MERIDA, NOMBRE_SERVICIO, crearMapaLeaflet, ponerPin, quitarMapa } from "../../map/componentes.js";
 import { geocodificarDireccion, reverseGeocodeDetallado } from "../../../lib/geocodificar.js";
 import { comprimirImagen } from "../../../lib/imagen.js";
@@ -732,7 +732,11 @@ function pintarFormulario(tallerInicial) {
   const botonGuardar = crearBoton("Guardar cambios", {
     alHacerClic: async () => {
       botonGuardar.disabled = true;
-      if (await guardarYPublicar()) mostrarAvisoFlotante("Cambios guardados y publicados.");
+      if (await guardarYPublicar()) {
+        mostrarAvisoFlotante("Cambios guardados y publicados.");
+        irSinRegreso("/artesano/perfil");
+        return;
+      }
       botonGuardar.disabled = false;
     },
   });
