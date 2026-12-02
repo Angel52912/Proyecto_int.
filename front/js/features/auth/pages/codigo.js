@@ -1,13 +1,11 @@
-// 03 · Verificación (CU-01): código de 6 dígitos y reenvío con cuenta regresiva (A2).
+// 03 · Verificación (CU-01): código de 6 dígitos dentro de la misma tarjeta del acceso, con reenvío (A2).
 import { USAR_API_SIMULADA } from "../../../../../apis/config.js";
 import { LONGITUD_CODIGO } from "../../../../../apis/lib/validate.js";
 import { alSalir } from "../../../ui/ciclo.js";
-import { crear, ir } from "../../../ui/dom.js";
+import { crear } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearBoton, crearPantalla } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
-import { continuarTrasEntrar, datosAcceso } from "../flujo.js";
-import { crearPasosRegistro } from "./bienvenida.js";
+import { continuarTrasEntrar } from "../flujo.js";
 import { api } from "../index.js";
 
 /** Segundos de espera antes de poder pedir otro código. */
@@ -33,29 +31,15 @@ export function repartirCodigo(texto, inicio = 0) {
   return texto.replace(/\D/g, "").slice(0, LONGITUD_CODIGO - inicio).split("");
 }
 
-/** @returns {Node} */
-export function renderCodigo() {
-  const { correo } = datosAcceso();
-  if (correo === "") {
-    ir("/acceso/entrar");
-    return crear("p", { clase: "estado-cargando", texto: "Cargando…" });
-  }
-
-  // El error va justo debajo de las casillas: abajo, junto a Confirmar, lo tapaba el teclado del celular y parecía
-  // que el código "solo se borraba" (reporte de Milton).
+/**
+ * Arma el paso "Revisa tu correo" del talón, con las mismas piezas visuales del paso del correo.
+ * @param {{ correo: string, onCambiarCorreo: () => void }} opciones
+ * @returns {{ nodo: HTMLElement, enfocar: () => void }}
+ */
+export function crearPasoCodigo({ correo, onCambiarCorreo }) {
+  // El error va justo debajo de las casillas: abajo, junto a Confirmar, lo tapaba el teclado del celular.
   const aviso = crear("p", { clase: "acceso__error-codigo", attrs: { role: "alert" } });
-  /** @param {string} texto */
-  const mostrarError = (texto) => {
-    aviso.replaceChildren(icono("cerrar", { tam: 16 }), crear("span", { texto }));
-    grupo.classList.remove("codigo--sacudir");
-    // Se fuerza el reinicio de la animación para que se sacuda también en el segundo intento.
-    void grupo.offsetWidth;
-    grupo.classList.add("codigo--error", "codigo--sacudir");
-  };
-  const limpiarError = () => {
-    aviso.replaceChildren();
-    grupo.classList.remove("codigo--error");
-  };
+
   const casillas = Array.from({ length: LONGITUD_CODIGO }, (_, indice) =>
     /** @type {HTMLInputElement} */ (
       crear("input", {
@@ -69,13 +53,28 @@ export function renderCodigo() {
       })
     ),
   );
-  const grupo = crear("fieldset", { clase: "codigo" }, [crear("legend", { clase: "oculto-visual", texto: "Código de verificación" }), ...casillas]);
+  const grupo = /** @type {HTMLFieldSetElement} */ (
+    crear("fieldset", { clase: "codigo" }, [crear("legend", { clase: "oculto-visual", texto: "Código de verificación" }), ...casillas])
+  );
+
+  /** @param {string} texto */
+  const mostrarError = (texto) => {
+    aviso.replaceChildren(icono("cerrar", { tam: 16 }), crear("span", { texto }));
+    grupo.classList.remove("codigo--sacudir");
+    // Se fuerza el reinicio de la animación para que se sacuda también en el segundo intento.
+    void grupo.offsetWidth;
+    grupo.classList.add("codigo--error", "codigo--sacudir");
+  };
+  const limpiarError = () => {
+    aviso.replaceChildren();
+    grupo.classList.remove("codigo--error");
+  };
 
   /** @param {number} desde @param {string} texto */
   const rellenar = (desde, texto) => {
     const digitos = repartirCodigo(texto, desde);
-    digitos.forEach((d, i) => {
-      casillas[desde + i].value = d;
+    digitos.forEach((digito, i) => {
+      casillas[desde + i].value = digito;
     });
     casillas[Math.min(desde + digitos.length, LONGITUD_CODIGO - 1)].focus();
   };
@@ -101,7 +100,9 @@ export function renderCodigo() {
     });
   });
 
-  const confirmar = crearBoton("Confirmar", { tipo: "submit" });
+  const confirmar = /** @type {HTMLButtonElement} */ (
+    crear("button", { clase: "btn go acceso__continuar", attrs: { type: "submit" } }, [crear("span", { texto: "Confirmar" })])
+  );
 
   // A2: reenvío con cuenta regresiva.
   const reenvio = crear("p", { clase: "acceso__reenviar", attrs: { "aria-live": "polite" } });
@@ -157,10 +158,10 @@ export function renderCodigo() {
       on: {
         submit: async (evento) => {
           evento.preventDefault();
-          const codigo = casillas.map((c) => c.value).join("");
+          const codigo = casillas.map((casilla) => casilla.value).join("");
           if (codigo.length !== LONGITUD_CODIGO) {
             mostrarError(`Escribe los ${LONGITUD_CODIGO} dígitos del código.`);
-            casillas.find((c) => c.value === "")?.focus();
+            casillas.find((casilla) => casilla.value === "")?.focus();
             return;
           }
           confirmar.disabled = true;
@@ -170,8 +171,8 @@ export function renderCodigo() {
             await continuarTrasEntrar();
           } catch (error) {
             mostrarError(mensajeDeError(error, { invalid_code: "El código no es correcto o ya venció. Revísalo o pide uno nuevo." }));
-            casillas.forEach((c) => {
-              c.value = "";
+            casillas.forEach((casilla) => {
+              casilla.value = "";
             });
             casillas[0].focus();
             confirmar.disabled = false;
@@ -180,18 +181,24 @@ export function renderCodigo() {
       },
     },
     [
-      // Solo en el registro (el nombre se captura al crear la cuenta); al iniciar sesión no hay más pasos.
-      datosAcceso().nombre !== "" ? crearPasosRegistro(2) : null,
-      crear("span", { clase: "acceso__icono", attrs: { "aria-hidden": "true" } }, [icono("correo", { tam: 30 })]),
-      crear("h2", { clase: "acceso__titulo", texto: "Revisa tu correo" }),
-      crear("p", { clase: "acceso__texto" }, [`Escribe el código de ${LONGITUD_CODIGO} dígitos que enviamos a `, crear("span", { clase: "acceso__correo", texto: correo }), "."]),
-      USAR_API_SIMULADA ? crear("p", { clase: "aviso aviso--miel aviso--simulado", texto: "Modo simulado: el código es 123456." }) : null,
+      crear("p", { clase: "stamp", texto: "Verificación" }),
+      crear("h2", { texto: "Revisa tu correo" }),
+      crear("p", { clase: "sub" }, ["Enviamos un código de 6 dígitos a ", crear("span", { clase: "acceso__correo", texto: correo })]),
+      USAR_API_SIMULADA ? crear("p", { clase: "acceso__simulado", texto: "Modo simulado: el código es 123456." }) : null,
       grupo,
       aviso,
-      reenvio,
-      crear("div", { clase: "acceso__pie" }, [confirmar]),
+      confirmar,
+      crear("div", { clase: "acceso__enlaces-codigo" }, [
+        reenvio,
+        crear("button", {
+          clase: "boton-texto acceso__cambiar",
+          texto: "Cambiar correo",
+          attrs: { type: "button" },
+          on: { click: onCambiarCorreo },
+        }),
+      ]),
     ],
   );
 
-  return crearPantalla({ titulo: "Verificación", volver: "/acceso/entrar", clase: "acceso" }, [formulario]);
+  return { nodo: formulario, enfocar: () => casillas[0].focus() };
 }

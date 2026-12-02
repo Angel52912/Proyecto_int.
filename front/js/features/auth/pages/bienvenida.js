@@ -1,13 +1,17 @@
 // 01 · Bienvenida (CU-01): talón de entrada con acceso con Google o correo, y entrada al registro.
 import { USAR_API_SIMULADA } from "../../../../../apis/config.js";
 import { validarCorreo } from "../../../../../apis/lib/validate.js";
+import { alSalir } from "../../../ui/ciclo.js";
+import { crearCostura } from "../../../ui/costura.js";
 import { crear, enlace, ir } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
 import { crearMarca, crearPantalla } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
-import { continuarTrasEntrar, datosAcceso, guardarDatosAcceso } from "../flujo.js";
+import { NOMBRE_FASE } from "../../orders/fases.js";
+import { codigoPendiente, continuarTrasEntrar, datosAcceso, guardarDatosAcceso, marcarCodigoPendiente } from "../flujo.js";
 import { destinoPorPerfil, obtenerPerfilActual } from "../guardia.js";
 import { api } from "../index.js";
+import { crearPasoCodigo } from "./codigo.js";
 
 /** Pasos del registro: Cuenta → Código → Rol → Perfil. */
 export const PASOS_REGISTRO = Object.freeze(["Cuenta", "Código", "Rol", "Perfil"]);
@@ -80,58 +84,69 @@ function crearFlecha() {
 }
 
 /**
- * Arma uno de los dos SVG decorativos de costura.
- * @param {string} clase
- * @param {string} viewBox
- * @param {(svg: SVGSVGElement) => void} dibujar
- * @returns {SVGSVGElement}
+ * Recorre la tarjeta decorativa de fases (1 → 4 → 1). Es solo adorno: no anuncia ni atrapa el foco.
+ * Con `prefers-reduced-motion` (o sin `matchMedia`, como en las pruebas) se queda fija en la Fase 2.
+ * @param {HTMLElement} tarjeta
  */
-function crearDeco(clase, viewBox, dibujar) {
-  const svg = /** @type {SVGSVGElement} */ (
-    nodoSvg("svg", { class: `deco ${clase}`, viewBox, preserveAspectRatio: "xMidYMid slice", "aria-hidden": "true", focusable: "false" })
-  );
-  dibujar(svg);
-  return svg;
-}
+function animarTarjeta(tarjeta) {
+  const chip = /** @type {HTMLElement} */ (tarjeta.querySelector(".track-chip"));
+  const nombre = /** @type {HTMLElement} */ (tarjeta.querySelector(".track-nombre"));
+  const segmentos = [...tarjeta.querySelectorAll(".steps i")];
 
-/** Costuras de escritorio: anillo doble, hilos y puntadas en cruz. */
-function crearDecoEscritorio() {
-  return crearDeco("deco-d", "0 0 1440 900", (svg) => {
-    const defs = nodoSvg("defs", {});
-    defs.append(nodoSvg("path", { id: "x", d: "M0 0l9 9M9 0 0 9" }));
-    svg.append(defs);
-    svg.append(
-      nodoSvg("circle", { cx: 120, cy: 860, r: 300, "stroke-dasharray": "8 10" }),
-      nodoSvg("circle", { cx: 120, cy: 860, r: 262, "stroke-dasharray": "3 9", opacity: 0.7 }),
-      nodoSvg("path", { d: "M-20 150C200 60 380 260 640 170S900 30 1010 100", "stroke-dasharray": "7 9" }),
-      nodoSvg("path", { d: "M1460 720C1250 650 1190 870 980 800", "stroke-dasharray": "7 9" }),
-    );
-    for (const [x, y] of [[520, 64], [548, 86], [576, 64], [1290, 110], [1318, 132], [1346, 110], [700, 810], [728, 832], [1390, 500]]) {
-      svg.append(nodoSvg("use", { href: "#x", x, y }));
+  /** @param {number} fase */
+  const pintar = (fase) => {
+    chip.textContent = `Fase ${fase} de 4`;
+    nombre.textContent = NOMBRE_FASE[fase];
+    segmentos.forEach((segmento, i) => segmento.classList.toggle("on", i < fase));
+    for (const texto of [chip, nombre]) {
+      texto.classList.remove("track-cambio--activo");
+      // Reinicia la animación para que el cambio también se vea la segunda vez.
+      void texto.offsetWidth;
+      texto.classList.add("track-cambio--activo");
     }
-    svg.append(nodoSvg("path", { d: "M300 520h16M330 540h16M1180 330h16M1210 350h16" }));
+  };
+
+  const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  if (media === undefined || media.matches) {
+    pintar(2);
+    return;
+  }
+
+  let fase = 1;
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let reloj = null;
+  const arrancar = () => {
+    if (reloj !== null || document.hidden) return;
+    reloj = setInterval(() => {
+      fase = (fase % 4) + 1;
+      pintar(fase);
+    }, 3000);
+  };
+  const parar = () => {
+    if (reloj === null) return;
+    clearInterval(reloj);
+    reloj = null;
+  };
+  const alCambiarVisibilidad = () => (document.hidden ? parar() : arrancar());
+
+  pintar(1);
+  document.addEventListener("visibilitychange", alCambiarVisibilidad);
+  arrancar();
+  alSalir(() => {
+    parar();
+    document.removeEventListener("visibilitychange", alCambiarVisibilidad);
   });
 }
 
-/** Costuras de móvil: un solo anillo en la esquina, hilo inferior y cruces sueltas. */
-function crearDecoMovil() {
-  return crearDeco("deco-m", "0 0 400 800", (svg) => {
-    svg.append(
-      nodoSvg("circle", { cx: 390, cy: 20, r: 150, "stroke-dasharray": "7 9" }),
-      nodoSvg("circle", { cx: 390, cy: 20, r: 118, "stroke-dasharray": "3 9", opacity: 0.7 }),
-      nodoSvg("path", { d: "M-10 780C80 730 160 800 260 760S380 740 420 770", "stroke-dasharray": "7 9" }),
-      nodoSvg("path", { d: "M20 700l9 9M29 700l-9 9M48 720l9 9M57 720l-9 9M340 650l9 9M349 650l-9 9" }),
-    );
-  });
-}
-
-/** Tarjeta de seguimiento decorativa (solo escritorio). */
+/** Tarjeta de seguimiento decorativa (solo escritorio): repasa las 4 fases en bucle. */
 function crearTarjetaSeguimiento() {
-  return crear("div", { clase: "track", attrs: { "aria-hidden": "true" } }, [
-    crear("div", { clase: "track-h" }, [crear("strong", { texto: "Botas de cuero · Pedido #6914" }), crear("span", { clase: "chip", texto: "Fase 2 de 4" })]),
+  const tarjeta = crear("div", { clase: "track", attrs: { "aria-hidden": "true" } }, [
+    crear("div", { clase: "track-h" }, [crear("strong", { texto: "Botas de cuero · Pedido #6914" }), crear("span", { clase: "chip track-chip", texto: "Fase 2 de 4" })]),
     crear("div", { clase: "steps" }, [true, true, false, false].map((hecho) => crear("i", { clase: hecho ? "on" : "" }))),
-    crear("p", { texto: "El taller sube una foto en cada cambio de fase." }),
+    crear("p", {}, [crear("span", { clase: "track-etiqueta", texto: "Fase actual: " }), crear("span", { clase: "track-nombre", texto: NOMBRE_FASE[2] })]),
   ]);
+  animarTarjeta(tarjeta);
+  return tarjeta;
 }
 
 /** Beneficios con icono de línea. */
@@ -218,12 +233,13 @@ function crearBotonGoogle(aviso) {
 }
 
 /**
- * Formulario del talón: Google, correo con validación y estado de carga.
+ * Formulario del paso "correo" del talón: Google, correo con validación y estado de carga.
  * @param {HTMLButtonElement} google
  * @param {HTMLElement} aviso
+ * @param {{ alEnviar: (correo: string) => void }} opciones
  * @returns {HTMLFormElement}
  */
-function crearFormularioCorreo(google, aviso) {
+function crearFormularioCorreo(google, aviso, { alEnviar }) {
   const previos = datosAcceso();
   const correo = /** @type {HTMLInputElement} */ (
     crear("input", {
@@ -272,7 +288,7 @@ function crearFormularioCorreo(google, aviso) {
     crear(
       "form",
       {
-        clase: "ticket acceso__ticket",
+        clase: "acceso__formulario",
         attrs: { novalidate: true },
         on: {
           submit: async (evento) => {
@@ -297,7 +313,7 @@ function crearFormularioCorreo(google, aviso) {
             try {
               await api.signInWithEmail(valor);
               guardarDatosAcceso({ correo: valor, nombre: previos.nombre });
-              ir("/acceso/codigo");
+              alEnviar(valor);
             } catch (fallo) {
               mostrarAviso(
                 aviso,
@@ -314,7 +330,6 @@ function crearFormularioCorreo(google, aviso) {
         },
       },
       [
-        crear("span", { clase: "eyelet", attrs: { "aria-hidden": "true" } }),
         crear("p", { clase: "stamp", texto: "Talón de entrada" }),
         crear("h2", { texto: "Bienvenido de vuelta" }),
         crear("p", { clase: "sub", texto: "Entra para ver tus pedidos y hablar con tu taller." }),
@@ -333,10 +348,77 @@ function crearFormularioCorreo(google, aviso) {
   );
 }
 
-/** Talón colgante completo. */
+/**
+ * Talón colgante completo: correo y código viven en la misma tarjeta, sin cambiar de ruta.
+ * El paso del código se arma la primera vez que hace falta para no cargar su cuenta regresiva de más.
+ * @returns {HTMLElement}
+ */
 function crearTicket() {
   const aviso = crear("p", { clase: "msg", attrs: { id: "acceso-correo-msg", role: "status", "aria-live": "polite" } });
-  return crear("div", { clase: "tw" }, [crearFormularioCorreo(crearBotonGoogle(aviso), aviso)]);
+
+  /** @type {"email" | "code"} */
+  let paso = "email";
+  /** @type {{ nodo: HTMLElement, enfocar: () => void } | null} */
+  let codigo = null;
+
+  const panelCorreo = crear("div", { clase: "acceso__paso", attrs: { "data-paso": "email" } });
+  const panelCodigo = crear("div", { clase: "acceso__paso", attrs: { "data-paso": "code", hidden: true } });
+  const caja = crear("div", { clase: "acceso__pasos-caja" }, [panelCorreo, panelCodigo]);
+
+  /**
+   * Cambia de paso, anima la entrada del panel y (si toca) apunta el historial del navegador.
+   * @param {"email" | "code"} destino
+   * @param {string} [correo]
+   * @param {{ historial?: boolean }} [opciones]
+   */
+  function mostrar(destino, correo = datosAcceso().correo, opciones = {}) {
+    if (destino === "code" && codigo === null) {
+      codigo = crearPasoCodigo({ correo, onCambiarCorreo: () => mostrar("email") });
+      panelCodigo.append(codigo.nodo);
+    }
+    if (destino === paso) return;
+
+    // La tarjeta conserva el alto del paso del correo: el cambio de contenido no da un salto brusco.
+    if (destino === "code" && caja.style.minHeight === "") caja.style.minHeight = `${caja.offsetHeight}px`;
+
+    paso = destino;
+    panelCorreo.hidden = destino !== "email";
+    panelCodigo.hidden = destino !== "code";
+    const visible = destino === "email" ? panelCorreo : panelCodigo;
+    visible.classList.remove("acceso__paso--entra");
+    void visible.offsetWidth;
+    visible.classList.add("acceso__paso--entra");
+    marcarCodigoPendiente(destino === "code");
+
+    if (opciones.historial !== false) {
+      // Atrás del navegador en el paso del código vuelve al correo, no sale del acceso.
+      if (destino === "code") history.pushState({ accesoPaso: "code" }, "");
+      else history.replaceState(null, "");
+    }
+    // El foco va después del cambio para que en el celular se abra el teclado numérico.
+    if (destino === "code") setTimeout(() => codigo?.enfocar(), 0);
+  }
+
+  panelCorreo.append(
+    crearFormularioCorreo(crearBotonGoogle(aviso), aviso, {
+      alEnviar: (correo) => {
+        guardarDatosAcceso({ correo, nombre: datosAcceso().nombre });
+        mostrar("code", correo);
+      },
+    }),
+  );
+
+  /** @param {PopStateEvent} evento */
+  const alVolver = (evento) => mostrar(evento.state?.accesoPaso === "code" ? "code" : "email", undefined, { historial: false });
+  window.addEventListener("popstate", alVolver);
+  alSalir(() => window.removeEventListener("popstate", alVolver));
+
+  // Al volver de "Crear cuenta" ya hay código enviado: la misma tarjeta abre el paso de verificación.
+  if (codigoPendiente()) mostrar("code");
+
+  return crear("div", { clase: "tw" }, [
+    crear("div", { clase: "ticket acceso__ticket" }, [crear("span", { clase: "eyelet", attrs: { "aria-hidden": "true" } }), caja]),
+  ]);
 }
 
 /** @returns {Node} */
@@ -351,8 +433,8 @@ export function renderBienvenida() {
   }
 
   return crearPantalla({ clase: "acceso acceso--bienvenida" }, [
-    crearDecoEscritorio(),
-    crearDecoMovil(),
+    crearCostura("escritorio"),
+    crearCostura("movil"),
     crear("div", { clase: "acceso__grano", attrs: { "aria-hidden": "true" } }),
     crearHero(),
     crear("section", { clase: "side", attrs: { "aria-label": "Iniciar sesión" } }, [crearTicket()]),

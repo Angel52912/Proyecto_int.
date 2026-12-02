@@ -5,7 +5,7 @@ import { crear, ir } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
 import { crearBoton, crearPantalla } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
-import { datosAcceso, guardarDatosAcceso } from "../flujo.js";
+import { datosAcceso, guardarDatosAcceso, marcarCodigoPendiente } from "../flujo.js";
 import { crearPasosRegistro } from "./bienvenida.js";
 import { api } from "../index.js";
 import { validarEnVivo } from "../../../ui/validacion.js";
@@ -87,7 +87,8 @@ export function renderCorreo(modo) {
             try {
               await api.signInWithEmail(datos.correo);
               guardarDatosAcceso({ correo: datos.correo, nombre: crearCuenta ? datos.nombre : previos.nombre });
-              ir("/acceso/codigo");
+              marcarCodigoPendiente(true);
+              ir("/acceso");
             } catch (fallo) {
               errores.general.textContent = mensajeDeError(fallo, {
                 invalid_input: "Revisa tu correo e intenta de nuevo.",
