@@ -89,7 +89,7 @@ describe("formulario de correo", () => {
     /** @type {HTMLInputElement} */ (pantalla.querySelector("#acepta")).checked = true;
     pantalla.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
     await esperar();
-    expect(window.location.hash).toBe("#/acceso/codigo");
+    expect(window.location.hash).toBe("#/acceso");
     expect(datosAcceso()).toEqual({ correo: "ana@correo.com", nombre: "Ana Pérez" });
   });
 });
@@ -107,6 +107,24 @@ describe("código de verificación", () => {
     expect(mensajeDeError(new ApiError("invalid_code"))).toMatch(/código/);
     expect(mensajeDeError(new ApiError("auth_failed"))).toMatch(/iniciar sesión/);
     expect(mensajeDeError(new ApiError("role_already_set"))).toMatch(/Ya elegiste/);
+  });
+
+  test("el código se captura en la misma tarjeta, sin cambiar de ruta", async () => {
+    const pantalla = /** @type {HTMLElement} */ (renderBienvenida());
+    /** @type {HTMLInputElement} */ (pantalla.querySelector('input[type="email"]')).value = "ana@correo.com";
+    pantalla.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
+    await esperar();
+    await esperar();
+
+    const panel = /** @type {HTMLElement} */ (pantalla.querySelector('[data-paso="code"]'));
+    console.log("DEBUG", panel.hidden, pantalla.querySelector(".msg")?.textContent, pantalla.querySelector(".acceso__continuar span")?.textContent, panel.innerHTML.length);
+    expect(panel.hidden).toBe(false);
+    expect(panel.textContent).toContain("Revisa tu correo");
+    expect(panel.querySelectorAll("input")).toHaveLength(6);
+    expect(window.location.hash).not.toContain("/acceso/codigo");
+
+    // Al salir de la pantalla se limpia la cuenta regresiva del reenvío.
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
 });
 
@@ -152,9 +170,11 @@ describe("estado del flujo", () => {
     expect(datosAcceso()).toEqual({ correo: "", nombre: "" });
   });
 
-  test("la bienvenida ofrece las tres formas de entrar", () => {
+  test("la bienvenida ofrece Google, correo y registro", () => {
     const pantalla = /** @type {HTMLElement} */ (renderBienvenida());
     const textos = [...pantalla.querySelectorAll("a, button")].map((n) => n.textContent);
-    expect(textos).toEqual(["Iniciar sesión", "Crear cuenta", "GContinuar con Google"]);
+    expect(textos).toEqual(["Continuar con Google", "Continuar", "Crea tu cuenta"]);
+    expect(pantalla.querySelector(".acceso__ticket")).not.toBeNull();
+    expect(pantalla.querySelector('input[type="email"]')).not.toBeNull();
   });
 });

@@ -82,3 +82,223 @@
     background: var(--color-hueso);
   }
 }
+
+/* ── Paleta café y naranja del seguimiento ──
+   El brief pide el mismo producto que el acceso: fondo de cuero, acento naranja y azul fuera de esta pantalla.
+   Se sobreescriben los tokens con alcance en .seguimiento para no cambiar el resto de la app (nuevo-front.css y
+   escritorio.css siguen pintando el seguimiento, pero ya con estos valores). */
+.seguimiento {
+  --color-hueso: #f3e6d3;
+  --color-espresso: #2a1710;
+  --color-tinta: #2a1710;
+  --color-arena: #e3d5c0; /* Segmentos y superficies pendientes: gris cálido */
+  --color-superficie: #fffaf2;
+  --color-superficie-suave: #faf0e1;
+  --color-borde: #ddc9ad;
+  --color-borde-fuerte: #c9ae8c;
+  --color-gris: #6b5141;
+  --color-texto-suave: #6b5141;
+  --color-texto-tenue: #7d6450;
+  --color-cuero: #b93a08; /* Acento: acción, fase activa y segmentos hechos */
+  --color-cuero-oscuro: #8f2c05;
+  --color-cuero-suave: #f6e0cd;
+  --color-cenote: #b93a08; /* El apoyo azul pasa a naranja en esta pantalla */
+  --color-cenote-oscuro: #8f2c05;
+  --color-cenote-suave: #f4ddc6;
+  --color-info: #b93a08;
+  --color-info-suave: #f9ebd9; /* Banner: café más claro que el fondo */
+  --color-aviso: #8a5a12;
+  --color-aviso-suave: #f6e7c8;
+  --color-exito: #3f6b2f; /* Verde apagado para fases hechas y "listo" */
+  --color-exito-suave: #eaf0da;
+  --color-sobre-color: #fff;
+  --color-nav: #fffaf2;
+  --anillo-foco: 0 0 0 3px rgb(185 58 8 / 30%);
+  --brand: var(--color-cuero);
+  --text: var(--color-espresso);
+}
+
+html[data-tema="oscuro"] .seguimiento,
+html[data-theme="dark"] .seguimiento {
+  --color-hueso: #17100c;
+  --color-espresso: #f6eadb;
+  --color-tinta: #f6eadb;
+  --color-arena: #2a1c14;
+  --color-superficie: #22160f;
+  --color-superficie-suave: #2a1c14;
+  --color-borde: #3a2a20;
+  --color-borde-fuerte: #4a362a;
+  --color-gris: #c9b19d;
+  --color-texto-suave: #c9b19d;
+  --color-texto-tenue: #a98f7c;
+  --color-cuero: #fb8a4b;
+  --color-cuero-oscuro: #fdb58c;
+  --color-cuero-suave: #3b2114;
+  --color-cenote: #fb8a4b;
+  --color-cenote-oscuro: #fdb58c;
+  --color-cenote-suave: #3b2114;
+  --color-info: #fb8a4b;
+  --color-info-suave: #2b1c12;
+  --color-aviso: #fbbf24;
+  --color-aviso-suave: #2e230c;
+  --color-exito: #8fce9e;
+  --color-exito-suave: #1e2e1c;
+  --color-sobre-color: #1a1208;
+  --color-nav: #1a120c;
+  --anillo-foco: 0 0 0 3px rgb(251 138 75 / 40%);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-tema="claro"]):not([data-theme="light"]) .seguimiento {
+    --color-hueso: #17100c;
+    --color-espresso: #f6eadb;
+    --color-tinta: #f6eadb;
+    --color-arena: #2a1c14;
+    --color-superficie: #22160f;
+    --color-superficie-suave: #2a1c14;
+    --color-borde: #3a2a20;
+    --color-borde-fuerte: #4a362a;
+    --color-gris: #c9b19d;
+    --color-texto-suave: #c9b19d;
+    --color-texto-tenue: #a98f7c;
+    --color-cuero: #fb8a4b;
+    --color-cuero-oscuro: #fdb58c;
+    --color-cuero-suave: #3b2114;
+    --color-cenote: #fb8a4b;
+    --color-cenote-oscuro: #fdb58c;
+    --color-cenote-suave: #3b2114;
+    --color-info: #fb8a4b;
+    --color-info-suave: #2b1c12;
+    --color-aviso: #fbbf24;
+    --color-aviso-suave: #2e230c;
+    --color-exito: #8fce9e;
+    --color-exito-suave: #1e2e1c;
+    --color-sobre-color: #1a1208;
+    --color-nav: #1a120c;
+    --anillo-foco: 0 0 0 3px rgb(251 138 75 / 40%);
+  }
+}
+
+/* Fondo cálido, como el del acceso: el mismo cuero en toda la app. */
+html .pantalla.seguimiento {
+  background:
+    radial-gradient(680px 460px at 100% -8%, var(--color-cuero-suave), transparent 62%),
+    var(--color-hueso);
+}
+
+/* Banner de la fase: café claro con ícono y título en naranja. */
+.seguimiento .seguimiento__aviso {
+  border: 1px solid color-mix(in srgb, var(--color-cuero) 26%, transparent);
+  background: var(--color-info-suave);
+  color: var(--color-espresso);
+}
+
+.seguimiento .seguimiento__aviso .icono,
+.seguimiento .seguimiento__aviso .seguimiento__aviso-titulo {
+  color: var(--color-cuero);
+}
+
+.seguimiento .seguimiento__aviso--listo {
+  border-color: color-mix(in srgb, var(--color-exito) 30%, transparent);
+  background: var(--color-exito-suave);
+}
+
+.seguimiento .seguimiento__aviso--listo .icono,
+.seguimiento .seguimiento__aviso--listo .seguimiento__aviso-titulo {
+  color: var(--color-exito);
+}
+
+/* Barra de 4 segmentos: hechos en naranja, pendientes en gris cálido y la fase actual a medio llenar. */
+.seguimiento .pasos__segmento {
+  background: var(--color-arena);
+}
+
+.seguimiento .pasos__segmento--hecho {
+  background: var(--color-cuero);
+}
+
+.seguimiento .pasos__segmento--actual {
+  background: linear-gradient(90deg, var(--color-cuero) 50%, var(--color-arena) 50%);
+}
+
+.seguimiento .pasos--listo .pasos__segmento {
+  background: var(--color-exito);
+}
+
+/* Línea de tiempo: fase activa en naranja, pendientes atenuadas y checks en el verde de la paleta. */
+.seguimiento .linea-tiempo__paso:not(:last-child)::before {
+  background: var(--color-borde);
+}
+
+.seguimiento .linea-tiempo__paso--hecha:not(:last-child)::before {
+  background: var(--color-exito);
+}
+
+.seguimiento .linea-tiempo__marca {
+  border-color: var(--color-borde-fuerte);
+  background: var(--color-superficie);
+  color: var(--color-texto-tenue);
+}
+
+.seguimiento .linea-tiempo__paso--hecha .linea-tiempo__marca {
+  border-color: var(--color-exito);
+  background: var(--color-exito);
+  color: var(--color-sobre-color);
+}
+
+.seguimiento .linea-tiempo__paso--actual .linea-tiempo__marca {
+  border-color: var(--color-cuero);
+  background: var(--color-cuero);
+  box-shadow: 0 0 0 4px var(--color-cuero-suave);
+  color: var(--color-sobre-color);
+}
+
+.seguimiento .linea-tiempo__paso--actual .linea-tiempo__nombre {
+  color: var(--color-cuero);
+}
+
+.seguimiento .linea-tiempo__paso--pendiente .linea-tiempo__nombre {
+  color: var(--color-texto-tenue);
+}
+
+/* Titulares en la serif del login; el cuerpo sigue en sans-serif. */
+.seguimiento .barra__titulo,
+.seguimiento .tarjeta__titulo,
+.seguimiento .seccion__titulo,
+.seguimiento .seguimiento__aviso-titulo {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+}
+
+/* Mismo motivo de costura que el acceso, fijo detrás del contenido y sin recibir clics. */
+.seguimiento .costura {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.seguimiento .costura--escritorio {
+  display: none;
+}
+
+.seguimiento .pantalla__cuerpo {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 900px) {
+  .seguimiento .costura--escritorio {
+    display: block;
+  }
+
+  .seguimiento .costura--movil {
+    display: none;
+  }
+}
