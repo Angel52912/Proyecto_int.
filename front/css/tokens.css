@@ -27,6 +27,23 @@
   font-display: swap;
 }
 
+/* Fraunces 800: titulares del acceso (talón de entrada). Subconjunto latino, servido desde el sitio. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("../fonts/fraunces-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fraunces";
+  src: url("../fonts/fraunces-latin-800-italic.woff2") format("woff2");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
 /* Paleta C "Mérida moderna" (docs/diseno.md): neutros fríos, un solo acento naranja y azul marino de apoyo.
    Los nombres de los tokens se conservan para no tocar cada hoja: --color-cuero es el acento,
    --color-cenote el apoyo, --color-hueso el fondo y --color-espresso el texto. */
@@ -41,6 +58,9 @@
   --text: var(--color-espresso);
   /* Texto secundario de íconos decorativos: sigue --color-gris en claro y en oscuro. */
   --muted: var(--color-gris);
+  /* Alias de fondo y borde usados por las pantallas de acceso. */
+  --bg: var(--color-hueso);
+  --border: var(--color-borde);
   --color-arena: #f1f1f3; /* Superficie alterna: filtros, pestañas, esqueletos */
 
   /* Estados: color fuerte (texto e ícono) y suave (fondo de etiquetas y avisos). */
@@ -209,4 +229,69 @@ html[data-tema="oscuro"] {
   color-scheme: dark;
   --brand: #fb8a4a;
   --text: #f4f4f5;
+  --muted: #b4b4bd;
+  --bg: #121214;
+  --border: #303036;
+}
+
+/* ── Acceso · talón de entrada ──
+   Paleta cálida de cuero y costura, con alcance solo en la bienvenida para no alterar el resto de pantallas.
+   Contrastes medidos (texto normal ≥ 4.5:1): tinta/fondo 13.9, tenue/fondo 5.9, marca/fondo 4.65,
+   blanco/marca 5.72, error/paper 6.3, éxito/paper 6.25. En oscuro: 15.9, 9.2, 7.9, 7.8, 8.8 y 10.3. */
+.acceso--bienvenida {
+  --bg: #f3e6d3;
+  --bg2: #e9d2b3;
+  --ink: #2a1710;
+  --muted: #6b5141;
+  --brand: #b93a08; /* #c2410c no llega a 4.5:1 sobre #f3e6d3 */
+  --brand-ink: #ffffff;
+  --paper: #fffaf2;
+  --line: rgb(42 23 16 / 28%);
+  --stitch: rgb(185 58 8 / 60%);
+  --glow: rgb(226 130 80 / 50%);
+  --err: #b42318;
+  --ok: #1f6b3f;
+  --sh: rgb(80 35 10 / 38%);
+  /* El logotipo de la marca usa --text para "Xanab"; en esta pantalla va en tinta cálida. */
+  --text: var(--ink);
+  --border: var(--line);
+}
+
+html[data-tema="oscuro"] .acceso--bienvenida,
+html[data-theme="dark"] .acceso--bienvenida {
+  --bg: #17100c;
+  --bg2: #26170f;
+  --ink: #f6eadb;
+  --muted: #c9b19d;
+  --brand: #fb8a4b;
+  --brand-ink: #1a1208;
+  --paper: #22160f;
+  --line: rgb(255 235 215 / 32%);
+  --stitch: rgb(251 138 75 / 65%);
+  --glow: rgb(251 138 75 / 22%);
+  --err: #ff9c8f;
+  --ok: #6fdb98;
+  --sh: rgb(0 0 0 / 65%);
+  --text: var(--ink);
+  --border: var(--line);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-tema="claro"]):not([data-theme="light"]) .acceso--bienvenida {
+    --bg: #17100c;
+    --bg2: #26170f;
+    --ink: #f6eadb;
+    --muted: #c9b19d;
+    --brand: #fb8a4b;
+    --brand-ink: #1a1208;
+    --paper: #22160f;
+    --line: rgb(255 235 215 / 32%);
+    --stitch: rgb(251 138 75 / 65%);
+    --glow: rgb(251 138 75 / 22%);
+    --err: #ff9c8f;
+    --ok: #6fdb98;
+    --sh: rgb(0 0 0 / 65%);
+    --text: var(--ink);
+    --border: var(--line);
+  }
 }

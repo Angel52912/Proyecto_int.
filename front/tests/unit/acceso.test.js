@@ -152,9 +152,11 @@ describe("estado del flujo", () => {
     expect(datosAcceso()).toEqual({ correo: "", nombre: "" });
   });
 
-  test("la bienvenida ofrece las tres formas de entrar", () => {
+  test("la bienvenida ofrece Google, correo y registro", () => {
     const pantalla = /** @type {HTMLElement} */ (renderBienvenida());
     const textos = [...pantalla.querySelectorAll("a, button")].map((n) => n.textContent);
-    expect(textos).toEqual(["Iniciar sesión", "Crear cuenta", "GContinuar con Google"]);
+    expect(textos).toEqual(["Continuar con Google", "Continuar", "Crea tu cuenta"]);
+    expect(pantalla.querySelector(".acceso__ticket")).not.toBeNull();
+    expect(pantalla.querySelector('input[type="email"]')).not.toBeNull();
   });
 });

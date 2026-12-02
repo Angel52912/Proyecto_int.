@@ -57,10 +57,11 @@ test("acceso, portada y barras laterales usan exactamente el mismo logotipo", ()
   expect(acceso?.innerHTML).toBe(portadaMarca?.innerHTML);
   expect(cliente?.innerHTML).toBe(artesano?.innerHTML);
 
-  // La ilustración del zapato no se toca: sigue en la pantalla de acceso.
-  const ilustracion = bienvenida.querySelector(".acceso__circulo svg");
-  expect(ilustracion).not.toBeNull();
-  expect(ilustracion?.querySelectorAll("path")).toHaveLength(5);
+  // La bienvenida rediseñada: hero con el talón colgante, sin la ilustración del zapato ni tarjetas flotantes.
+  expect(bienvenida.querySelector(".acceso__hero")).not.toBeNull();
+  expect(bienvenida.querySelector(".acceso__ilustracion")).toBeNull();
+  expect(bienvenida.querySelector(".acceso__circulo")).toBeNull();
+  expect(bienvenida.querySelectorAll(".acceso__beneficio")).toHaveLength(3);
 });
 
 test("el componente no tiene fondo, borde ni recorte, y usa colores y tipografía del tema", () => {

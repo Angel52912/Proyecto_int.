@@ -1,15 +1,29 @@
-// 01 · Bienvenida (CU-01): Iniciar sesión, Crear cuenta y Continuar con Google.
+// 01 · Bienvenida (CU-01): talón de entrada con acceso con Google o correo, y entrada al registro.
 import { USAR_API_SIMULADA } from "../../../../../apis/config.js";
+import { validarCorreo } from "../../../../../apis/lib/validate.js";
 import { crear, enlace, ir } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
 import { crearMarca, crearPantalla } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
-import { continuarTrasEntrar } from "../flujo.js";
+import { continuarTrasEntrar, datosAcceso, guardarDatosAcceso } from "../flujo.js";
 import { destinoPorPerfil, obtenerPerfilActual } from "../guardia.js";
 import { api } from "../index.js";
 
 /** Pasos del registro: Cuenta → Código → Rol → Perfil. */
 export const PASOS_REGISTRO = Object.freeze(["Cuenta", "Código", "Rol", "Perfil"]);
+
+/** Mensajes cortos de confianza del bloque inferior del hero. */
+const BENEFICIOS = Object.freeze([
+  { icono: "mapa", texto: "Talleres cerca de ti" },
+  { icono: "reloj", texto: "Seguimiento por fases" },
+  { icono: "dinero", texto: "Pagas al recoger" },
+]);
+
+/** Patrón de correo del acceso: exige al menos dos letras después del punto. */
+const PATRON_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MENSAJE_INCOMPLETO = "Revisa el correo: parece incompleto.";
+
+const SVG = "http://www.w3.org/2000/svg";
 
 /**
  * Indicador "Paso 2 de 4 · Código" con barra de 4 segmentos, para las pantallas del registro.
@@ -31,35 +45,302 @@ export function crearPasosRegistro(actual) {
 // La marca vive en ui/layout.js; se reexporta para no romper importaciones existentes.
 export { crearMarca };
 
-/** @returns {Node} */
-export function renderBienvenida() {
-  const aviso = crear("p", { clase: "campo__error", attrs: { "aria-live": "polite" } });
+/**
+ * Crea un nodo SVG con atributos.
+ * @param {string} etiqueta
+ * @param {Record<string, string | number>} attrs
+ * @returns {SVGElement}
+ */
+function nodoSvg(etiqueta, attrs) {
+  const nodo = document.createElementNS(SVG, etiqueta);
+  for (const [nombre, valor] of Object.entries(attrs)) nodo.setAttribute(nombre, String(valor));
+  return nodo;
+}
 
-  const google = /** @type {HTMLButtonElement} */ (
+/** Logo oficial de Google en cuatro colores, dibujado como SVG para no depender de imágenes externas. */
+function crearLogoGoogle() {
+  const svg = /** @type {SVGSVGElement} */ (nodoSvg("svg", { viewBox: "0 0 18 18", class: "acceso__google-logo", "aria-hidden": "true", focusable: "false" }));
+  const partes = [
+    ["#4285F4", "M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"],
+    ["#34A853", "M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"],
+    ["#FBBC05", "M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"],
+    ["#EA4335", "M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"],
+  ];
+  for (const [color, trazo] of partes) {
+    svg.append(nodoSvg("path", { fill: color, d: trazo }));
+  }
+  return svg;
+}
+
+/** Flecha del botón Continuar. */
+function crearFlecha() {
+  const svg = /** @type {SVGSVGElement} */ (nodoSvg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }));
+  svg.append(nodoSvg("path", { d: "M5 12h14M13 6l6 6-6 6" }));
+  return svg;
+}
+
+/**
+ * Arma uno de los dos SVG decorativos de costura.
+ * @param {string} clase
+ * @param {string} viewBox
+ * @param {(svg: SVGSVGElement) => void} dibujar
+ * @returns {SVGSVGElement}
+ */
+function crearDeco(clase, viewBox, dibujar) {
+  const svg = /** @type {SVGSVGElement} */ (
+    nodoSvg("svg", { class: `deco ${clase}`, viewBox, preserveAspectRatio: "xMidYMid slice", "aria-hidden": "true", focusable: "false" })
+  );
+  dibujar(svg);
+  return svg;
+}
+
+/** Costuras de escritorio: anillo doble, hilos y puntadas en cruz. */
+function crearDecoEscritorio() {
+  return crearDeco("deco-d", "0 0 1440 900", (svg) => {
+    const defs = nodoSvg("defs", {});
+    defs.append(nodoSvg("path", { id: "x", d: "M0 0l9 9M9 0 0 9" }));
+    svg.append(defs);
+    svg.append(
+      nodoSvg("circle", { cx: 120, cy: 860, r: 300, "stroke-dasharray": "8 10" }),
+      nodoSvg("circle", { cx: 120, cy: 860, r: 262, "stroke-dasharray": "3 9", opacity: 0.7 }),
+      nodoSvg("path", { d: "M-20 150C200 60 380 260 640 170S900 30 1010 100", "stroke-dasharray": "7 9" }),
+      nodoSvg("path", { d: "M1460 720C1250 650 1190 870 980 800", "stroke-dasharray": "7 9" }),
+    );
+    for (const [x, y] of [[520, 64], [548, 86], [576, 64], [1290, 110], [1318, 132], [1346, 110], [700, 810], [728, 832], [1390, 500]]) {
+      svg.append(nodoSvg("use", { href: "#x", x, y }));
+    }
+    svg.append(nodoSvg("path", { d: "M300 520h16M330 540h16M1180 330h16M1210 350h16" }));
+  });
+}
+
+/** Costuras de móvil: un solo anillo en la esquina, hilo inferior y cruces sueltas. */
+function crearDecoMovil() {
+  return crearDeco("deco-m", "0 0 400 800", (svg) => {
+    svg.append(
+      nodoSvg("circle", { cx: 390, cy: 20, r: 150, "stroke-dasharray": "7 9" }),
+      nodoSvg("circle", { cx: 390, cy: 20, r: 118, "stroke-dasharray": "3 9", opacity: 0.7 }),
+      nodoSvg("path", { d: "M-10 780C80 730 160 800 260 760S380 740 420 770", "stroke-dasharray": "7 9" }),
+      nodoSvg("path", { d: "M20 700l9 9M29 700l-9 9M48 720l9 9M57 720l-9 9M340 650l9 9M349 650l-9 9" }),
+    );
+  });
+}
+
+/** Tarjeta de seguimiento decorativa (solo escritorio). */
+function crearTarjetaSeguimiento() {
+  return crear("div", { clase: "track", attrs: { "aria-hidden": "true" } }, [
+    crear("div", { clase: "track-h" }, [crear("strong", { texto: "Botas de cuero · Pedido #6914" }), crear("span", { clase: "chip", texto: "Fase 2 de 4" })]),
+    crear("div", { clase: "steps" }, [true, true, false, false].map((hecho) => crear("i", { clase: hecho ? "on" : "" }))),
+    crear("p", { texto: "El taller sube una foto en cada cambio de fase." }),
+  ]);
+}
+
+/** Beneficios con icono de línea. */
+function crearBeneficios() {
+  return crear(
+    "ul",
+    { clase: "perks" },
+    BENEFICIOS.map((beneficio) => crear("li", { clase: "acceso__beneficio" }, [icono(beneficio.icono, { tam: 16 }), crear("span", { texto: beneficio.texto })])),
+  );
+}
+
+/**
+ * Bloque izquierdo: logotipo, titular, párrafo y pie con seguimiento y beneficios.
+ * @returns {HTMLElement}
+ */
+function crearHero() {
+  const titular = crear("h1");
+  ["No", "lo", "tires,"].forEach((palabra, i) => {
+    if (i > 0) titular.append(" ");
+    titular.append(crear("span", { clase: "w", attrs: { style: `--i:${i}` }, texto: palabra }));
+  });
+  titular.append(" ", crear("em", { texto: "restáuralo." }));
+
+  return crear("section", { clase: "hero acceso__hero", attrs: { "aria-label": "MiXanab" } }, [
+    crear("div", { clase: "logo" }, [crearMarca()]),
+    crear("div", { clase: "head" }, [
+      titular,
+      crear("p", { clase: "lead", texto: "Encuentra talleres de calzado y talabartería cerca de ti y sigue tu pedido paso a paso." }),
+    ]),
+    crear("div", { clase: "bottom" }, [crearTarjetaSeguimiento(), crearBeneficios()]),
+  ]);
+}
+
+/** Limpia el aviso compartido por Google y el formulario. */
+function limpiarAviso(aviso) {
+  aviso.textContent = "";
+  aviso.className = "msg";
+}
+
+/**
+ * Muestra un aviso en el espacio reservado (error por defecto, éxito con `ok`).
+ * @param {HTMLElement} aviso
+ * @param {string} texto
+ * @param {"" | "ok"} [tono]
+ */
+function mostrarAviso(aviso, texto, tono = "") {
+  aviso.textContent = texto;
+  aviso.className = tono === "ok" ? "msg ok" : "msg";
+}
+
+/**
+ * Botón de Google: reutiliza el login real y muestra su error en el aviso del talón.
+ * @param {HTMLElement} aviso
+ * @returns {HTMLButtonElement}
+ */
+function crearBotonGoogle(aviso) {
+  let ocupado = false;
+  return /** @type {HTMLButtonElement} */ (
     crear(
       "button",
       {
-        clase: "boton boton--bloque boton--blanco",
+        clase: "btn g acceso__google",
         attrs: { type: "button" },
         on: {
           click: async () => {
-            google.disabled = true;
-            aviso.textContent = "";
+            if (ocupado) return;
+            ocupado = true;
+            limpiarAviso(aviso);
             try {
               await api.signInWithGoogle();
               // Con Supabase el navegador sale a Google y vuelve a la app; el simulado entra de inmediato.
               if (USAR_API_SIMULADA) await continuarTrasEntrar();
             } catch (error) {
-              aviso.textContent = mensajeDeError(error, { auth_failed: "No pudimos conectar con Google. Intenta de nuevo." });
-              google.disabled = false;
+              mostrarAviso(aviso, mensajeDeError(error, { auth_failed: "No pudimos conectar con Google. Intenta de nuevo." }));
+            } finally {
+              ocupado = false;
             }
           },
         },
       },
-      [crear("span", { clase: "google-g", texto: "G", attrs: { "aria-hidden": "true" } }), crear("span", { texto: "Continuar con Google" })],
+      [crearLogoGoogle(), crear("span", { texto: "Continuar con Google" })],
     )
   );
+}
 
+/**
+ * Formulario del talón: Google, correo con validación y estado de carga.
+ * @param {HTMLButtonElement} google
+ * @param {HTMLElement} aviso
+ * @returns {HTMLFormElement}
+ */
+function crearFormularioCorreo(google, aviso) {
+  const previos = datosAcceso();
+  const correo = /** @type {HTMLInputElement} */ (
+    crear("input", {
+      clase: "field",
+      attrs: {
+        id: "email",
+        type: "email",
+        name: "correo",
+        inputmode: "email",
+        autocomplete: "email",
+        placeholder: "tu@correo.com",
+        "aria-describedby": "acceso-correo-msg",
+      },
+    })
+  );
+  correo.value = previos.correo;
+
+  const etiqueta = crear("span", { texto: "Continuar" });
+  const enviar = /** @type {HTMLButtonElement} */ (
+    crear("button", { clase: "btn go acceso__continuar", attrs: { type: "submit" } }, [
+      etiqueta,
+      crear("span", { clase: "spin", attrs: { "aria-hidden": "true" } }),
+      crearFlecha(),
+    ])
+  );
+
+  /** @param {string} valor */
+  const esValido = (valor) => PATRON_CORREO.test(valor) && validarCorreo(valor);
+
+  const revisar = () => {
+    const valor = correo.value.trim();
+    const invalido = valor !== "" && !esValido(valor);
+    correo.setAttribute("aria-invalid", invalido ? "true" : "false");
+    if (invalido) mostrarAviso(aviso, MENSAJE_INCOMPLETO);
+    else if (aviso.textContent === MENSAJE_INCOMPLETO) limpiarAviso(aviso);
+    return !invalido;
+  };
+
+  correo.addEventListener("blur", revisar);
+  correo.addEventListener("input", () => {
+    if (correo.getAttribute("aria-invalid") === "true") revisar();
+    else if (aviso.textContent !== "") limpiarAviso(aviso);
+  });
+
+  return /** @type {HTMLFormElement} */ (
+    crear(
+      "form",
+      {
+        clase: "ticket acceso__ticket",
+        attrs: { novalidate: true },
+        on: {
+          submit: async (evento) => {
+            evento.preventDefault();
+            if (enviar.getAttribute("aria-busy") === "true") return;
+
+            const valor = correo.value.trim().toLowerCase();
+            if (valor === "") {
+              correo.setAttribute("aria-invalid", "true");
+              mostrarAviso(aviso, "Escribe tu correo para continuar.");
+              correo.focus();
+              return;
+            }
+            if (!revisar()) {
+              correo.focus();
+              return;
+            }
+
+            limpiarAviso(aviso);
+            enviar.setAttribute("aria-busy", "true");
+            etiqueta.textContent = "Enviando";
+            try {
+              await api.signInWithEmail(valor);
+              guardarDatosAcceso({ correo: valor, nombre: previos.nombre });
+              ir("/acceso/codigo");
+            } catch (fallo) {
+              mostrarAviso(
+                aviso,
+                mensajeDeError(fallo, {
+                  invalid_input: "Revisa tu correo e intenta de nuevo.",
+                  auth_failed: "No pudimos enviar el código. Intenta de nuevo.",
+                }),
+              );
+            } finally {
+              enviar.removeAttribute("aria-busy");
+              etiqueta.textContent = "Continuar";
+            }
+          },
+        },
+      },
+      [
+        crear("span", { clase: "eyelet", attrs: { "aria-hidden": "true" } }),
+        crear("p", { clase: "stamp", texto: "Talón de entrada" }),
+        crear("h2", { texto: "Bienvenido de vuelta" }),
+        crear("p", { clase: "sub", texto: "Entra para ver tus pedidos y hablar con tu taller." }),
+        google,
+        crear("div", { clase: "or", texto: "o con tu correo" }),
+        crear("label", { clase: "stamp", attrs: { for: "email" }, texto: "Correo electrónico" }),
+        crear("div", { clase: "inwrap" }, [icono("correo", { tam: 18 }), correo]),
+        aviso,
+        enviar,
+        crear("p", { clase: "foot" }, [
+          "¿Primera vez aquí? ",
+          enlace("/acceso/crear", { clase: "acceso__registro-enlace", texto: "Crea tu cuenta" }),
+        ]),
+      ],
+    )
+  );
+}
+
+/** Talón colgante completo. */
+function crearTicket() {
+  const aviso = crear("p", { clase: "msg", attrs: { id: "acceso-correo-msg", role: "status", "aria-live": "polite" } });
+  return crear("div", { clase: "tw" }, [crearFormularioCorreo(crearBotonGoogle(aviso), aviso)]);
+}
+
+/** @returns {Node} */
+export function renderBienvenida() {
   // Si ya hay sesión (por ejemplo, al volver de Google), se continúa sin pasar por la bienvenida.
   if (!USAR_API_SIMULADA) {
     obtenerPerfilActual()
@@ -70,22 +351,10 @@ export function renderBienvenida() {
   }
 
   return crearPantalla({ clase: "acceso acceso--bienvenida" }, [
-    crearMarca(),
-    // Ilustración de marca: degradado cuero → miel, el ícono principal en un círculo y los servicios flotando.
-    crear("div", { clase: "acceso__ilustracion", attrs: { "aria-hidden": "true" } }, [
-      crear("span", { clase: "acceso__chip" }, [icono("mapa", { tam: 12 }), crear("span", { texto: "Mérida, Yuc." })]),
-      crear("span", { clase: "acceso__flotante acceso__flotante--limpieza" }, [icono("limpieza", { tam: 22 })]),
-      crear("span", { clase: "acceso__flotante acceso__flotante--estrella" }, [icono("estrella", { tam: 18, relleno: true })]),
-      crear("span", { clase: "acceso__flotante acceso__flotante--check" }, [icono("check", { tam: 18 })]),
-      crear("span", { clase: "acceso__circulo" }, [icono("zapato", { tam: 88 })]),
-    ]),
-    crear("h1", { clase: "acceso__titulo", texto: "No lo tires, restáuralo." }),
-    crear("p", { clase: "acceso__texto", texto: "Encuentra talleres de calzado y talabartería cerca de ti y sigue tu pedido paso a paso." }),
-    crear("div", { clase: "acceso__pie" }, [
-      enlace("/acceso/entrar", { clase: "boton boton--bloque", texto: "Iniciar sesión" }),
-      enlace("/acceso/crear", { clase: "boton boton--bloque boton--secundario", texto: "Crear cuenta" }),
-      google,
-      aviso,
-    ]),
+    crearDecoEscritorio(),
+    crearDecoMovil(),
+    crear("div", { clase: "acceso__grano", attrs: { "aria-hidden": "true" } }),
+    crearHero(),
+    crear("section", { clase: "side", attrs: { "aria-label": "Iniciar sesión" } }, [crearTicket()]),
   ]);
 }
