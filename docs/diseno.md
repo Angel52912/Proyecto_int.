@@ -7,71 +7,43 @@ Fuentes anteriores: sección "Bakubs" (mockups) y "Wireframes" del tablero; prot
 Principio general: **cada pantalla tiene una sola acción principal** (el único botón naranja) y lo primero que se ve
 es lo que la persona necesita ahora (su pedido en curso, su trabajo de hoy).
 
-## Paleta C, "Mérida moderna"
+## Paleta cálida (cuero y costura)
 
-Contraste medido con WCAG 2.1; todo el texto cumple al menos 4.5:1.
+La de la bienvenida ("talón de entrada"), en todo el sitio desde diciembre de 2026: fondo crema, tarjetas color papel,
+tinta café, un solo acento naranja quemado y azul marino de apoyo. Valores en `front/css/tokens.css` (los nombres de los
+tokens no cambiaron: `--color-hueso` es el fondo, `--color-cuero` el acento, `--color-cenote` el apoyo). Contraste
+medido con WCAG 2.1: todo el texto cumple 4.5:1 o más, en claro y en oscuro.
 
-### Base
-
-| Rol | Hex | Uso | Contraste |
-|---|---|---|---|
-| Fondo | `#F7F7F8` | Fondo de las pantallas | — |
-| Superficie | `#FFFFFF` | Tarjetas, barras, chat, formularios | — |
-| Borde | `#E4E4E7` | Bordes de tarjetas y separadores | — |
-| Borde fuerte | `#D4D4D8` | Botón secundario, campos, zonas para soltar fotos | — |
-| Texto | `#18181B` | Títulos y texto | 16.5:1 sobre fondo |
-| Texto secundario | `#52525B` | Detalles, fechas, descripciones | 7.2:1 sobre fondo |
-| Texto tenue | `#71717A` | Marcadores de posición, pestañas inactivas, pendientes | 4.5:1 sobre fondo, 4.8:1 sobre blanco |
-
-### Acento y apoyo
-
-| Rol | Hex | Uso | Contraste |
-|---|---|---|---|
-| **Acento** | **`#C2410C`** | Acción principal, pestaña activa, enlaces | 5.2:1 con texto blanco |
-| Acento presionado | `#9A3412` | Hover, presionado, texto sobre acento suave | 7.3:1 con texto blanco |
-| Acento suave | `#FFF1EA` | Contador "Nuevas", selección, avatar | `#9A3412` encima: 6.6:1 |
-| Apoyo | `#1F3A5F` | Avance del pedido (fases, barra), información, mensajes propios del chat, botón Enviar | 11.5:1 con texto blanco |
-| Apoyo suave | `#E8EEF6` | Avisos informativos, fase actual | `#1F3A5F` encima: 9.8:1 |
-
-### Estados
-
-Cada estado tiene un color fuerte (texto e ícono) y uno suave (fondo de la etiqueta o del aviso).
-
-| Estado | Fuerte | Suave | Ejemplo |
-|---|---|---|---|
-| Éxito | `#15803D` | `#E8F5EC` | "Entregado", fase completada (4.5:1) |
-| Aviso | `#A16207` | `#FEF6DC` | "Por confirmar" (4.6:1) |
-| Error | `#B91C1C` | `#FDECEC` | "Cancelado", errores de formulario, contadores de no leídos (5.7:1) |
-| Info | `#1F3A5F` | `#E8EEF6` | Consejos y fase actual (= apoyo) |
+| Rol | Claro | Oscuro |
+|---|---|---|
+| Fondo | `#F3E6D3` | `#17100C` |
+| Superficie (tarjetas, barras) | `#FFFAF2` | `#22160F` |
+| Superficie alterna (filtros, pestañas) | `#ECDCC4` | `#2E1E14` |
+| Borde / borde fuerte | `#E6D3BA` / `#CFB495` | `#3A2A1F` / `#56402F` |
+| Texto | `#2A1710` (13.9:1) | `#F6EADB` (15.9:1) |
+| Texto secundario | `#6B5141` (5.9:1) | `#C9B19D` (8.6:1) |
+| Texto tenue | `#7A5F4D` (4.8:1) | `#A88E79` (5.7:1) |
+| **Acento** | **`#B93A08`** (blanco encima 5.7:1) | **`#FB8A4B`** (texto `#1A1208` encima 7.8:1) |
+| Acento oscuro / suave | `#8F2D07` / `#F8DFCB` | `#FDB58C` / `#3D2213` |
+| Apoyo (avance, info, mensajes propios) | `#1F3A5F` | `#8BB3EA` (burbuja `#284A75`) |
+| Éxito | `#1F6B3F` / `#E2EEDD` | `#6FDB98` / `#143222` |
+| Aviso | `#8A5A06` / `#F7E6C3` | `#FBBF24` / `#33260C` |
+| Error | `#B42318` / `#F9E0D8` | `#FF9C8F` / `#3A1A16` |
 
 ### Reglas de uso del color
 
 - El **naranja** es solo para la acción principal de cada pantalla, la pestaña activa y los enlaces. Los demás botones
-  son secundarios (blanco con borde `#D4D4D8`) o de texto.
-- El **azul marino** marca el avance (fases, barra de progreso) y la información, para no competir con el naranja.
-- El error y el acento son cálidos y se parecen: **un error siempre lleva ícono y texto**, nunca solo el color.
+  son secundarios (papel con borde) o de texto.
+- Sobre el naranja suave el texto va en el **naranja oscuro** (6.4:1), nunca en el naranja normal (4.48:1).
+- El **azul marino** marca el avance (fases, barra de progreso) y la información.
+- Un error siempre lleva ícono y texto, nunca solo el color.
 - Las etiquetas de estado son píldoras: fondo suave con texto del color fuerte.
 
 ### Modo oscuro
 
 Se activa solo si el sistema está en oscuro, o a mano con el selector "Tema de color" de Mi perfil y Mi taller
-(Automático, Claro u Oscuro; se guarda en el dispositivo). Mismos tokens con otros valores (`front/css/tokens.css`).
-El acento y el apoyo son más claros para leerse sobre el fondo oscuro, y el texto encima de ellos pasa a casi negro
-(`--color-sobre-color`). Contraste medido: todo 5.2:1 o más.
-
-| Rol | Claro | Oscuro |
-|---|---|---|
-| Fondo | `#F7F7F8` | `#121214` |
-| Superficie (tarjetas) | `#FFFFFF` | `#1C1C20` |
-| Borde | `#E4E4E7` | `#303036` |
-| Texto | `#18181B` | `#F4F4F5` (15.5:1) |
-| Texto secundario | `#52525B` | `#B4B4BD` (8.3:1) |
-| Acento | `#C2410C` | `#FB8A4A` (7.1:1; texto encima `#18181B`, 7.5:1) |
-| Apoyo | `#1F3A5F` | `#8BB3EA` (7.9:1) |
-| Éxito / Aviso / Error | `#15803D` / `#A16207` / `#B91C1C` | `#4ADE80` / `#FBBF24` / `#F87171` |
-| Mensajes propios del chat | `#1F3A5F` | `#284A75` con texto claro (8.2:1) |
-
-En oscuro, los mosaicos del mapa se atenúan, y Verificar entrega es oscura en los dos temas.
+(Automático, Claro u Oscuro; se guarda en el dispositivo). Es la versión oscura de la misma paleta: café profundo,
+tinta crema y el naranja más claro con texto oscuro encima. Los mosaicos del mapa se atenúan.
 
 ## Tipografía y forma
 

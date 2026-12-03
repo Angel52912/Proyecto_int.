@@ -110,6 +110,9 @@ describe("código de verificación", () => {
   });
 
   test("el código se captura en la misma tarjeta, sin cambiar de ruta", async () => {
+    // beforeEach limpia el hash: el popstate que eso dispara llega un instante después y regresaría la tarjeta al
+    // paso del correo justo al mostrar el código. Se deja pasar antes de pintar la bienvenida.
+    await esperar();
     const pantalla = /** @type {HTMLElement} */ (renderBienvenida());
     /** @type {HTMLInputElement} */ (pantalla.querySelector('input[type="email"]')).value = "ana@correo.com";
     pantalla.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
@@ -117,7 +120,6 @@ describe("código de verificación", () => {
     await esperar();
 
     const panel = /** @type {HTMLElement} */ (pantalla.querySelector('[data-paso="code"]'));
-    console.log("DEBUG", panel.hidden, pantalla.querySelector(".msg")?.textContent, pantalla.querySelector(".acceso__continuar span")?.textContent, panel.innerHTML.length);
     expect(panel.hidden).toBe(false);
     expect(panel.textContent).toContain("Revisa tu correo");
     expect(panel.querySelectorAll("input")).toHaveLength(6);

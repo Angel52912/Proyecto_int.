@@ -1330,8 +1330,8 @@ html:not([data-escritorio]) :is(.mapa__tarjeta--abierta, .mapa__tarjeta--arrastr
 
 /* Verificar entrega es oscura en los dos temas. */
 .pantalla--oscura {
-  background: #18181b;
-  color: #f4f4f5;
+  background: #17100c;
+  color: #f6eadb;
 }
 
 /* La hora de los mensajes propios va sobre la burbuja. */
@@ -1426,4 +1426,11 @@ html:not([data-escritorio]) :is(.mapa__tarjeta--abierta, .mapa__tarjeta--arrastr
     background: var(--color-error);
     filter: brightness(0.92);
   }
+}
+
+/* Paleta cálida: sobre el naranja suave, el texto va en el naranja oscuro (6.4:1; el naranja normal quedaba en 4.48:1). */
+.avatar,
+.resumen--cuero .resumen__valor,
+.resumen--cuero .resumen__etiqueta {
+  color: var(--color-cuero-oscuro);
 }
