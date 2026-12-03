@@ -15,25 +15,82 @@ const RUTA_ACCESO = "/acceso";
 const FASES = Object.freeze([1, 2, 3, 4].map((numero) => ({ numero, nombre: NOMBRE_FASE[numero] })));
 
 const ESTADISTICAS = Object.freeze([
-  { cifra: "80%", texto: "de los jóvenes busca primero en internet cuando algo se les rompe." },
-  { cifra: "70%", texto: "se rinde y compra nuevo si no encuentra un taller cerca." },
-  { cifra: "92%", texto: "prefiere reparar antes que tirar. La demanda ya existe." },
-  { cifra: "45%", texto: "es lo que han caído hasta los ingresos netos de talleres tradicionales en la última década." },
+  {
+    cifra: "80%",
+    texto:
+      "de los jóvenes buscan primero en internet cuando algo se les rompe. Si tu taller no aparece ahí, para ellos no existes.",
+  },
+  {
+    cifra: "70%",
+    texto: "se rinden y compran algo nuevo si no encuentran un taller cerca. Ese cliente era tuyo.",
+  },
+  {
+    cifra: "92%",
+    texto:
+      "prefieren reparar antes que tirar. No hay que convencerlos de nada: ya quieren reparar, solo no te encuentran.",
+  },
+  {
+    cifra: "45%",
+    texto:
+      "han caído los ingresos de los talleres tradicionales en la última década. No es que el oficio se acabó: es que los clientes dejaron de encontrarlos.",
+  },
 ]);
 
 const SERVICIOS = Object.freeze([
-  { icono: "mapa", titulo: "Sal en el mapa", texto: "Tu taller con dirección, horario, fotos y servicios, donde la gente ya busca." },
-  { icono: "camara", titulo: "Cotiza desde el celular", texto: "Recibe fotos del daño y responde con presupuesto, sin que el cliente tenga que ir a preguntar." },
-  { icono: "pedidos", titulo: "Catálogo con precios base", texto: "Tus servicios a la vista, siempre actualizados por ti." },
-  { icono: "chat", titulo: "WhatsApp directo", texto: "El cliente te escribe con un toque, con el folio ya cargado." },
-  { icono: "tablero", titulo: "Ordena por fases", texto: "Solicitudes, en proceso y listos para entregar. Adiós a la libreta." },
-  { icono: "estrella", titulo: "Gana confianza", texto: "Reseñas y fotos de tus trabajos para que te elijan a ti." },
+  {
+    icono: "mapa",
+    titulo: "Sal en el mapa",
+    texto:
+      "Tu taller aparece en el mapa con dirección, horario, fotos y servicios, donde los jóvenes ya buscan. Dejas de depender de que pasen por tu calle.",
+  },
+  {
+    icono: "camara",
+    titulo: "Cotiza desde el celular",
+    texto:
+      "El cliente te manda fotos del daño desde su casa y tú le respondes con el presupuesto. Sin que tenga que ir al taller solo a preguntar el precio.",
+  },
+  {
+    icono: "pedidos",
+    titulo: "Catálogo con precios base",
+    texto:
+      "Tus servicios y precios base siempre a la vista. El cliente llega sabiendo qué haces y cuánto cuesta, y tú los actualizas cuando quieras.",
+  },
+  {
+    icono: "chat",
+    titulo: "Chat directo en la app",
+    texto:
+      "El cliente te escribe desde la app con un toque, con el folio de su solicitud ya cargado: sabes de qué habla antes de responder.",
+  },
+  {
+    icono: "tablero",
+    titulo: "Ordena por fases",
+    texto:
+      "Tus trabajos ordenados por fase: solicitudes, en proceso y listos para entregar. Se acabó llevar todo en la libreta y en la memoria.",
+  },
+  {
+    icono: "estrella",
+    titulo: "Gana confianza",
+    texto:
+      "Reseñas y fotos de tus trabajos. El cliente nuevo no te conoce: que tu trabajo hable por ti antes de que llegue.",
+  },
 ]);
 
 const PASOS = Object.freeze([
-  { numero: 1, titulo: "Crea tu cuenta" },
-  { numero: 2, titulo: "Arma tu taller" },
-  { numero: 3, titulo: "Recibe y entrega", detalle: "El cliente paga al recoger." },
+  {
+    numero: 1,
+    titulo: "Crea tu cuenta",
+    detalle: "Regístrate como taller en minutos, desde tu celular. Solo te pide tus datos y una foto de tu identificación.",
+  },
+  {
+    numero: 2,
+    titulo: "Arma tu taller",
+    detalle: "Sube tus servicios, tus precios base y tus fotos. Tu taller queda listo para que lo encuentren.",
+  },
+  {
+    numero: 3,
+    titulo: "Recibe y entrega",
+    detalle: "Recibe solicitudes, responde con tu presupuesto y entrega el trabajo. El cliente paga al recoger.",
+  },
 ]);
 
 /**
@@ -148,7 +205,7 @@ function crearHero() {
       titulo,
       crear("p", {
         clase: "intro-hero__lead",
-        texto: "MiXanab pone tu taller en el mapa, te manda solicitudes con fotos y te deja llevar cada pedido por fases. Con tu celular basta.",
+        texto: "MiXanab pone tu taller en el mapa, te manda solicitudes con fotos del daño y te deja llevar cada pedido por fases. Con tu celular basta.",
       }),
       crear("div", { clase: "intro-hero__acciones" }, [
         enlace(RUTA_ACCESO, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
@@ -182,7 +239,12 @@ function crearLoQuePasaHoy() {
         ),
         crear("p", {
           clase: "intro-fuente intro-revelar",
-          texto: "Investigación del equipo MiXanab en Mérida; el 65% de los comercios de servicios no usa herramientas digitales (ENDUTIH).",
+          texto: "Investigación en Mérida y datos de la ENDUTIH: el 65% de los comercios de servicios no usa herramientas digitales.",
+        }),
+        crear("p", {
+          clase: "intro-cierre-texto intro-revelar",
+          texto:
+            "El 90% de los talleres no aparece en internet. Por eso, de cada 100 personas que buscan un taller, menos de 15 logran encontrar uno.",
         }),
       ]),
     ],
@@ -196,7 +258,7 @@ function crearQueTeDamos() {
     { clase: "intro-seccion intro-seccion--alterna", attrs: { "aria-labelledby": "intro-damos-titulo" } },
     [
       crear("div", { clase: "intro-contenedor" }, [
-        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-damos-titulo" }, texto: "Todo lo que necesitas para recibir más trabajo" }),
+        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-damos-titulo" }, texto: "Todo lo que necesitas para que te encuentren y te llegue más trabajo" }),
         crear(
           "ul",
           { clase: "intro-servicios" },
@@ -210,7 +272,7 @@ function crearQueTeDamos() {
         ),
         crear("p", {
           clase: "intro-cierre-texto intro-revelar",
-          texto: "Hecho para celulares sencillos y poco internet. No necesitas saber de tecnología.",
+          texto: "Funciona en celulares sencillos y con poco internet. Tú sabes de piel y pegamento; de tecnología no necesitas saber nada.",
         }),
       ]),
     ],
@@ -223,8 +285,9 @@ function crearTestimonio() {
     crear("div", { clase: "intro-contenedor" }, [
       crear("figure", { clase: "intro-testimonio__figura intro-revelar" }, [
         crear("blockquote", { clase: "intro-testimonio__cita" }, [
-          "Si usted estuviera en internet, ",
+          "«Si usted estuviera en internet, ",
           crear("em", { texto: "tendría fila de gente aquí afuera." }),
+          "»",
         ]),
         crear("figcaption", {
           clase: "intro-testimonio__fuente",

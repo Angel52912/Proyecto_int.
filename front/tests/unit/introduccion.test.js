@@ -73,17 +73,33 @@ describe("introducción pública", () => {
   });
 
   test("incluye las cifras, los servicios, el testimonio, los pasos y el cierre", () => {
-    const texto = pantalla().textContent ?? "";
+    const nodo = pantalla();
+    const texto = nodo.textContent ?? "";
     expect(texto).toContain("Tus clientes sí te buscan. Pero no te encuentran.");
     for (const cifra of ["80%", "70%", "92%", "45%"]) expect(texto).toContain(cifra);
-    expect(texto).toContain("ENDUTIH");
-    expect(texto).toContain("Todo lo que necesitas para recibir más trabajo");
-    expect(texto).toContain("Hecho para celulares sencillos y poco internet. No necesitas saber de tecnología.");
-    expect(texto).toContain("Si usted estuviera en internet, tendría fila de gente aquí afuera.");
+    expect(texto).toContain("Si tu taller no aparece ahí, para ellos no existes.");
+    expect(texto).toContain("Ese cliente era tuyo.");
+    expect(texto).toContain("ya quieren reparar, solo no te encuentran.");
+    expect(texto).toContain("Investigación en Mérida y datos de la ENDUTIH");
+    expect(texto).toContain(
+      "El 90% de los talleres no aparece en internet. Por eso, de cada 100 personas que buscan un taller, menos de 15 logran encontrar uno.",
+    );
+    expect(texto).toContain("Todo lo que necesitas para que te encuentren y te llegue más trabajo");
+    expect(texto).toContain("Chat directo en la app");
+    expect(texto).not.toContain("WhatsApp");
+    expect(texto).toContain(
+      "Funciona en celulares sencillos y con poco internet. Tú sabes de piel y pegamento; de tecnología no necesitas saber nada.",
+    );
+    expect(texto).toContain("«Si usted estuviera en internet, tendría fila de gente aquí afuera.»");
     expect(texto).toContain("Tres pasos y tu taller ya está visible");
-    expect(texto).toContain("El cliente paga al recoger.");
+    expect(texto).toContain("Solo te pide tus datos y una foto de tu identificación.");
+    expect(texto).toContain("Tu taller queda listo para que lo encuentren.");
+    expect(texto).toContain("Recibe solicitudes, responde con tu presupuesto y entrega el trabajo. El cliente paga al recoger.");
     expect(texto).toContain("Tu oficio tiene clientes. Ayúdalos a encontrarte.");
     expect(texto).toContain("No lo tires, restáurala.");
+    expect(nodo.querySelector(".intro-hero__lead")?.textContent).toBe(
+      "MiXanab pone tu taller en el mapa, te manda solicitudes con fotos del daño y te deja llevar cada pedido por fases. Con tu celular basta.",
+    );
   });
 
   test("sin IntersectionObserver todo aparece de inmediato", () => {
