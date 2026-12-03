@@ -91,7 +91,7 @@ describe("formulario de correo", () => {
     pantalla.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
     await esperar();
     expect(window.location.hash).toBe("#/acceso/codigo");
-    expect(datosAcceso()).toEqual({ correo: "ana@correo.com", nombre: "Ana Pérez" });
+    expect(datosAcceso()).toEqual({ correo: "ana@correo.com", nombre: "Ana Pérez", modo: "crear" });
   });
 });
 
@@ -125,11 +125,23 @@ describe("código de verificación", () => {
     guardarDatosAcceso({ correo: "ana@correo.com", nombre: "Ana" });
     const pantalla = /** @type {HTMLElement} */ (renderCodigo());
     expect(pantalla.textContent).toContain("Revisa tu correo");
+    expect(pantalla.querySelector(".acceso__pasos-texto")?.textContent).toBe("Paso 2 de 4 · Código");
+    expect(pantalla.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("2");
+    expect(pantalla.querySelectorAll(".acceso__pasos-segmento--hecho")).toHaveLength(2);
     expect(pantalla.querySelectorAll(".codigo input")).toHaveLength(6);
     const cambiar = /** @type {HTMLButtonElement | null} */ (pantalla.querySelector(".acceso__cambiar"));
     expect(cambiar).not.toBeNull();
     cambiar?.click();
     expect(window.location.hash).toBe("#/acceso");
+    // Al salir de la pantalla se limpia la cuenta regresiva del reenvío.
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
+
+  test("al iniciar sesión, la pantalla del código no muestra el avance del registro", () => {
+    guardarDatosAcceso({ correo: "ana@correo.com", nombre: "Ana", modo: "entrar" });
+    const pantalla = /** @type {HTMLElement} */ (renderCodigo());
+    expect(pantalla.querySelector(".acceso__pasos")).toBeNull();
+    expect(pantalla.querySelectorAll(".codigo input")).toHaveLength(6);
     // Al salir de la pantalla se limpia la cuenta regresiva del reenvío.
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
@@ -193,9 +205,9 @@ describe("estado del flujo", () => {
   test("guarda y limpia correo y nombre", () => {
     guardarDatosAcceso({ correo: "a@b.com" });
     guardarDatosAcceso({ nombre: "Ana" });
-    expect(datosAcceso()).toEqual({ correo: "a@b.com", nombre: "Ana" });
+    expect(datosAcceso()).toEqual({ correo: "a@b.com", nombre: "Ana", modo: "crear" });
     limpiarDatosAcceso();
-    expect(datosAcceso()).toEqual({ correo: "", nombre: "" });
+    expect(datosAcceso()).toEqual({ correo: "", nombre: "", modo: "crear" });
   });
 
   test("la bienvenida ofrece Google, correo y registro", () => {

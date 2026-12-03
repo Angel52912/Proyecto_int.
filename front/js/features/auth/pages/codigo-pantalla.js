@@ -1,7 +1,7 @@
-// 03 · Verificación (CU-01): pantalla propia en `/acceso/codigo`, con el mismo marco visual del acceso.
+// 03 · Verificación (CU-01): pantalla propia en `/acceso/codigo`, con el mismo diseño que el resto del acceso.
 import { crear, ir } from "../../../ui/dom.js";
+import { crearPantalla } from "../../../ui/layout.js";
 import { datosAcceso } from "../flujo.js";
-import { crearMarcoAcceso } from "./bienvenida.js";
 import { crearPasoCodigo } from "./codigo.js";
 
 /**
@@ -10,7 +10,7 @@ import { crearPasoCodigo } from "./codigo.js";
  * @returns {Node}
  */
 export function renderCodigo() {
-  const { correo } = datosAcceso();
+  const { correo, modo } = datosAcceso();
   if (correo === "") {
     // Sin correo pendiente no hay nada que verificar: se vuelve al acceso.
     ir("/acceso");
@@ -20,17 +20,8 @@ export function renderCodigo() {
   const paso = crearPasoCodigo({
     correo,
     onCambiarCorreo: () => ir("/acceso"),
+    mostrarPasos: modo === "crear",
   });
 
-  return crearMarcoAcceso(
-    crear("div", { clase: "tw" }, [
-      crear("div", { clase: "ticket acceso__ticket" }, [
-        crear("span", { clase: "eyelet", attrs: { "aria-hidden": "true" } }),
-        crear("div", { clase: "acceso__pasos-caja" }, [
-          crear("div", { clase: "acceso__paso acceso__paso--entra", attrs: { "data-paso": "code" } }, [paso.nodo]),
-        ]),
-      ]),
-    ]),
-    "Verificación",
-  );
+  return crearPantalla({ titulo: "Verificación", volver: "/acceso", clase: "acceso" }, [paso.nodo]);
 }

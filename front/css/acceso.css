@@ -914,6 +914,25 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
   padding: 0;
 }
 
+/* Enlaces del paso del código en la pantalla de verificación. */
+.acceso__enlaces-codigo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-1);
+  text-align: center;
+}
+
+.acceso__enlaces-codigo .boton-texto {
+  padding: 0;
+}
+
+.acceso__simulado {
+  margin: 0 0 var(--espacio-3);
+  color: var(--color-gris);
+  font-size: var(--texto-secundario);
+}
+
 /* 04 · Rol */
 .rol-opciones {
   display: flex;

@@ -86,7 +86,7 @@ export function renderCorreo(modo) {
             enviar.disabled = true;
             try {
               await api.signInWithEmail(datos.correo);
-              guardarDatosAcceso({ correo: datos.correo, nombre: crearCuenta ? datos.nombre : previos.nombre });
+              guardarDatosAcceso({ correo: datos.correo, nombre: crearCuenta ? datos.nombre : previos.nombre, modo });
               ir("/acceso/codigo");
             } catch (fallo) {
               errores.general.textContent = mensajeDeError(fallo, {

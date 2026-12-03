@@ -7,7 +7,7 @@ import { api } from "./index.js";
 
 const CLAVE = "mixanab:acceso";
 
-/** @typedef {{ correo: string, nombre: string }} DatosAcceso */
+/** @typedef {{ correo: string, nombre: string, modo: "crear" | "entrar" }} DatosAcceso */
 
 /** @type {DatosAcceso} */
 let datos = leer();
@@ -16,11 +16,17 @@ let datos = leer();
 function leer() {
   try {
     const guardado = JSON.parse(globalThis.sessionStorage?.getItem(CLAVE) ?? "null");
-    if (guardado && typeof guardado.correo === "string" && typeof guardado.nombre === "string") return guardado;
+    if (guardado && typeof guardado.correo === "string" && typeof guardado.nombre === "string") {
+      return {
+        correo: guardado.correo,
+        nombre: guardado.nombre,
+        modo: guardado.modo === "entrar" ? "entrar" : "crear",
+      };
+    }
   } catch {
     // Sin almacenamiento (modo privado): solo en memoria.
   }
-  return { correo: "", nombre: "" };
+  return { correo: "", nombre: "", modo: "crear" };
 }
 
 /** @returns {DatosAcceso} */
@@ -40,7 +46,7 @@ export function guardarDatosAcceso(cambios) {
 
 /** Borra el correo y el nombre del flujo (al terminar o al cerrar sesión). */
 export function limpiarDatosAcceso() {
-  datos = { correo: "", nombre: "" };
+  datos = { correo: "", nombre: "", modo: "crear" };
   try {
     globalThis.sessionStorage?.removeItem(CLAVE);
   } catch {

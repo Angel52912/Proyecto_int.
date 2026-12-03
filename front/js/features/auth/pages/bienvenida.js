@@ -356,7 +356,7 @@ function crearTicket() {
 
   const formulario = crearFormularioCorreo(crearBotonGoogle(aviso), aviso, {
     alEnviar: (correo) => {
-      guardarDatosAcceso({ correo, nombre: datosAcceso().nombre });
+      guardarDatosAcceso({ correo, nombre: datosAcceso().nombre, modo: "entrar" });
       ir("/acceso/codigo");
     },
   });
