@@ -428,6 +428,22 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
   text-decoration: none;
 }
 
+/* Regreso al inicio del acceso desde un paso del registro. */
+.acceso--bienvenida .acceso__volver {
+  align-self: flex-start;
+  margin: 0 0 2px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .acceso--bienvenida .acceso__volver:hover {
+    color: var(--brand);
+  }
+}
+
 /* ── Talón en dos pasos: correo y código en la misma tarjeta ── */
 .acceso--bienvenida .acceso__pasos-caja {
   display: grid;
@@ -785,6 +801,101 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
   .acceso--bienvenida .ticket h2 {
     font-size: 30px;
   }
+}
+
+/* ── Entrada del registro ──
+   La tarjeta ya cae con `acceso-drop`; el contenido la acompaña con un ascenso escalonado para que
+   todos los pasos se sientan vivos y al mismo ritmo. */
+@keyframes acceso-segmento {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.acceso--bienvenida .logo {
+  animation: acceso-rise 0.55s 80ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.acceso--bienvenida .track {
+  animation: acceso-rise 0.6s 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.acceso--bienvenida .perks li {
+  animation: acceso-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: 520ms;
+}
+
+.acceso--bienvenida .perks li:nth-child(2) {
+  animation-delay: 590ms;
+}
+
+.acceso--bienvenida .perks li:nth-child(3) {
+  animation-delay: 660ms;
+}
+
+.acceso--bienvenida .ticket > .acceso__formulario > * {
+  animation: acceso-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: 320ms;
+}
+
+.acceso--bienvenida .ticket > .acceso__formulario > :nth-child(2) {
+  animation-delay: 370ms;
+}
+
+.acceso--bienvenida .ticket > .acceso__formulario > :nth-child(3) {
+  animation-delay: 420ms;
+}
+
+.acceso--bienvenida .ticket > .acceso__formulario > :nth-child(4) {
+  animation-delay: 470ms;
+}
+
+.acceso--bienvenida .ticket > .acceso__formulario > :nth-child(5) {
+  animation-delay: 520ms;
+}
+
+.acceso--bienvenida .ticket > .acceso__formulario > :nth-child(6) {
+  animation-delay: 570ms;
+}
+
+.acceso--bienvenida .ticket > .acceso__formulario > :nth-child(7) {
+  animation-delay: 620ms;
+}
+
+.acceso--bienvenida .ticket > .acceso__formulario > :nth-child(8) {
+  animation-delay: 670ms;
+}
+
+.acceso--bienvenida .ticket > .acceso__formulario > :nth-child(9) {
+  animation-delay: 720ms;
+}
+
+.acceso--bienvenida .ticket > .acceso__formulario > :nth-child(n + 10) {
+  animation-delay: 770ms;
+}
+
+.acceso--bienvenida .acceso__pasos-segmento--hecho {
+  transform-origin: left;
+  animation: acceso-segmento 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: 360ms;
+}
+
+.acceso--bienvenida .acceso__pasos-segmento--hecho:nth-child(2) {
+  animation-delay: 440ms;
+}
+
+.acceso--bienvenida .acceso__pasos-segmento--hecho:nth-child(3) {
+  animation-delay: 520ms;
+}
+
+.acceso--bienvenida .acceso__pasos-segmento--hecho:nth-child(4) {
+  animation-delay: 600ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

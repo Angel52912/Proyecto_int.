@@ -11,7 +11,7 @@ import { mensajeDeError } from "../../../ui/mensajes.js";
 import { datosAcceso, limpiarDatosAcceso } from "../flujo.js";
 import { olvidarPerfil } from "../guardia.js";
 import { api } from "../index.js";
-import { crearPasosRegistro } from "./bienvenida.js";
+import { crearMarcoAcceso, crearPasosRegistro, crearTarjetaAcceso } from "./bienvenida.js";
 import { validarEnVivo } from "../../../ui/validacion.js";
 
 /**
@@ -170,6 +170,8 @@ function pintar({ perfil, privados, urlFoto }, regreso) {
     },
     [
       editando ? null : crearPasosRegistro(4),
+      editando ? null : crear("h2", { clase: "acceso__titulo", texto: "Completa tu perfil" }),
+      editando ? null : crear("p", { clase: "acceso__texto", texto: "Solo falta un paso para terminar tu cuenta." }),
       crear("div", { clase: "foto-perfil" }, [
         crear("div", { clase: "foto-perfil__marco" }, [
           avatar,
@@ -216,5 +218,9 @@ export function renderCompletarPerfil({ consulta }) {
   ).then(() => {
     if (contenido.querySelector(".estado-error")) contenido.append(enlace("/acceso", { clase: "boton boton--bloque", texto: "Iniciar sesión" }));
   });
-  return crearPantalla({ titulo: editando ? "Editar perfil" : "Completa tu perfil", volver: regreso, clase: "acceso" }, [contenido]);
+  // El alta forma parte del registro y usa el mismo marco de la bienvenida; la edición conserva la
+  // barra con Volver del resto de la app.
+  return editando
+    ? crearPantalla({ titulo: "Editar perfil", volver: regreso, clase: "acceso" }, [contenido])
+    : crearMarcoAcceso(crearTarjetaAcceso(contenido), "Completa tu perfil");
 }

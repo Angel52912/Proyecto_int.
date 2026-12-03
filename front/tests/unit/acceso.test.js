@@ -137,6 +137,24 @@ describe("código de verificación", () => {
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
 
+  test("el registro usa el mismo marco visual que la bienvenida", () => {
+    guardarDatosAcceso({ correo: "ana@correo.com", nombre: "Ana", modo: "crear" });
+    const crear = /** @type {HTMLElement} */ (renderCorreo("crear")());
+    const codigo = /** @type {HTMLElement} */ (renderCodigo());
+    const rol = /** @type {HTMLElement} */ (renderRol());
+
+    for (const pantalla of [crear, codigo, rol]) {
+      expect(pantalla.classList.contains("acceso--bienvenida")).toBe(true);
+      expect(pantalla.querySelector(".acceso__hero")).not.toBeNull();
+      expect(pantalla.querySelector(".costura--movil")).not.toBeNull();
+      expect(pantalla.querySelector(".acceso__grano")).not.toBeNull();
+      expect(pantalla.querySelector(".ticket > .acceso__formulario")).not.toBeNull();
+    }
+    expect(crear.querySelector(".acceso__volver")?.getAttribute("href")).toBe("#/acceso");
+    // Al salir de la pantalla se limpia la cuenta regresiva del reenvío.
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
+
   test("al iniciar sesión, la pantalla del código no muestra el avance del registro", () => {
     guardarDatosAcceso({ correo: "ana@correo.com", nombre: "Ana", modo: "entrar" });
     const pantalla = /** @type {HTMLElement} */ (renderCodigo());

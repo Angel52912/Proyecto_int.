@@ -2,12 +2,12 @@
 // "Puedes cambiarlo después", pero el backend no lo permite, así que el texto avisa que es definitivo.
 import { crear, ir } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearBoton, crearPantalla } from "../../../ui/layout.js";
+import { crearBoton } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
 import { continuarTrasEntrar } from "../flujo.js";
 import { olvidarPerfil, sincronizarSesionSimulada } from "../guardia.js";
 import { api } from "../index.js";
-import { crearPasosRegistro } from "./bienvenida.js";
+import { crearMarcoAcceso, crearPasosRegistro, crearTarjetaAcceso } from "./bienvenida.js";
 
 export const OPCIONES_ROL = Object.freeze([
   { valor: /** @type {const} */ ("client"), titulo: "Soy cliente", detalle: "Quiero reparar o limpiar mi calzado", icono: "perfil" },
@@ -72,5 +72,5 @@ export function renderRol() {
     )
   );
 
-  return crearPantalla({ titulo: "Tu perfil", clase: "acceso" }, [formulario]);
+  return crearMarcoAcceso(crearTarjetaAcceso(formulario), "Tu perfil");
 }

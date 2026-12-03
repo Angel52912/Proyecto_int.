@@ -348,6 +348,18 @@ function crearFormularioCorreo(google, aviso, { alEnviar }) {
 }
 
 /**
+ * Talón de papel con el ojal del hilo. Es la tarjeta compartida por la bienvenida y los pasos del
+ * registro, para que el formulario siempre quede al mismo nivel visual.
+ * @param {Node} contenido
+ * @returns {HTMLElement}
+ */
+export function crearTarjetaAcceso(contenido) {
+  return crear("div", { clase: "tw" }, [
+    crear("div", { clase: "ticket acceso__ticket" }, [crear("span", { clase: "eyelet", attrs: { "aria-hidden": "true" } }), contenido]),
+  ]);
+}
+
+/**
  * Talón de entrada: el correo envía el código y el paso de verificación vive en `/acceso/codigo`.
  * @returns {HTMLElement}
  */
@@ -361,13 +373,12 @@ function crearTicket() {
     },
   });
 
-  return crear("div", { clase: "tw" }, [
-    crear("div", { clase: "ticket acceso__ticket" }, [crear("span", { clase: "eyelet", attrs: { "aria-hidden": "true" } }), formulario]),
-  ]);
+  return crearTarjetaAcceso(formulario);
 }
 
 /**
- * Marco visual compartido por las pantallas de acceso: costuras, grano, hero y columna lateral.
+ * Marco visual compartido por la bienvenida y todos los pasos del registro: costuras, grano, hero y
+ * columna lateral con el talón. Así el acceso y la creación de cuenta se ven al mismo nivel.
  * @param {Node} contenido
  * @param {string} [etiqueta]
  * @returns {HTMLElement}
