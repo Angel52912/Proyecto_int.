@@ -1,4 +1,4 @@
-// 03 · Verificación (CU-01): código de 6 dígitos dentro de la misma tarjeta del acceso, con reenvío (A2).
+// 03 · Verificación (CU-01): código de 6 dígitos en su propia pantalla (`/acceso/codigo`), con reenvío (A2).
 import { USAR_API_SIMULADA } from "../../../../../apis/config.js";
 import { LONGITUD_CODIGO } from "../../../../../apis/lib/validate.js";
 import { alSalir } from "../../../ui/ciclo.js";
@@ -32,7 +32,7 @@ export function repartirCodigo(texto, inicio = 0) {
 }
 
 /**
- * Arma el paso "Revisa tu correo" del talón, con las mismas piezas visuales del paso del correo.
+ * Arma el paso "Revisa tu correo" igual que las demás pantallas del acceso, para reutilizarlo en `/acceso/codigo`.
  * @param {{ correo: string, onCambiarCorreo: () => void }} opciones
  * @returns {{ nodo: HTMLElement, enfocar: () => void }}
  */

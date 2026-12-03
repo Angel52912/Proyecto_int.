@@ -1,6 +1,7 @@
 import { REQUIERE_SESION } from "../../ui/sesion.js";
 import { soloPara } from "./guardia.js";
 import { renderBienvenida } from "./pages/bienvenida.js";
+import { renderCodigo } from "./pages/codigo-pantalla.js";
 import { renderCompletarPerfil } from "./pages/completar-perfil.js";
 import { renderCorreo } from "./pages/correo.js";
 import { renderIntroduccion } from "./pages/introduccion.js";
@@ -14,6 +15,7 @@ export const rutas = [
   { path: "/inicio", render: renderIntroduccion },
   // 01–05 · Acceso (CU-01). `/acceso` es RUTA_ACCESO del router.
   { path: "/acceso", render: renderBienvenida },
+  { path: "/acceso/codigo", render: renderCodigo },
   { path: "/acceso/entrar", render: renderCorreo("entrar") },
   { path: "/acceso/crear", render: renderCorreo("crear") },
   { path: "/acceso/rol", requiereSesion: REQUIERE_SESION, render: renderRol },
