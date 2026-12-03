@@ -39,7 +39,7 @@
    - Cierre (texto): "Hecho para celulares sencillos y poco internet. No necesitas saber de tecnología."
 4. **Testimonio**: "Si usted estuviera en internet, *tendría fila de gente aquí afuera.*" + línea: "Lo que le dicen los clientes jóvenes a un reparador que entrevistamos."
 5. **"Cómo empiezas"** → "Tres pasos y tu taller ya está visible": 1 Crea tu cuenta · 2 Arma tu taller · 3 Recibe y entrega (el cliente paga al recoger).
-6. **Cierre**: "Tu oficio tiene clientes. Ayúdalos a encontrarte." + botón "Registrar mi taller". Pie: logotipo y "No lo tires, restáurala."
+6. **Cierre**: "Tu oficio tiene clientes. Ayúdalos a encontrarte." + botón "Registrar mi taller". Pie: logotipo y "No lo tires, restáuralo."
 - No agregues precios, planes ni promesas que la app no cumpla hoy. Si alguna comodidad (reseñas, seguimiento por fases, WhatsApp) aún no está implementada, avísame antes de publicarla.
 
 ## 3. Tarjeta del pedido (hero, derecha)

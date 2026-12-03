@@ -116,7 +116,7 @@ describe("introducción pública", () => {
     expect(texto).toContain("Su taller queda listo para que lo encuentren.");
     expect(texto).toContain("Reciba solicitudes, responda con su presupuesto y entregue el trabajo. El pago se realiza al recoger.");
     expect(texto).toContain("Su oficio tiene clientes. Ayúdelos a encontrarlo.");
-    expect(texto).toContain("No lo tires, restáurala.");
+    expect(texto).toContain("No lo tires, restáuralo.");
     expect(nodo.querySelector(".intro-hero__lead")?.textContent).toBe(
       "MiXanab pone su taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesita su celular.",
     );

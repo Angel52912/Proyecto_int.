@@ -332,7 +332,7 @@ function crearCierre() {
     crear("footer", { clase: "intro-pie" }, [
       crear("div", { clase: "intro-contenedor intro-pie__interior" }, [
         crear("div", { clase: "intro-pie__marca" }, [crearMarca()]),
-        crear("p", { clase: "intro-pie__frase", texto: "No lo tires, restáurala." }),
+        crear("p", { clase: "intro-pie__frase", texto: "No lo tires, restáuralo." }),
       ]),
     ]),
   ]);
