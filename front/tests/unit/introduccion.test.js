@@ -122,6 +122,52 @@ describe("introducción pública", () => {
     );
   });
 
+  test("las secciones vuelven a animarse al salir y regresar", () => {
+    const teniaObservador = "IntersectionObserver" in window;
+    const original = window.IntersectionObserver;
+    /** @type {any[]} */
+    const instancias = [];
+    class ObservadorFalso {
+      /** @param {(entradas: any[]) => void} callback */
+      constructor(callback) {
+        this.callback = callback;
+        this.observados = [];
+        instancias.push(this);
+      }
+      /** @param {Element} elemento */
+      observe(elemento) {
+        this.observados.push(elemento);
+      }
+      /** @param {Element} elemento */
+      unobserve(elemento) {
+        this.observados = this.observados.filter((otro) => otro !== elemento);
+      }
+      disconnect() {
+        this.observados = [];
+      }
+    }
+    // @ts-expect-error: se sustituye solo durante la prueba.
+    window.IntersectionObserver = ObservadorFalso;
+    try {
+      pantalla();
+      const observador = instancias[instancias.length - 1];
+      const primera = /** @type {Element} */ (observador.observados[0]);
+      expect(primera.classList.contains("intro-revelado")).toBe(false);
+
+      observador.callback([{ target: primera, isIntersecting: true, intersectionRatio: 0.5 }]);
+      expect(primera.classList.contains("intro-revelado")).toBe(true);
+
+      observador.callback([{ target: primera, isIntersecting: false, intersectionRatio: 0 }]);
+      expect(primera.classList.contains("intro-revelado")).toBe(false);
+
+      observador.callback([{ target: primera, isIntersecting: true, intersectionRatio: 0.5 }]);
+      expect(primera.classList.contains("intro-revelado")).toBe(true);
+    } finally {
+      if (teniaObservador) window.IntersectionObserver = original;
+      else delete window.IntersectionObserver;
+    }
+  });
+
   test("sin IntersectionObserver todo aparece de inmediato", () => {
     const nodo = pantalla();
     const revelables = [...nodo.querySelectorAll(".intro-revelar")];

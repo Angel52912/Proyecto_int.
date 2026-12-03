@@ -339,8 +339,9 @@ function crearCierre() {
 }
 
 /**
- * Muestra las secciones al hacer scroll (una sola vez). Sin `IntersectionObserver` o con
- * `prefers-reduced-motion`, todo aparece de inmediato.
+ * Anima las secciones cada vez que entran en pantalla: al salir por completo se reinicia el efecto,
+ * así que al volver a pasar por ellas (o al regresar a la página) se ven igual que la primera vez.
+ * Sin `IntersectionObserver` o con `prefers-reduced-motion`, todo aparece de inmediato y sin ciclo.
  * @param {HTMLElement} raiz
  */
 function animarApariciones(raiz) {
@@ -354,12 +355,15 @@ function animarApariciones(raiz) {
   const observador = new IntersectionObserver(
     (entradas) => {
       for (const entrada of entradas) {
-        if (!entrada.isIntersecting) continue;
-        entrada.target.classList.add("intro-revelado");
-        observador.unobserve(entrada.target);
+        if (!entrada.isIntersecting) {
+          // Ya está fuera de la vista: se reinicia para que la próxima entrada vuelva a animarse.
+          entrada.target.classList.remove("intro-revelado");
+        } else if (entrada.intersectionRatio >= 0.12) {
+          entrada.target.classList.add("intro-revelado");
+        }
       }
     },
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
+    { threshold: [0, 0.12] },
   );
   elementos.forEach((elemento) => observador.observe(elemento));
   alSalir(() => observador.disconnect());
