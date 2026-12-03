@@ -5,6 +5,7 @@ jest.unstable_mockModule("../../../apis/config.js", () => ({ USAR_API_SIMULADA: 
 jest.unstable_mockModule("../../../apis/supabaseClient.js", () => ({ obtenerCliente: () => ({}), obtenerSesion: async () => null }));
 
 const { renderPortada } = await import("../../js/features/auth/pages/portada.js");
+const { renderIntroduccion } = await import("../../js/features/auth/pages/introduccion.js");
 const { rutas } = await import("../../js/features/auth/routes.js");
 const { instalarAlternadorVista } = await import("../../js/ui/vista.js");
 const { fijarSesionSimulada, reiniciarSimulacion } = await import("../../../apis/api-mixanab/requests/simulacion.js");
@@ -33,9 +34,9 @@ describe("portada pública y adaptación PC", () => {
     expect(enlaces[2].textContent).toBe("Explorar talleres (demo)");
   });
 
-  test("las rutas de inicio son públicas", () => {
+  test("las rutas de inicio muestran la introducción pública", () => {
     for (const ruta of ["/", "/inicio"]) {
-      expect(rutas.find((r) => r.path === ruta)).toMatchObject({ render: renderPortada });
+      expect(rutas.find((r) => r.path === ruta)).toMatchObject({ render: renderIntroduccion });
       expect(rutas.find((r) => r.path === ruta)?.requiereSesion).toBeUndefined();
     }
   });

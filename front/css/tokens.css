@@ -235,11 +235,12 @@ html[data-tema="oscuro"] {
   --border: #303036;
 }
 
-/* ── Acceso · talón de entrada ──
-   Paleta cálida de cuero y costura, con alcance solo en la bienvenida para no alterar el resto de pantallas.
-   Contrastes medidos (texto normal ≥ 4.5:1): tinta/fondo 13.9, tenue/fondo 5.9, marca/fondo 4.65,
-   blanco/marca 5.72, error/paper 6.3, éxito/paper 6.25. En oscuro: 15.9, 9.2, 7.9, 7.8, 8.8 y 10.3. */
-.acceso--bienvenida {
+/* ── Acceso · talón de entrada e introducción ──
+   Paleta cálida de cuero y costura, con alcance solo en la bienvenida y la introducción para no alterar
+   el resto de pantallas. Contrastes medidos (texto normal ≥ 4.5:1): tinta/fondo 13.9, tenue/fondo 5.9,
+   marca/fondo 4.65, blanco/marca 5.72, error/paper 6.3, éxito/paper 6.25. En oscuro: 15.9, 9.2, 7.9, 7.8, 8.8 y 10.3. */
+.acceso--bienvenida,
+.intro {
   --bg: #f3e6d3;
   --bg2: #e9d2b3;
   --ink: #2a1710;
@@ -259,7 +260,9 @@ html[data-tema="oscuro"] {
 }
 
 html[data-tema="oscuro"] .acceso--bienvenida,
-html[data-theme="dark"] .acceso--bienvenida {
+html[data-theme="dark"] .acceso--bienvenida,
+html[data-tema="oscuro"] .intro,
+html[data-theme="dark"] .intro {
   --bg: #17100c;
   --bg2: #26170f;
   --ink: #f6eadb;
@@ -278,7 +281,8 @@ html[data-theme="dark"] .acceso--bienvenida {
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-tema="claro"]):not([data-theme="light"]) .acceso--bienvenida {
+  html:not([data-tema="claro"]):not([data-theme="light"]) .acceso--bienvenida,
+  html:not([data-tema="claro"]):not([data-theme="light"]) .intro {
     --bg: #17100c;
     --bg2: #26170f;
     --ink: #f6eadb;

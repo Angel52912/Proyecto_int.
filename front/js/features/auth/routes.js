@@ -3,14 +3,15 @@ import { soloPara } from "./guardia.js";
 import { renderBienvenida } from "./pages/bienvenida.js";
 import { renderCompletarPerfil } from "./pages/completar-perfil.js";
 import { renderCorreo } from "./pages/correo.js";
+import { renderIntroduccion } from "./pages/introduccion.js";
 import { renderPerfilCliente } from "./pages/perfil-cliente.js";
-import { renderPortada } from "./pages/portada.js";
 import { renderRol } from "./pages/rol.js";
 
 /** @type {ReadonlyArray<import("../../router.js").Ruta>} */
 export const rutas = [
-  { path: "/", render: renderPortada },
-  { path: "/inicio", render: renderPortada },
+  // Introducción pública: con sesión activa redirige al producto desde la propia página.
+  { path: "/", render: renderIntroduccion },
+  { path: "/inicio", render: renderIntroduccion },
   // 01–05 · Acceso (CU-01). `/acceso` es RUTA_ACCESO del router.
   { path: "/acceso", render: renderBienvenida },
   { path: "/acceso/entrar", render: renderCorreo("entrar") },
