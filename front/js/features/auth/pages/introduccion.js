@@ -18,21 +18,20 @@ const ESTADISTICAS = Object.freeze([
   {
     cifra: "80%",
     texto:
-      "de los jóvenes buscan primero en internet cuando algo se les rompe. Si tu taller no aparece ahí, para ellos no existes.",
+      "de los jóvenes busca primero en internet cuando necesita reparar algo. Si su taller no aparece ahí, para ellos no existe.",
   },
   {
     cifra: "70%",
-    texto: "se rinden y compran algo nuevo si no encuentran un taller cerca. Ese cliente era tuyo.",
+    texto: "desiste y compra algo nuevo si no encuentra un taller cerca. Ese cliente era suyo.",
   },
   {
     cifra: "92%",
-    texto:
-      "prefieren reparar antes que tirar. No hay que convencerlos de nada: ya quieren reparar, solo no te encuentran.",
+    texto: "prefiere reparar antes que desechar. La demanda ya existe: solo falta que lo encuentren.",
   },
   {
     cifra: "45%",
     texto:
-      "han caído los ingresos de los talleres tradicionales en la última década. No es que el oficio se acabó: es que los clientes dejaron de encontrarlos.",
+      "es la caída de los ingresos netos de los talleres tradicionales en la última década. El oficio sigue vivo: los clientes dejaron de encontrarlos.",
   },
 ]);
 
@@ -41,37 +40,37 @@ const SERVICIOS = Object.freeze([
     icono: "mapa",
     titulo: "Sal en el mapa",
     texto:
-      "Tu taller aparece en el mapa con dirección, horario, fotos y servicios, donde los jóvenes ya buscan. Dejas de depender de que pasen por tu calle.",
+      "Su taller, con dirección, horario, fotografías y servicios, visible en el mapa donde los clientes ya buscan. Su visibilidad ya no depende de su ubicación.",
   },
   {
     icono: "camara",
     titulo: "Cotiza desde el celular",
     texto:
-      "El cliente te manda fotos del daño desde su casa y tú le respondes con el presupuesto. Sin que tenga que ir al taller solo a preguntar el precio.",
+      "El cliente le envía fotografías del daño desde su casa y usted responde con el presupuesto. El cliente no necesita acudir al taller solo para preguntar el precio.",
   },
   {
     icono: "pedidos",
     titulo: "Catálogo con precios base",
     texto:
-      "Tus servicios y precios base siempre a la vista. El cliente llega sabiendo qué haces y cuánto cuesta, y tú los actualizas cuando quieras.",
+      "Sus servicios y precios base, siempre a la vista. El cliente llega conociendo sus servicios y sus precios, y usted los actualiza cuando lo desee.",
   },
   {
     icono: "chat",
     titulo: "Chat directo en la app",
     texto:
-      "El cliente te escribe desde la app con un toque, con el folio de su solicitud ya cargado: sabes de qué habla antes de responder.",
+      "El cliente le escribe desde la app con el folio de su solicitud ya cargado: usted conoce el caso antes de responder.",
   },
   {
     icono: "tablero",
     titulo: "Ordena por fases",
     texto:
-      "Tus trabajos ordenados por fase: solicitudes, en proceso y listos para entregar. Se acabó llevar todo en la libreta y en la memoria.",
+      "Sus trabajos, ordenados por fase: solicitudes, en proceso y listos para entregar. Todo registrado en un solo lugar, sin depender de la libreta ni de la memoria.",
   },
   {
     icono: "estrella",
     titulo: "Gana confianza",
     texto:
-      "Reseñas y fotos de tus trabajos. El cliente nuevo no te conoce: que tu trabajo hable por ti antes de que llegue.",
+      "Reseñas y fotografías de sus trabajos. El cliente nuevo aún no lo conoce: su trabajo y su reputación lo presentan antes de que llegue.",
   },
 ]);
 
@@ -79,17 +78,18 @@ const PASOS = Object.freeze([
   {
     numero: 1,
     titulo: "Crea tu cuenta",
-    detalle: "Regístrate como taller en minutos, desde tu celular. Solo te pide tus datos y una foto de tu identificación.",
+    detalle:
+      "Regístrese como taller en minutos, desde su celular. Únicamente se requieren sus datos y una fotografía de su identificación.",
   },
   {
     numero: 2,
     titulo: "Arma tu taller",
-    detalle: "Sube tus servicios, tus precios base y tus fotos. Tu taller queda listo para que lo encuentren.",
+    detalle: "Registre sus servicios, sus precios base y sus fotografías. Su taller queda listo para que lo encuentren.",
   },
   {
     numero: 3,
     titulo: "Recibe y entrega",
-    detalle: "Recibe solicitudes, responde con tu presupuesto y entrega el trabajo. El cliente paga al recoger.",
+    detalle: "Reciba solicitudes, responda con su presupuesto y entregue el trabajo. El pago se realiza al recoger.",
   },
 ]);
 
@@ -197,7 +197,7 @@ function crearBarra() {
 /** Hero: texto persuasivo y tarjeta del pedido. */
 function crearHero() {
   const titulo = crear("h1", { clase: "intro-hero__titulo", attrs: { id: "intro-titulo" } });
-  titulo.append("Que te encuentren los clientes que hoy ", crear("em", { texto: "pasan de largo." }));
+  titulo.append("Que lo encuentren los clientes que hoy ", crear("em", { texto: "pasan de largo." }));
 
   return crear("section", { clase: "intro-hero", attrs: { "aria-labelledby": "intro-titulo" } }, [
     crear("div", { clase: "intro-hero__texto" }, [
@@ -205,7 +205,7 @@ function crearHero() {
       titulo,
       crear("p", {
         clase: "intro-hero__lead",
-        texto: "MiXanab pone tu taller en el mapa, te manda solicitudes con fotos del daño y te deja llevar cada pedido por fases. Con tu celular basta.",
+        texto: "MiXanab pone su taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesita su celular.",
       }),
       crear("div", { clase: "intro-hero__acciones" }, [
         enlace(RUTA_ACCESO, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
@@ -226,7 +226,7 @@ function crearLoQuePasaHoy() {
     { clase: "intro-seccion", attrs: { "aria-labelledby": "intro-hoy-titulo" } },
     [
       crear("div", { clase: "intro-contenedor" }, [
-        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-hoy-titulo" }, texto: "Tus clientes sí te buscan. Pero no te encuentran." }),
+        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-hoy-titulo" }, texto: "Sus clientes sí lo buscan. Pero no lo encuentran." }),
         crear(
           "ul",
           { clase: "intro-estadisticas" },
@@ -239,12 +239,12 @@ function crearLoQuePasaHoy() {
         ),
         crear("p", {
           clase: "intro-fuente intro-revelar",
-          texto: "Investigación en Mérida y datos de la ENDUTIH: el 65% de los comercios de servicios no usa herramientas digitales.",
+          texto: "Investigación en Mérida y datos de la ENDUTIH: el 65% de los comercios de servicios no utiliza herramientas digitales.",
         }),
         crear("p", {
           clase: "intro-cierre-texto intro-revelar",
           texto:
-            "El 90% de los talleres no aparece en internet. Por eso, de cada 100 personas que buscan un taller, menos de 15 logran encontrar uno.",
+            "El 90% de los talleres no aparece en internet. Por eso, de cada 100 personas que buscan uno, menos de 15 logran encontrarlo.",
         }),
       ]),
     ],
@@ -258,7 +258,7 @@ function crearQueTeDamos() {
     { clase: "intro-seccion intro-seccion--alterna", attrs: { "aria-labelledby": "intro-damos-titulo" } },
     [
       crear("div", { clase: "intro-contenedor" }, [
-        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-damos-titulo" }, texto: "Todo lo que necesitas para que te encuentren y te llegue más trabajo" }),
+        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-damos-titulo" }, texto: "Todo lo necesario para que lo encuentren y el trabajo llegue a su taller" }),
         crear(
           "ul",
           { clase: "intro-servicios" },
@@ -272,7 +272,7 @@ function crearQueTeDamos() {
         ),
         crear("p", {
           clase: "intro-cierre-texto intro-revelar",
-          texto: "Funciona en celulares sencillos y con poco internet. Tú sabes de piel y pegamento; de tecnología no necesitas saber nada.",
+          texto: "Funciona en celulares sencillos y con poco internet. Usted se encarga del oficio; de la tecnología, nos encargamos nosotros.",
         }),
       ]),
     ],
@@ -305,7 +305,7 @@ function crearComoTrabajar() {
     { clase: "intro-seccion", attrs: { "aria-labelledby": "intro-pasos-titulo" } },
     [
       crear("div", { clase: "intro-contenedor" }, [
-        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-pasos-titulo" }, texto: "Tres pasos y tu taller ya está visible" }),
+        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-pasos-titulo" }, texto: "Tres pasos y su taller ya está visible" }),
         crear(
           "ol",
           { clase: "intro-pasos" },
@@ -326,7 +326,7 @@ function crearComoTrabajar() {
 function crearCierre() {
   return crear("section", { clase: "intro-cierre", attrs: { "aria-labelledby": "intro-cierre-titulo" } }, [
     crear("div", { clase: "intro-contenedor intro-cierre__interior" }, [
-      crear("h2", { clase: "intro-cierre__titulo", attrs: { id: "intro-cierre-titulo" }, texto: "Tu oficio tiene clientes. Ayúdalos a encontrarte." }),
+      crear("h2", { clase: "intro-cierre__titulo", attrs: { id: "intro-cierre-titulo" }, texto: "Su oficio tiene clientes. Ayúdelos a encontrarlo." }),
       enlace(RUTA_ACCESO, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
     ]),
     crear("footer", { clase: "intro-pie" }, [

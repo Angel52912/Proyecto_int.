@@ -37,10 +37,10 @@ describe("introducción pública", () => {
   test("hero con el titular exacto y la llamada a registrar el taller", () => {
     const nodo = pantalla();
     const titulo = /** @type {HTMLElement} */ (nodo.querySelector("#intro-titulo"));
-    expect(titulo.textContent).toBe("Que te encuentren los clientes que hoy pasan de largo.");
+    expect(titulo.textContent).toBe("Que lo encuentren los clientes que hoy pasan de largo.");
     expect(titulo.querySelector("em")?.textContent).toBe("pasan de largo.");
     expect(nodo.textContent).toContain("Para talabarteros y talleres de calzado · Mérida");
-    expect(nodo.textContent).toContain("MiXanab pone tu taller en el mapa");
+    expect(nodo.textContent).toContain("MiXanab pone su taller en el mapa");
 
     const registrar = [...nodo.querySelectorAll("a")].filter((enlace) => enlace.textContent === "Registrar mi taller");
     expect(registrar).toHaveLength(2);
@@ -75,30 +75,31 @@ describe("introducción pública", () => {
   test("incluye las cifras, los servicios, el testimonio, los pasos y el cierre", () => {
     const nodo = pantalla();
     const texto = nodo.textContent ?? "";
-    expect(texto).toContain("Tus clientes sí te buscan. Pero no te encuentran.");
+    expect(texto).toContain("Sus clientes sí lo buscan. Pero no lo encuentran.");
     for (const cifra of ["80%", "70%", "92%", "45%"]) expect(texto).toContain(cifra);
-    expect(texto).toContain("Si tu taller no aparece ahí, para ellos no existes.");
-    expect(texto).toContain("Ese cliente era tuyo.");
-    expect(texto).toContain("ya quieren reparar, solo no te encuentran.");
+    expect(texto).toContain("Si su taller no aparece ahí, para ellos no existe.");
+    expect(texto).toContain("Ese cliente era suyo.");
+    expect(texto).toContain("La demanda ya existe: solo falta que lo encuentren.");
+    expect(texto).toContain("El oficio sigue vivo: los clientes dejaron de encontrarlos.");
     expect(texto).toContain("Investigación en Mérida y datos de la ENDUTIH");
     expect(texto).toContain(
-      "El 90% de los talleres no aparece en internet. Por eso, de cada 100 personas que buscan un taller, menos de 15 logran encontrar uno.",
+      "El 90% de los talleres no aparece en internet. Por eso, de cada 100 personas que buscan uno, menos de 15 logran encontrarlo.",
     );
-    expect(texto).toContain("Todo lo que necesitas para que te encuentren y te llegue más trabajo");
+    expect(texto).toContain("Todo lo necesario para que lo encuentren y el trabajo llegue a su taller");
     expect(texto).toContain("Chat directo en la app");
     expect(texto).not.toContain("WhatsApp");
     expect(texto).toContain(
-      "Funciona en celulares sencillos y con poco internet. Tú sabes de piel y pegamento; de tecnología no necesitas saber nada.",
+      "Funciona en celulares sencillos y con poco internet. Usted se encarga del oficio; de la tecnología, nos encargamos nosotros.",
     );
     expect(texto).toContain("«Si usted estuviera en internet, tendría fila de gente aquí afuera.»");
-    expect(texto).toContain("Tres pasos y tu taller ya está visible");
-    expect(texto).toContain("Solo te pide tus datos y una foto de tu identificación.");
-    expect(texto).toContain("Tu taller queda listo para que lo encuentren.");
-    expect(texto).toContain("Recibe solicitudes, responde con tu presupuesto y entrega el trabajo. El cliente paga al recoger.");
-    expect(texto).toContain("Tu oficio tiene clientes. Ayúdalos a encontrarte.");
+    expect(texto).toContain("Tres pasos y su taller ya está visible");
+    expect(texto).toContain("Únicamente se requieren sus datos y una fotografía de su identificación.");
+    expect(texto).toContain("Su taller queda listo para que lo encuentren.");
+    expect(texto).toContain("Reciba solicitudes, responda con su presupuesto y entregue el trabajo. El pago se realiza al recoger.");
+    expect(texto).toContain("Su oficio tiene clientes. Ayúdelos a encontrarlo.");
     expect(texto).toContain("No lo tires, restáurala.");
     expect(nodo.querySelector(".intro-hero__lead")?.textContent).toBe(
-      "MiXanab pone tu taller en el mapa, te manda solicitudes con fotos del daño y te deja llevar cada pedido por fases. Con tu celular basta.",
+      "MiXanab pone su taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesita su celular.",
     );
   });
 
