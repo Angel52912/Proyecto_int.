@@ -8,10 +8,9 @@ import { icono } from "../../../ui/iconos.js";
 import { crearMarca, crearPantalla } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
 import { NOMBRE_FASE } from "../../orders/fases.js";
-import { codigoPendiente, continuarTrasEntrar, datosAcceso, guardarDatosAcceso, marcarCodigoPendiente } from "../flujo.js";
+import { continuarTrasEntrar, datosAcceso, guardarDatosAcceso } from "../flujo.js";
 import { destinoPorPerfil, obtenerPerfilActual } from "../guardia.js";
 import { api } from "../index.js";
-import { crearPasoCodigo } from "./codigo.js";
 
 /** Pasos del registro: Cuenta → Código → Rol → Perfil. */
 export const PASOS_REGISTRO = Object.freeze(["Cuenta", "Código", "Rol", "Perfil"]);
@@ -349,75 +348,48 @@ function crearFormularioCorreo(google, aviso, { alEnviar }) {
 }
 
 /**
- * Talón colgante completo: correo y código viven en la misma tarjeta, sin cambiar de ruta.
- * El paso del código se arma la primera vez que hace falta para no cargar su cuenta regresiva de más.
+ * Talón de papel con el ojal del hilo. Es la tarjeta compartida por la bienvenida y los pasos del
+ * registro, para que el formulario siempre quede al mismo nivel visual.
+ * @param {Node} contenido
+ * @returns {HTMLElement}
+ */
+export function crearTarjetaAcceso(contenido) {
+  return crear("div", { clase: "tw" }, [
+    crear("div", { clase: "ticket acceso__ticket" }, [crear("span", { clase: "eyelet", attrs: { "aria-hidden": "true" } }), contenido]),
+  ]);
+}
+
+/**
+ * Talón de entrada: el correo envía el código y el paso de verificación vive en `/acceso/codigo`.
  * @returns {HTMLElement}
  */
 function crearTicket() {
   const aviso = crear("p", { clase: "msg", attrs: { id: "acceso-correo-msg", role: "status", "aria-live": "polite" } });
 
-  /** @type {"email" | "code"} */
-  let paso = "email";
-  /** @type {{ nodo: HTMLElement, enfocar: () => void } | null} */
-  let codigo = null;
+  const formulario = crearFormularioCorreo(crearBotonGoogle(aviso), aviso, {
+    alEnviar: (correo) => {
+      guardarDatosAcceso({ correo, nombre: datosAcceso().nombre, modo: "entrar" });
+      ir("/acceso/codigo");
+    },
+  });
 
-  const panelCorreo = crear("div", { clase: "acceso__paso", attrs: { "data-paso": "email" } });
-  const panelCodigo = crear("div", { clase: "acceso__paso", attrs: { "data-paso": "code", hidden: true } });
-  const caja = crear("div", { clase: "acceso__pasos-caja" }, [panelCorreo, panelCodigo]);
+  return crearTarjetaAcceso(formulario);
+}
 
-  /**
-   * Cambia de paso, anima la entrada del panel y (si toca) apunta el historial del navegador.
-   * @param {"email" | "code"} destino
-   * @param {string} [correo]
-   * @param {{ historial?: boolean }} [opciones]
-   */
-  function mostrar(destino, correo = datosAcceso().correo, opciones = {}) {
-    if (destino === "code" && codigo === null) {
-      codigo = crearPasoCodigo({ correo, onCambiarCorreo: () => mostrar("email") });
-      panelCodigo.append(codigo.nodo);
-    }
-    if (destino === paso) return;
-
-    // La tarjeta conserva el alto del paso del correo: el cambio de contenido no da un salto brusco.
-    if (destino === "code" && caja.style.minHeight === "") caja.style.minHeight = `${caja.offsetHeight}px`;
-
-    paso = destino;
-    panelCorreo.hidden = destino !== "email";
-    panelCodigo.hidden = destino !== "code";
-    const visible = destino === "email" ? panelCorreo : panelCodigo;
-    visible.classList.remove("acceso__paso--entra");
-    void visible.offsetWidth;
-    visible.classList.add("acceso__paso--entra");
-    marcarCodigoPendiente(destino === "code");
-
-    if (opciones.historial !== false) {
-      // Atrás del navegador en el paso del código vuelve al correo, no sale del acceso.
-      if (destino === "code") history.pushState({ accesoPaso: "code" }, "");
-      else history.replaceState(null, "");
-    }
-    // El foco va después del cambio para que en el celular se abra el teclado numérico.
-    if (destino === "code") setTimeout(() => codigo?.enfocar(), 0);
-  }
-
-  panelCorreo.append(
-    crearFormularioCorreo(crearBotonGoogle(aviso), aviso, {
-      alEnviar: (correo) => {
-        guardarDatosAcceso({ correo, nombre: datosAcceso().nombre });
-        mostrar("code", correo);
-      },
-    }),
-  );
-
-  /** @param {PopStateEvent} evento */
-  const alVolver = (evento) => mostrar(evento.state?.accesoPaso === "code" ? "code" : "email", undefined, { historial: false });
-  window.addEventListener("popstate", alVolver);
-  alSalir(() => window.removeEventListener("popstate", alVolver));
-
-  // Al volver de "Crear cuenta" ya hay código enviado: la misma tarjeta abre el paso de verificación.
-  if (codigoPendiente()) mostrar("code");
-
-  return crear("div", { clase: "tw" }, [
-    crear("div", { clase: "ticket acceso__ticket" }, [crear("span", { clase: "eyelet", attrs: { "aria-hidden": "true" } }), caja]),
+/**
+ * Marco visual compartido por la bienvenida y todos los pasos del registro: costuras, grano, hero y
+ * columna lateral con el talón. Así el acceso y la creación de cuenta se ven al mismo nivel.
+ * @param {Node} contenido
+ * @param {string} [etiqueta]
+ * @returns {HTMLElement}
+ */
+export function crearMarcoAcceso(contenido, etiqueta = "Iniciar sesión") {
+  return crearPantalla({ clase: "acceso acceso--bienvenida" }, [
+    crearCostura("escritorio"),
+    crearCostura("movil"),
+    crear("div", { clase: "acceso__grano", attrs: { "aria-hidden": "true" } }),
+    crearHero(),
+    crear("section", { clase: "side", attrs: { "aria-label": etiqueta } }, [contenido]),
   ]);
 }
 
@@ -432,11 +404,5 @@ export function renderBienvenida() {
       .catch(() => {});
   }
 
-  return crearPantalla({ clase: "acceso acceso--bienvenida" }, [
-    crearCostura("escritorio"),
-    crearCostura("movil"),
-    crear("div", { clase: "acceso__grano", attrs: { "aria-hidden": "true" } }),
-    crearHero(),
-    crear("section", { clase: "side", attrs: { "aria-label": "Iniciar sesión" } }, [crearTicket()]),
-  ]);
+  return crearMarcoAcceso(crearTicket());
 }

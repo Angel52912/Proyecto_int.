@@ -1,12 +1,12 @@
 // 02 · Crear cuenta / Iniciar sesión (CU-01): nombre (solo al crear), correo y aceptación de términos.
 // Sin contraseña: el backend solo usa Google o un código de 6 dígitos por correo (docs/frontend/PENDIENTES.md, 1.1).
 import { validarCorreo } from "../../../../../apis/lib/validate.js";
-import { crear, ir } from "../../../ui/dom.js";
+import { crear, enlace, ir } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearBoton, crearPantalla } from "../../../ui/layout.js";
+import { crearBoton } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
-import { datosAcceso, guardarDatosAcceso, marcarCodigoPendiente } from "../flujo.js";
-import { crearPasosRegistro } from "./bienvenida.js";
+import { datosAcceso, guardarDatosAcceso } from "../flujo.js";
+import { crearMarcoAcceso, crearPasosRegistro, crearTarjetaAcceso } from "./bienvenida.js";
 import { api } from "../index.js";
 import { validarEnVivo } from "../../../ui/validacion.js";
 
@@ -86,9 +86,8 @@ export function renderCorreo(modo) {
             enviar.disabled = true;
             try {
               await api.signInWithEmail(datos.correo);
-              guardarDatosAcceso({ correo: datos.correo, nombre: crearCuenta ? datos.nombre : previos.nombre });
-              marcarCodigoPendiente(true);
-              ir("/acceso");
+              guardarDatosAcceso({ correo: datos.correo, nombre: crearCuenta ? datos.nombre : previos.nombre, modo });
+              ir("/acceso/codigo");
             } catch (fallo) {
               errores.general.textContent = mensajeDeError(fallo, {
                 invalid_input: "Revisa tu correo e intenta de nuevo.",
@@ -100,6 +99,7 @@ export function renderCorreo(modo) {
         },
       },
       [
+        enlace("/acceso", { clase: "boton-texto acceso__volver", texto: "Volver" }),
         crearCuenta ? crearPasosRegistro(1) : null,
         crear("h2", { clase: "acceso__titulo", texto: crearCuenta ? "Únete a MiXanab" : "Hola de nuevo" }),
         crear("p", { clase: "acceso__texto", texto: crearCuenta ? "Te enviaremos un código para verificar tu correo." : "Te enviaremos un código a tu correo para entrar." }),
@@ -127,6 +127,6 @@ export function renderCorreo(modo) {
       () => validarFormularioAcceso({ modo, nombre: nombre.value, correo: correo.value, acepta: true }).errores,
     );
 
-    return crearPantalla({ titulo: crearCuenta ? "Crear cuenta" : "Iniciar sesión", volver: "/acceso", clase: "acceso" }, [formulario]);
+    return crearMarcoAcceso(crearTarjetaAcceso(formulario), crearCuenta ? "Crear cuenta" : "Iniciar sesión");
   };
 }

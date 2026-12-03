@@ -7,6 +7,7 @@ import { crearPasosRegistro, renderBienvenida } from "../../js/features/auth/pag
 import { formatoCuenta, repartirCodigo } from "../../js/features/auth/pages/codigo.js";
 import { validarDatosPerfil } from "../../js/features/auth/pages/completar-perfil.js";
 import { renderCorreo, validarFormularioAcceso } from "../../js/features/auth/pages/correo.js";
+import { renderCodigo } from "../../js/features/auth/pages/codigo-pantalla.js";
 import { renderRol } from "../../js/features/auth/pages/rol.js";
 import { fijarSesionSimulada, reiniciarSimulacion } from "../../../apis/api-mixanab/requests/simulacion.js";
 import { mensajeDeError } from "../../js/ui/mensajes.js";
@@ -89,8 +90,8 @@ describe("formulario de correo", () => {
     /** @type {HTMLInputElement} */ (pantalla.querySelector("#acepta")).checked = true;
     pantalla.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
     await esperar();
-    expect(window.location.hash).toBe("#/acceso");
-    expect(datosAcceso()).toEqual({ correo: "ana@correo.com", nombre: "Ana Pérez" });
+    expect(window.location.hash).toBe("#/acceso/codigo");
+    expect(datosAcceso()).toEqual({ correo: "ana@correo.com", nombre: "Ana Pérez", modo: "crear" });
   });
 });
 
@@ -109,23 +110,78 @@ describe("código de verificación", () => {
     expect(mensajeDeError(new ApiError("role_already_set"))).toMatch(/Ya elegiste/);
   });
 
-  test("el código se captura en la misma tarjeta, sin cambiar de ruta", async () => {
-    // beforeEach limpia el hash: el popstate que eso dispara llega un instante después y regresaría la tarjeta al
-    // paso del correo justo al mostrar el código. Se deja pasar antes de pintar la bienvenida.
+  test("el código de la bienvenida abre su propia ruta", async () => {
     await esperar();
     const pantalla = /** @type {HTMLElement} */ (renderBienvenida());
     /** @type {HTMLInputElement} */ (pantalla.querySelector('input[type="email"]')).value = "ana@correo.com";
     pantalla.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
     await esperar();
     await esperar();
+    expect(window.location.hash).toBe("#/acceso/codigo");
+    expect(datosAcceso().correo).toBe("ana@correo.com");
+  });
 
-    const panel = /** @type {HTMLElement} */ (pantalla.querySelector('[data-paso="code"]'));
-    expect(panel.hidden).toBe(false);
-    expect(panel.textContent).toContain("Revisa tu correo");
-    expect(panel.querySelectorAll("input")).toHaveLength(6);
-    expect(window.location.hash).not.toContain("/acceso/codigo");
-
+  test("la pantalla del código muestra las casillas y vuelve al acceso al cambiar correo", () => {
+    guardarDatosAcceso({ correo: "ana@correo.com", nombre: "Ana" });
+    const pantalla = /** @type {HTMLElement} */ (renderCodigo());
+    expect(pantalla.textContent).toContain("Revisa tu correo");
+    expect(pantalla.querySelector(".acceso__pasos-texto")?.textContent).toBe("Paso 2 de 4 · Código");
+    expect(pantalla.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("2");
+    expect(pantalla.querySelectorAll(".acceso__pasos-segmento--hecho")).toHaveLength(2);
+    expect(pantalla.querySelectorAll(".codigo input")).toHaveLength(6);
+    const cambiar = /** @type {HTMLButtonElement | null} */ (pantalla.querySelector(".acceso__cambiar"));
+    expect(cambiar).not.toBeNull();
+    cambiar?.click();
+    expect(window.location.hash).toBe("#/acceso");
     // Al salir de la pantalla se limpia la cuenta regresiva del reenvío.
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
+
+  test("el registro usa el mismo marco visual que la bienvenida", () => {
+    guardarDatosAcceso({ correo: "ana@correo.com", nombre: "Ana", modo: "crear" });
+    const crear = /** @type {HTMLElement} */ (renderCorreo("crear")());
+    const codigo = /** @type {HTMLElement} */ (renderCodigo());
+    const rol = /** @type {HTMLElement} */ (renderRol());
+
+    for (const pantalla of [crear, codigo, rol]) {
+      expect(pantalla.classList.contains("acceso--bienvenida")).toBe(true);
+      expect(pantalla.querySelector(".acceso__hero")).not.toBeNull();
+      expect(pantalla.querySelector(".costura--movil")).not.toBeNull();
+      expect(pantalla.querySelector(".acceso__grano")).not.toBeNull();
+      expect(pantalla.querySelector(".ticket > .acceso__formulario")).not.toBeNull();
+    }
+    expect(crear.querySelector(".acceso__volver")?.getAttribute("href")).toBe("#/acceso");
+    // Al salir de la pantalla se limpia la cuenta regresiva del reenvío.
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
+
+  test("al iniciar sesión, la pantalla del código no muestra el avance del registro", () => {
+    guardarDatosAcceso({ correo: "ana@correo.com", nombre: "Ana", modo: "entrar" });
+    const pantalla = /** @type {HTMLElement} */ (renderCodigo());
+    expect(pantalla.querySelector(".acceso__pasos")).toBeNull();
+    expect(pantalla.querySelectorAll(".codigo input")).toHaveLength(6);
+    // Al salir de la pantalla se limpia la cuenta regresiva del reenvío.
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
+
+  test("sin correo pendiente, la pantalla del código regresa al acceso", () => {
+    renderCodigo();
+    expect(window.location.hash).toBe("#/acceso");
+  });
+
+  test("confirmar el código desde su pantalla continúa con el registro", async () => {
+    const { signInWithEmail, CODIGO_SIMULADO } = await import("../../../apis/api-inicio-sesion/api.mock.js");
+    await signInWithEmail("ana@correo.com");
+    guardarDatosAcceso({ correo: "ana@correo.com", nombre: "Ana" });
+    const pantalla = /** @type {HTMLElement} */ (renderCodigo());
+    const casillas = [...pantalla.querySelectorAll(".codigo input")];
+    CODIGO_SIMULADO.split("").forEach((digito, indice) => {
+      /** @type {HTMLInputElement} */ (casillas[indice]).value = digito;
+    });
+    pantalla.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));
+    await esperar();
+    await esperar();
+    expect(window.location.hash).toBe("#/acceso/rol");
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
 });
@@ -167,9 +223,9 @@ describe("estado del flujo", () => {
   test("guarda y limpia correo y nombre", () => {
     guardarDatosAcceso({ correo: "a@b.com" });
     guardarDatosAcceso({ nombre: "Ana" });
-    expect(datosAcceso()).toEqual({ correo: "a@b.com", nombre: "Ana" });
+    expect(datosAcceso()).toEqual({ correo: "a@b.com", nombre: "Ana", modo: "crear" });
     limpiarDatosAcceso();
-    expect(datosAcceso()).toEqual({ correo: "", nombre: "" });
+    expect(datosAcceso()).toEqual({ correo: "", nombre: "", modo: "crear" });
   });
 
   test("la bienvenida ofrece Google, correo y registro", () => {

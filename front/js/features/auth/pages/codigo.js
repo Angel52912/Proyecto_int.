@@ -1,12 +1,14 @@
-// 03 · Verificación (CU-01): código de 6 dígitos dentro de la misma tarjeta del acceso, con reenvío (A2).
+// 03 · Verificación (CU-01): código de 6 dígitos en su propia pantalla (`/acceso/codigo`), con reenvío (A2).
 import { USAR_API_SIMULADA } from "../../../../../apis/config.js";
 import { LONGITUD_CODIGO } from "../../../../../apis/lib/validate.js";
 import { alSalir } from "../../../ui/ciclo.js";
 import { crear } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
+import { crearBoton } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
 import { continuarTrasEntrar } from "../flujo.js";
 import { api } from "../index.js";
+import { crearPasosRegistro } from "./bienvenida.js";
 
 /** Segundos de espera antes de poder pedir otro código. */
 export const ESPERA_REENVIO = 60;
@@ -32,11 +34,11 @@ export function repartirCodigo(texto, inicio = 0) {
 }
 
 /**
- * Arma el paso "Revisa tu correo" del talón, con las mismas piezas visuales del paso del correo.
- * @param {{ correo: string, onCambiarCorreo: () => void }} opciones
+ * Arma el paso "Revisa tu correo" igual que las demás pantallas del acceso, para reutilizarlo en `/acceso/codigo`.
+ * @param {{ correo: string, onCambiarCorreo: () => void, mostrarPasos?: boolean }} opciones
  * @returns {{ nodo: HTMLElement, enfocar: () => void }}
  */
-export function crearPasoCodigo({ correo, onCambiarCorreo }) {
+export function crearPasoCodigo({ correo, onCambiarCorreo, mostrarPasos = true }) {
   // El error va justo debajo de las casillas: abajo, junto a Confirmar, lo tapaba el teclado del celular.
   const aviso = crear("p", { clase: "acceso__error-codigo", attrs: { role: "alert" } });
 
@@ -100,9 +102,7 @@ export function crearPasoCodigo({ correo, onCambiarCorreo }) {
     });
   });
 
-  const confirmar = /** @type {HTMLButtonElement} */ (
-    crear("button", { clase: "btn go acceso__continuar", attrs: { type: "submit" } }, [crear("span", { texto: "Confirmar" })])
-  );
+  const confirmar = crearBoton("Confirmar", { tipo: "submit" });
 
   // A2: reenvío con cuenta regresiva.
   const reenvio = crear("p", { clase: "acceso__reenviar", attrs: { "aria-live": "polite" } });
@@ -181,21 +181,23 @@ export function crearPasoCodigo({ correo, onCambiarCorreo }) {
       },
     },
     [
-      crear("p", { clase: "stamp", texto: "Verificación" }),
-      crear("h2", { texto: "Revisa tu correo" }),
-      crear("p", { clase: "sub" }, ["Enviamos un código de 6 dígitos a ", crear("span", { clase: "acceso__correo", texto: correo })]),
+      mostrarPasos ? crearPasosRegistro(2) : null,
+      crear("h2", { clase: "acceso__titulo", texto: "Revisa tu correo" }),
+      crear("p", { clase: "acceso__texto" }, ["Enviamos un código de 6 dígitos a ", crear("span", { clase: "acceso__correo", texto: correo })]),
       USAR_API_SIMULADA ? crear("p", { clase: "acceso__simulado", texto: "Modo simulado: el código es 123456." }) : null,
       grupo,
       aviso,
-      confirmar,
-      crear("div", { clase: "acceso__enlaces-codigo" }, [
-        reenvio,
-        crear("button", {
-          clase: "boton-texto acceso__cambiar",
-          texto: "Cambiar correo",
-          attrs: { type: "button" },
-          on: { click: onCambiarCorreo },
-        }),
+      crear("div", { clase: "acceso__pie" }, [
+        confirmar,
+        crear("div", { clase: "acceso__enlaces-codigo" }, [
+          reenvio,
+          crear("button", {
+            clase: "boton-texto acceso__cambiar",
+            texto: "Cambiar correo",
+            attrs: { type: "button" },
+            on: { click: onCambiarCorreo },
+          }),
+        ]),
       ]),
     ],
   );
