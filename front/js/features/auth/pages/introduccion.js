@@ -16,43 +16,43 @@ const FASES = Object.freeze([1, 2, 3, 4].map((numero) => ({ numero, nombre: NOMB
 
 const ESTADISTICAS = Object.freeze([
   {
-    cifra: "45%",
-    texto:
-      "es la caída de los ingresos netos de los talleres tradicionales en la última década. El oficio sigue vivo: los clientes dejaron de encontrarlos.",
-  },
-  {
     cifra: "92%",
-    texto: "prefiere reparar antes que desechar. La demanda ya existe: solo falta que lo encuentren.",
+    texto: "prefiere reparar antes que desechar. La demanda existe; el reto es la visibilidad.",
   },
   {
     cifra: "80%",
     texto:
-      "de los jóvenes busca primero en internet cuando necesita reparar algo. Si su taller no aparece ahí, para ellos no existe.",
+      "de los jóvenes busca primero en internet cuando algo se rompe. Si su taller no aparece ahí, para ellos no existe.",
   },
   {
     cifra: "70%",
-    texto: "desiste y compra algo nuevo si no encuentra un taller cerca. Ese cliente era suyo.",
+    texto: "desiste y compra algo nuevo si no encuentra un taller cerca. Ese cliente ya estaba listo para reparar.",
+  },
+  {
+    cifra: "45%",
+    texto:
+      "es la caída de los ingresos netos de los talleres tradicionales en la última década. El oficio sigue vivo: los clientes dejaron de encontrarlos.",
   },
 ]);
 
 const SERVICIOS = Object.freeze([
   {
     icono: "mapa",
-    titulo: "Sal en el mapa",
+    titulo: "Presencia en el mapa",
     texto:
-      "Su taller, con dirección, horario, fotografías y servicios, visible en el mapa donde los clientes ya buscan. Su visibilidad ya no depende de su ubicación.",
+      "Su taller, con dirección, horario, fotografías y servicios, en el mapa donde los clientes ya buscan. Su ubicación deja de ser una limitación.",
   },
   {
     icono: "camara",
-    titulo: "Cotiza desde el celular",
+    titulo: "Cotización desde el celular",
     texto:
-      "El cliente le envía fotografías del daño desde su casa y usted responde con el presupuesto. El cliente no necesita acudir al taller solo para preguntar el precio.",
+      "El cliente le envía fotografías del daño desde su casa y usted responde con el presupuesto. No necesita acudir al taller solo para preguntar el precio.",
   },
   {
     icono: "pedidos",
     titulo: "Catálogo con precios base",
     texto:
-      "Sus servicios y precios base, siempre a la vista. El cliente llega conociendo sus servicios y sus precios, y usted los actualiza cuando lo desee.",
+      "Sus servicios y precios base, siempre a la vista. El cliente llega sabiendo qué ofrece y cuánto cuesta; usted los actualiza cuando lo desee.",
   },
   {
     icono: "chat",
@@ -62,13 +62,13 @@ const SERVICIOS = Object.freeze([
   },
   {
     icono: "tablero",
-    titulo: "Ordena por fases",
+    titulo: "Control por fases",
     texto:
       "Sus trabajos, ordenados por fase: solicitudes, en proceso y listos para entregar. Todo registrado en un solo lugar, sin depender de la libreta ni de la memoria.",
   },
   {
     icono: "estrella",
-    titulo: "Gana confianza",
+    titulo: "Reputación y confianza",
     texto:
       "Reseñas y fotografías de sus trabajos. El cliente nuevo aún no lo conoce: su trabajo y su reputación lo presentan antes de que llegue.",
   },
@@ -77,18 +77,18 @@ const SERVICIOS = Object.freeze([
 const PASOS = Object.freeze([
   {
     numero: 1,
-    titulo: "Crea tu cuenta",
+    titulo: "Cree su cuenta",
     detalle:
       "Regístrese como taller en minutos, desde su celular. Únicamente se requieren sus datos y una fotografía de su identificación.",
   },
   {
     numero: 2,
-    titulo: "Arma tu taller",
+    titulo: "Arme su taller",
     detalle: "Registre sus servicios, sus precios base y sus fotografías. Su taller queda listo para que lo encuentren.",
   },
   {
     numero: 3,
-    titulo: "Recibe y entrega",
+    titulo: "Reciba y entregue",
     detalle: "Reciba solicitudes, responda con su presupuesto y entregue el trabajo. El pago se realiza al recoger.",
   },
 ]);
@@ -244,7 +244,7 @@ function crearLoQuePasaHoy() {
         crear("p", {
           clase: "intro-cierre-texto intro-revelar",
           texto:
-            "El 90% de los talleres no aparece en internet. Por eso, de cada 100 personas que buscan uno, menos de 15 logran encontrarlo.",
+            "En Mérida, nueve de cada diez talleres no tienen presencia en internet. Quien busca en línea rara vez llega a uno de ellos.",
         }),
       ]),
     ],

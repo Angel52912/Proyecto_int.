@@ -78,20 +78,28 @@ describe("introducción pública", () => {
     expect(texto).toContain("Sus clientes sí lo buscan. Pero no lo encuentran.");
     for (const cifra of ["80%", "70%", "92%", "45%"]) expect(texto).toContain(cifra);
     expect([...nodo.querySelectorAll(".intro-estadistica__cifra")].map((elemento) => elemento.textContent)).toEqual([
-      "45%",
       "92%",
       "80%",
       "70%",
+      "45%",
     ]);
     expect(texto).toContain("Si su taller no aparece ahí, para ellos no existe.");
-    expect(texto).toContain("Ese cliente era suyo.");
-    expect(texto).toContain("La demanda ya existe: solo falta que lo encuentren.");
+    expect(texto).toContain("Ese cliente ya estaba listo para reparar.");
+    expect(texto).toContain("La demanda existe; el reto es la visibilidad.");
     expect(texto).toContain("El oficio sigue vivo: los clientes dejaron de encontrarlos.");
     expect(texto).toContain("Investigación en Mérida y datos de la ENDUTIH");
     expect(texto).toContain(
-      "El 90% de los talleres no aparece en internet. Por eso, de cada 100 personas que buscan uno, menos de 15 logran encontrarlo.",
+      "En Mérida, nueve de cada diez talleres no tienen presencia en internet. Quien busca en línea rara vez llega a uno de ellos.",
     );
     expect(texto).toContain("Todo lo necesario para que lo encuentren y el trabajo llegue a su taller");
+    expect([...nodo.querySelectorAll(".intro-servicio__titulo")].map((elemento) => elemento.textContent)).toEqual([
+      "Presencia en el mapa",
+      "Cotización desde el celular",
+      "Catálogo con precios base",
+      "Chat directo en la app",
+      "Control por fases",
+      "Reputación y confianza",
+    ]);
     expect(texto).toContain("Chat directo en la app");
     expect(texto).not.toContain("WhatsApp");
     expect(texto).toContain(
@@ -99,6 +107,11 @@ describe("introducción pública", () => {
     );
     expect(texto).toContain("«Si usted estuviera en internet, tendría fila de gente aquí afuera.»");
     expect(texto).toContain("Tres pasos y su taller ya está visible");
+    expect([...nodo.querySelectorAll(".intro-paso__titulo")].map((elemento) => elemento.textContent)).toEqual([
+      "Cree su cuenta",
+      "Arme su taller",
+      "Reciba y entregue",
+    ]);
     expect(texto).toContain("Únicamente se requieren sus datos y una fotografía de su identificación.");
     expect(texto).toContain("Su taller queda listo para que lo encuentren.");
     expect(texto).toContain("Reciba solicitudes, responda con su presupuesto y entregue el trabajo. El pago se realiza al recoger.");
