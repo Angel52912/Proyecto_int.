@@ -77,6 +77,12 @@ describe("introducción pública", () => {
     const texto = nodo.textContent ?? "";
     expect(texto).toContain("Sus clientes sí lo buscan. Pero no lo encuentran.");
     for (const cifra of ["80%", "70%", "92%", "45%"]) expect(texto).toContain(cifra);
+    expect([...nodo.querySelectorAll(".intro-estadistica__cifra")].map((elemento) => elemento.textContent)).toEqual([
+      "92%",
+      "80%",
+      "70%",
+      "45%",
+    ]);
     expect(texto).toContain("Si su taller no aparece ahí, para ellos no existe.");
     expect(texto).toContain("Ese cliente era suyo.");
     expect(texto).toContain("La demanda ya existe: solo falta que lo encuentren.");

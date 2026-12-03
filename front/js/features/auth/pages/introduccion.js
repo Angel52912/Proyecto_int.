@@ -16,6 +16,10 @@ const FASES = Object.freeze([1, 2, 3, 4].map((numero) => ({ numero, nombre: NOMB
 
 const ESTADISTICAS = Object.freeze([
   {
+    cifra: "92%",
+    texto: "prefiere reparar antes que desechar. La demanda ya existe: solo falta que lo encuentren.",
+  },
+  {
     cifra: "80%",
     texto:
       "de los jóvenes busca primero en internet cuando necesita reparar algo. Si su taller no aparece ahí, para ellos no existe.",
@@ -23,10 +27,6 @@ const ESTADISTICAS = Object.freeze([
   {
     cifra: "70%",
     texto: "desiste y compra algo nuevo si no encuentra un taller cerca. Ese cliente era suyo.",
-  },
-  {
-    cifra: "92%",
-    texto: "prefiere reparar antes que desechar. La demanda ya existe: solo falta que lo encuentren.",
   },
   {
     cifra: "45%",
