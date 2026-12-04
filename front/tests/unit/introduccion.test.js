@@ -28,7 +28,7 @@ describe("introducción pública", () => {
 
     const enlaces = [...barra.querySelectorAll("a")];
     expect(enlaces.map((enlace) => enlace.textContent)).toEqual(["Iniciar sesión", "Crear cuenta"]);
-    expect(enlaces.map((enlace) => enlace.getAttribute("href"))).toEqual(["#/acceso", "#/acceso"]);
+    expect(enlaces.map((enlace) => enlace.getAttribute("href"))).toEqual(["#/acceso/entrar", "#/acceso/crear"]);
 
     // Un único punto de "Iniciar sesión": el de la barra.
     expect(nodo.textContent.match(/Iniciar sesión/g)).toHaveLength(1);
@@ -44,12 +44,12 @@ describe("introducción pública", () => {
 
     const registrar = [...nodo.querySelectorAll("a")].filter((enlace) => enlace.textContent === "Registrar mi taller");
     expect(registrar).toHaveLength(2);
-    for (const enlace of registrar) expect(enlace.getAttribute("href")).toBe("#/acceso");
+    for (const enlace of registrar) expect(enlace.getAttribute("href")).toBe("#/acceso/crear");
 
     const cliente = [...nodo.querySelectorAll("a")].find((enlace) => enlace.textContent?.includes("Crea tu cuenta de cliente"));
-    expect(cliente?.getAttribute("href")).toBe("#/acceso");
-    // Todos los accesos de la introducción entran al primer paso del flujo de acceso.
-    expect([...nodo.querySelectorAll("a")].every((enlace) => enlace.getAttribute("href") === "#/acceso")).toBe(true);
+    expect(cliente?.getAttribute("href")).toBe("#/acceso/crear");
+    // Cada llamada lleva a su pantalla: iniciar sesión a entrar y el resto al registro.
+    expect([...nodo.querySelectorAll("a")].every((enlace) => enlace.getAttribute("href") === "#/acceso/crear" || enlace.getAttribute("href") === "#/acceso/entrar")).toBe(true);
   });
 
   test("la tarjeta del pedido es decorativa y queda en la Fase 2 (sin animación en jsdom)", () => {
