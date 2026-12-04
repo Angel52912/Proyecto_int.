@@ -11,6 +11,7 @@ import { destinoPorPerfil, obtenerPerfilActual } from "../guardia.js";
 
 // Todos los accesos entran al primer paso del flujo: la bienvenida de acceso, que ramifica a entrar o crear cuenta.
 const RUTA_ACCESO = "/acceso";
+const RUTA_CREAR = "/acceso/crear";
 
 const FASES = Object.freeze([1, 2, 3, 4].map((numero) => ({ numero, nombre: NOMBRE_FASE[numero] })));
 
@@ -187,7 +188,7 @@ function crearBarra() {
         { clase: "intro__acciones", attrs: { "aria-label": "Acceso a MiXanab" } },
         [
           enlace(RUTA_ACCESO, { clase: "intro__boton intro__boton--borde", texto: "Iniciar sesión" }),
-          enlace(RUTA_ACCESO, { clase: "intro__boton intro__boton--solido", texto: "Crear cuenta" }),
+          enlace(RUTA_CREAR, { clase: "intro__boton intro__boton--solido", texto: "Crear cuenta" }),
         ],
       ),
     ]),
@@ -208,8 +209,8 @@ function crearHero() {
         texto: "MiXanab pone su taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesita su celular.",
       }),
       crear("div", { clase: "intro-hero__acciones" }, [
-        enlace(RUTA_ACCESO, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
-        enlace(RUTA_ACCESO, {
+        enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
+        enlace(RUTA_CREAR, {
           clase: "intro-hero__enlace",
           texto: "¿Vienes a reparar algo? Crea tu cuenta de cliente",
         }),
@@ -327,7 +328,7 @@ function crearCierre() {
   return crear("section", { clase: "intro-cierre", attrs: { "aria-labelledby": "intro-cierre-titulo" } }, [
     crear("div", { clase: "intro-contenedor intro-cierre__interior" }, [
       crear("h2", { clase: "intro-cierre__titulo", attrs: { id: "intro-cierre-titulo" }, texto: "Su oficio tiene clientes. Ayúdelos a encontrarlo." }),
-      enlace(RUTA_ACCESO, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
+      enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
     ]),
     crear("footer", { clase: "intro-pie" }, [
       crear("div", { clase: "intro-contenedor intro-pie__interior" }, [

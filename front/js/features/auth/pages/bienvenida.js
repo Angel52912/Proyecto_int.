@@ -2,6 +2,7 @@
 import { USAR_API_SIMULADA } from "../../../../../apis/config.js";
 import { validarCorreo } from "../../../../../apis/lib/validate.js";
 import { alSalir } from "../../../ui/ciclo.js";
+import { mostrarCarga, ocultarCarga } from "../../../ui/carga.js";
 import { crearCostura } from "../../../ui/costura.js";
 import { crear, enlace, ir } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
@@ -197,11 +198,12 @@ function mostrarAviso(aviso, texto, tono = "") {
 }
 
 /**
- * Botón de Google: reutiliza el login real y muestra su error en el aviso del talón.
+ * Botón de Google: reutiliza el login real y muestra su error en el aviso del talón. También sirve
+ * para crear la cuenta, porque Supabase da de alta al usuario la primera vez que entra con Google.
  * @param {HTMLElement} aviso
  * @returns {HTMLButtonElement}
  */
-function crearBotonGoogle(aviso) {
+export function crearBotonGoogle(aviso) {
   let ocupado = false;
   return /** @type {HTMLButtonElement} */ (
     crear(
@@ -214,11 +216,14 @@ function crearBotonGoogle(aviso) {
             if (ocupado) return;
             ocupado = true;
             limpiarAviso(aviso);
+            // El viaje a Google (o la comprobación posterior) puede tardar: se cubre con la pantalla de carga.
+            mostrarCarga();
             try {
               await api.signInWithGoogle();
               // Con Supabase el navegador sale a Google y vuelve a la app; el simulado entra de inmediato.
               if (USAR_API_SIMULADA) await continuarTrasEntrar();
             } catch (error) {
+              ocultarCarga();
               mostrarAviso(aviso, mensajeDeError(error, { auth_failed: "No pudimos conectar con Google. Intenta de nuevo." }));
             } finally {
               ocupado = false;

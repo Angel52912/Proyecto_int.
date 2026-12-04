@@ -46,11 +46,124 @@
   <link rel="stylesheet" href="front/css/historial.css">
   <link rel="stylesheet" href="front/css/nuevo-front.css">
   <link rel="stylesheet" href="front/css/escritorio.css">
+  <style>
+    /* Pantalla de carga: se pinta con el propio HTML, antes de descargar módulos o fuentes.
+       Cubre también el regreso de Google, mientras se comprueba la sesión. */
+    .carga {
+      --carga-fondo: #f3e6d3;
+      --carga-fondo-2: #e9d2b3;
+      --carga-tinta: #2a1710;
+      --carga-tenue: #6b5141;
+      --carga-marca: #b93a08;
+      --carga-brillo: rgb(226 130 80 / 50%);
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: max(24px, env(safe-area-inset-top)) clamp(20px, 6vw, 64px) max(24px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(760px 520px at 100% -6%, var(--carga-brillo), transparent 62%),
+        radial-gradient(820px 580px at 0% 104%, var(--carga-brillo), transparent 60%),
+        linear-gradient(160deg, var(--carga-fondo), var(--carga-fondo-2));
+      color: var(--carga-tinta);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      text-align: center;
+    }
+
+    .carga[hidden] {
+      display: none;
+    }
+
+    .carga__interior {
+      display: grid;
+      justify-items: center;
+      gap: clamp(10px, 2.4vw, 18px);
+      max-width: 760px;
+    }
+
+    .carga__marca {
+      margin: 0;
+      font-family: "Fraunces", Georgia, "Times New Roman", serif;
+      font-size: clamp(52px, 13vw, 112px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+    }
+
+    .carga__frase {
+      margin: 0;
+      color: var(--carga-marca);
+      font-family: "Fraunces", Georgia, "Times New Roman", serif;
+      font-size: clamp(22px, 4.4vw, 38px);
+      font-style: italic;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .carga__texto {
+      max-width: 36ch;
+      margin: 0;
+      color: var(--carga-tenue);
+      font-size: clamp(15px, 2.1vw, 19px);
+      line-height: 1.55;
+      text-wrap: balance;
+    }
+
+    .carga__hilo {
+      width: min(220px, 42vw);
+      height: 2px;
+      margin-top: clamp(6px, 1.8vw, 12px);
+      background-image: repeating-linear-gradient(90deg, var(--carga-marca) 0 10px, transparent 10px 20px);
+      opacity: 0.45;
+      animation: carga-hilo 1.4s linear infinite;
+    }
+
+    @keyframes carga-hilo {
+      to {
+        background-position: 20px 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .carga__hilo {
+        animation: none;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html:not([data-tema="claro"]) .carga {
+        --carga-fondo: #121214;
+        --carga-fondo-2: #1c1c22;
+        --carga-tinta: #f4f4f5;
+        --carga-tenue: #b4b4bd;
+        --carga-marca: #fb8a4a;
+        --carga-brillo: rgb(226 130 80 / 18%);
+      }
+    }
+
+    html[data-tema="oscuro"] .carga {
+      --carga-fondo: #121214;
+      --carga-fondo-2: #1c1c22;
+      --carga-tinta: #f4f4f5;
+      --carga-tenue: #b4b4bd;
+      --carga-marca: #fb8a4a;
+      --carga-brillo: rgb(226 130 80 / 18%);
+    }
+  </style>
+  <noscript><style>#carga { display: none; }</style></noscript>
 </head>
 <body>
-  <main id="app" aria-live="polite">
-    <p class="estado-cargando">Cargando…</p>
-  </main>
+  <div id="carga" class="carga" role="status" aria-live="polite">
+    <div class="carga__interior">
+      <p class="carga__marca">MiXanab</p>
+      <p class="carga__frase">No lo tires, restáuralo.</p>
+      <p class="carga__texto">Encuentra talleres de calzado y talabartería cerca de ti y sigue tu pedido paso a paso.</p>
+      <span class="carga__hilo" aria-hidden="true"></span>
+    </div>
+  </div>
+  <main id="app" aria-live="polite" aria-busy="true"></main>
   <noscript>MiXanab necesita JavaScript para funcionar.</noscript>
   <script src="front/js/vendor/supabase.js" defer></script>
   <script src="front/js/vendor/leaflet.js" defer></script>

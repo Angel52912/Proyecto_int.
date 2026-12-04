@@ -6,7 +6,7 @@ import { icono } from "../../../ui/iconos.js";
 import { crearBoton } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
 import { datosAcceso, guardarDatosAcceso } from "../flujo.js";
-import { crearMarcoAcceso, crearPasosRegistro, crearTarjetaAcceso } from "./bienvenida.js";
+import { crearMarcoAcceso, crearPasosRegistro, crearTarjetaAcceso, crearBotonGoogle } from "./bienvenida.js";
 import { api } from "../index.js";
 import { validarEnVivo } from "../../../ui/validacion.js";
 
@@ -67,6 +67,10 @@ export function renderCorreo(modo) {
 
     const enviar = crearBoton("Enviar código", { tipo: "submit" });
 
+    // El registro también acepta Google: Supabase crea la cuenta en el primer ingreso.
+    const avisoGoogle = crear("p", { clase: "msg", attrs: { id: "acceso-google-msg", role: "status", "aria-live": "polite" } });
+    const google = crearCuenta ? crearBotonGoogle(avisoGoogle) : null;
+
     const formulario = crear(
       "form",
       {
@@ -103,6 +107,9 @@ export function renderCorreo(modo) {
         crearCuenta ? crearPasosRegistro(1) : null,
         crear("h2", { clase: "acceso__titulo", texto: crearCuenta ? "Únete a MiXanab" : "Hola de nuevo" }),
         crear("p", { clase: "acceso__texto", texto: crearCuenta ? "Te enviaremos un código para verificar tu correo." : "Te enviaremos un código a tu correo para entrar." }),
+        crearCuenta ? google : null,
+        crearCuenta ? avisoGoogle : null,
+        crearCuenta ? crear("div", { clase: "or", texto: "o con tu correo" }) : null,
         crearCuenta ? campo("nombre", "Nombre completo", nombre, "perfil", errores.nombre) : null,
         campo("correo", "Correo electrónico", correo, "correo", errores.correo),
         crearCuenta
