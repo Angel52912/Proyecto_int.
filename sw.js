@@ -1,6 +1,6 @@
 // Service worker: solo cachea la interfaz (HTML, CSS, JS, íconos).
 // Nunca cachea Supabase, tiles del mapa ni fotos. Ignora todo lo que no sea GET del mismo origen.
-const CACHE_VERSION = "mixanab-ui-6d1c6e7f64";
+const CACHE_VERSION = "mixanab-ui-184c5904b2";
 
 // Toda la interfaz: los módulos ES se cargan por import, así que cada archivo debe estar aquí para funcionar sin red.
 const INTERFAZ = [
@@ -154,6 +154,7 @@ const INTERFAZ = [
   "./apis/supabaseClient.js",
   "./front/js/ui/ampliar-foto.js",
   "./front/js/ui/aviso-flotante.js",
+  "./front/js/ui/carga.js",
   "./front/js/ui/ciclo.js",
   "./front/js/ui/confirmar.js",
   "./front/js/ui/costura.js",

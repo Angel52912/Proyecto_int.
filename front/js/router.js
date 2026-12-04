@@ -81,6 +81,8 @@ export function crearRouter({ rutas, contenedor, obtenerSesion }) {
     titulo.textContent = mensaje;
     contenedor.replaceChildren(titulo);
     prepararVista();
+    // También es una pantalla definitiva: quien espere el primer pintado (pantalla de carga) puede soltar.
+    window.dispatchEvent(new CustomEvent("mixanab:pantalla"));
   }
 
   /** La primera pantalla no mueve el foco: el lector ya lee la página al abrirla. */
@@ -139,6 +141,9 @@ export function crearRouter({ rutas, contenedor, obtenerSesion }) {
         return;
       }
       const vista = await encontrada.ruta.render({ params: encontrada.params, consulta });
+      // El render pudo cambiar de ruta (por ejemplo, al detectar que ya hay sesión). En ese caso la
+      // vista quedó obsoleta: no se pinta y la pinta la ruta nueva, dejando la carga hasta entonces.
+      if (analizarHash(window.location.hash).ruta !== ruta) return;
       marcarDireccion(ruta);
       contenedor.replaceChildren(vista);
       prepararVista();

@@ -92,6 +92,37 @@ describe("crearRouter", () => {
     expect(consola).toHaveBeenCalled();
     consola.mockRestore();
   });
+  test("descarta la vista si el render cambió de ruta (por ejemplo, al detectar sesión)", async () => {
+    const contenedor = /** @type {HTMLElement} */ (document.getElementById("app"));
+    window.location.hash = "#/portada";
+    const router = crearRouter({
+      rutas: [
+        {
+          path: "/portada",
+          render: async () => {
+            window.location.hash = "#/producto";
+            const vieja = document.createElement("p");
+            vieja.textContent = "portada";
+            return vieja;
+          },
+        },
+        {
+          path: "/producto",
+          render: () => {
+            const nueva = document.createElement("p");
+            nueva.textContent = "producto";
+            return nueva;
+          },
+        },
+      ],
+      contenedor,
+      obtenerSesion: async () => null,
+    });
+    await router.iniciar();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(contenedor.textContent).toBe("producto");
+  });
+
   test("la ruta desconocida muestra un h1 y lo enfoca al cambiar de pantalla", async () => {
     const contenedor = /** @type {HTMLElement} */ (document.getElementById("app"));
     window.location.hash = "#/uno";
