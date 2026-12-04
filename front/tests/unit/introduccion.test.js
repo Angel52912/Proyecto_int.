@@ -28,7 +28,7 @@ describe("introducción pública", () => {
 
     const enlaces = [...barra.querySelectorAll("a")];
     expect(enlaces.map((enlace) => enlace.textContent)).toEqual(["Iniciar sesión", "Crear cuenta"]);
-    expect(enlaces.map((enlace) => enlace.getAttribute("href"))).toEqual(["#/acceso/entrar", "#/acceso/crear"]);
+    expect(enlaces.map((enlace) => enlace.getAttribute("href"))).toEqual(["#/acceso", "#/acceso/crear"]);
 
     // Un único punto de "Iniciar sesión": el de la barra.
     expect(nodo.textContent.match(/Iniciar sesión/g)).toHaveLength(1);
@@ -48,8 +48,8 @@ describe("introducción pública", () => {
 
     const cliente = [...nodo.querySelectorAll("a")].find((enlace) => enlace.textContent?.includes("Crea tu cuenta de cliente"));
     expect(cliente?.getAttribute("href")).toBe("#/acceso/crear");
-    // Cada llamada lleva a su pantalla: iniciar sesión a entrar y el resto al registro.
-    expect([...nodo.querySelectorAll("a")].every((enlace) => enlace.getAttribute("href") === "#/acceso/crear" || enlace.getAttribute("href") === "#/acceso/entrar")).toBe(true);
+    // Cada llamada lleva a su pantalla: iniciar sesión a la bienvenida y el resto al registro.
+    expect([...nodo.querySelectorAll("a")].every((enlace) => enlace.getAttribute("href") === "#/acceso/crear" || enlace.getAttribute("href") === "#/acceso")).toBe(true);
   });
 
   test("la tarjeta del pedido es decorativa y queda en la Fase 2 (sin animación en jsdom)", () => {

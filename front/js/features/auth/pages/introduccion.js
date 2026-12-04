@@ -10,7 +10,7 @@ import { NOMBRE_FASE } from "../../orders/fases.js";
 import { destinoPorPerfil, obtenerPerfilActual } from "../guardia.js";
 
 // Todos los accesos entran al primer paso del flujo: la bienvenida de acceso, que ramifica a entrar o crear cuenta.
-const RUTA_ENTRAR = "/acceso/entrar";
+const RUTA_ACCESO = "/acceso";
 const RUTA_CREAR = "/acceso/crear";
 
 const FASES = Object.freeze([1, 2, 3, 4].map((numero) => ({ numero, nombre: NOMBRE_FASE[numero] })));
@@ -187,7 +187,7 @@ function crearBarra() {
         "nav",
         { clase: "intro__acciones", attrs: { "aria-label": "Acceso a MiXanab" } },
         [
-          enlace(RUTA_ENTRAR, { clase: "intro__boton intro__boton--borde", texto: "Iniciar sesión" }),
+          enlace(RUTA_ACCESO, { clase: "intro__boton intro__boton--borde", texto: "Iniciar sesión" }),
           enlace(RUTA_CREAR, { clase: "intro__boton intro__boton--solido", texto: "Crear cuenta" }),
         ],
       ),
