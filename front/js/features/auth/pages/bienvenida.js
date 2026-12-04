@@ -197,11 +197,12 @@ function mostrarAviso(aviso, texto, tono = "") {
 }
 
 /**
- * Botón de Google: reutiliza el login real y muestra su error en el aviso del talón.
+ * Botón de Google: reutiliza el login real y muestra su error en el aviso del talón. También sirve
+ * para crear la cuenta, porque Supabase da de alta al usuario la primera vez que entra con Google.
  * @param {HTMLElement} aviso
  * @returns {HTMLButtonElement}
  */
-function crearBotonGoogle(aviso) {
+export function crearBotonGoogle(aviso) {
   let ocupado = false;
   return /** @type {HTMLButtonElement} */ (
     crear(

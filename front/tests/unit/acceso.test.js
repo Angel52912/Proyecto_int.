@@ -83,6 +83,15 @@ describe("formulario de correo", () => {
     expect(entrar.querySelector('input[type="checkbox"]')).toBeNull();
   });
 
+  test("el registro permite crear la cuenta con Google", () => {
+    const crear = /** @type {HTMLElement} */ (renderCorreo("crear")());
+    expect(crear.querySelector(".acceso__google")).not.toBeNull();
+    expect(crear.querySelector("#acceso-google-msg")?.getAttribute("role")).toBe("status");
+    // En el acceso normal el botón de Google vive en la bienvenida, no se duplica.
+    const entrar = /** @type {HTMLElement} */ (renderCorreo("entrar")());
+    expect(entrar.querySelector(".acceso__google")).toBeNull();
+  });
+
   test("envía el código y guarda el correo para la verificación", async () => {
     const pantalla = /** @type {HTMLElement} */ (renderCorreo("crear")());
     /** @type {HTMLInputElement} */ (pantalla.querySelector("#nombre")).value = "Ana Pérez";
