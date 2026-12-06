@@ -1,6 +1,6 @@
 // Service worker: solo cachea la interfaz (HTML, CSS, JS, íconos).
 // Nunca cachea Supabase, tiles del mapa ni fotos. Ignora todo lo que no sea GET del mismo origen.
-const CACHE_VERSION = "mixanab-ui-184c5904b2";
+const CACHE_VERSION = "mixanab-ui-5264e71831";
 
 // Toda la interfaz: los módulos ES se cargan por import, así que cada archivo debe estar aquí para funcionar sin red.
 const INTERFAZ = [
@@ -185,7 +185,10 @@ self.addEventListener("install", (evento) => {
   evento.waitUntil(
     caches
       .open(CACHE_VERSION)
-      .then((cache) => cache.addAll(INTERFAZ))
+      .then((cache) =>
+        // Se guarda archivo por archivo: si uno falla, el resto igual queda y el SW no se queda viejo para siempre.
+        Promise.allSettled(INTERFAZ.map((ruta) => cache.add(ruta))),
+      )
       .then(() => self.skipWaiting()),
   );
 });
@@ -208,22 +211,54 @@ self.addEventListener("fetch", (evento) => {
   if (url.origin !== self.location.origin) return;
 
   if (peticion.mode === "navigate" && (url.pathname === RAIZ || url.pathname === `${RAIZ}index.html`)) {
-    evento.respondWith(cacheLuegoRed(new Request(new URL("./index.html", self.location))));
+    evento.respondWith(cacheLuegoRed(evento, new Request(new URL("./index.html", self.location))));
     return;
   }
 
   if (RUTAS_INTERFAZ.has(url.pathname)) {
-    evento.respondWith(cacheLuegoRed(peticion));
+    evento.respondWith(cacheLuegoRed(evento, peticion));
   }
   // Cualquier otra ruta va directo a la red y no se guarda.
 });
 
 /**
+ * Devuelve la copia guardada al instante (si existe) y la refresca en segundo plano; si no hay copia,
+ * va a la red y la guarda. Así una actualización llega en la siguiente visita y el modo sin conexión
+ * sigue funcionando.
+ * @param {FetchEvent} evento
  * @param {Request} peticion
  * @returns {Promise<Response>}
  */
-async function cacheLuegoRed(peticion) {
-  const cache = await caches.open(CACHE_VERSION);
-  const guardada = await cache.match(peticion);
-  return guardada ?? fetch(peticion);
+function cacheLuegoRed(evento, peticion) {
+  const cache = caches.open(CACHE_VERSION);
+  const guardada = cache.then((abierto) => abierto.match(peticion));
+
+  // El refresco se ata al evento para que el navegador no lo corte a medias.
+  evento.waitUntil(
+    guardada.then((copia) =>
+      copia === undefined ? undefined : cache.then((abierto) => refrescar(abierto, peticion)).catch(() => {}),
+    ),
+  );
+
+  return guardada.then((copia) =>
+    copia !== undefined ? copia : cache.then((abierto) => refrescar(abierto, peticion)),
+  );
+}
+
+/**
+ * Busca la respuesta en la red; si es válida, la guarda. Si la red falla y hay copia, la devuelve.
+ * @param {Cache} cache
+ * @param {Request} peticion
+ * @returns {Promise<Response>}
+ */
+async function refrescar(cache, peticion) {
+  try {
+    const respuesta = await fetch(peticion);
+    if (respuesta.ok) await cache.put(peticion, respuesta.clone());
+    return respuesta;
+  } catch (error) {
+    const guardada = await cache.match(peticion);
+    if (guardada !== undefined) return guardada;
+    throw error;
+  }
 }
