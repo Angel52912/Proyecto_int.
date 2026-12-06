@@ -13,10 +13,13 @@ describe("pantalla de carga", () => {
     mostrarCarga();
     expect(carga.hidden).toBe(false);
     expect(app.getAttribute("aria-busy")).toBe("true");
+    // Mientras la capa cubre la app, el contenido de detrás queda inerte (sin foco ni clics).
+    expect(app.hasAttribute("inert")).toBe(true);
 
     ocultarCarga();
     expect(carga.hidden).toBe(true);
     expect(app.getAttribute("aria-busy")).toBe("false");
+    expect(app.hasAttribute("inert")).toBe(false);
   });
 
   test("sin los nodos en el DOM no falla", () => {

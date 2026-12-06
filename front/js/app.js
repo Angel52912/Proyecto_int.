@@ -55,7 +55,9 @@ async function resolverPortadaInicial() {
       obtenerPerfilActual(),
       new Promise((resolver) => setTimeout(() => resolver(null), 6000)),
     ]);
-    if (perfil !== null) window.location.hash = `#${destinoPorPerfil(perfil)}`;
+    // El usuario pudo navegar mientras se comprobaba la sesión: solo se redirige si sigue en la portada.
+    const actual = analizarHash(window.location.hash).ruta;
+    if (perfil !== null && (actual === "/" || actual === "/inicio")) window.location.hash = `#${destinoPorPerfil(perfil)}`;
   } catch {
     // Sin sesión o sin red: se muestra la introducción.
   }

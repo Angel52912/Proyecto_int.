@@ -125,9 +125,11 @@ test("el título y los iconos PWA no usan estrella ni zapato en cuadro", () => {
   expect(html).toContain("<title>MiXanab</title>");
   expect(html).not.toContain("destello");
   expect(html).not.toContain("front/icons/icon-192.png");
-  expect(html).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
-  expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="32x32" type="image/x-icon">');
-  expect(html).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">');
+  expect(html).toContain('<link rel="icon" href="favicon.svg" type="image/svg+xml">');
+  expect(html).toContain('<link rel="icon" href="favicon.ico" sizes="32x32" type="image/x-icon">');
+  expect(html).toContain('<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">');
+  // Rutas relativas: la app también funciona bajo un subdirectorio, no solo en la raíz del dominio.
+  expect(html).not.toMatch(/(?:href|src)="\/[^/]/);
   expect(html).toContain('<meta name="theme-color" content="#FFF4E6" media="(prefers-color-scheme: light)">');
   expect(html).toContain('<meta name="theme-color" content="#C2410C" media="(prefers-color-scheme: dark)">');
 

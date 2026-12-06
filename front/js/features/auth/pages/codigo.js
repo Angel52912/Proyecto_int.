@@ -60,8 +60,12 @@ export function crearPasoCodigo({ correo, onCambiarCorreo, mostrarPasos = true }
   );
 
   /** @param {string} texto */
-  const mostrarError = (texto) => {
+  const mostrarAviso = (texto) => {
     aviso.replaceChildren(icono("cerrar", { tam: 16 }), crear("span", { texto }));
+  };
+  /** @param {string} texto */
+  const mostrarError = (texto) => {
+    mostrarAviso(texto);
     grupo.classList.remove("codigo--sacudir");
     // Se fuerza el reinicio de la animación para que se sacuda también en el segundo intento.
     void grupo.offsetWidth;
@@ -107,6 +111,9 @@ export function crearPasoCodigo({ correo, onCambiarCorreo, mostrarPasos = true }
   // A2: reenvío con cuenta regresiva.
   const reenvio = crear("p", { clase: "acceso__reenviar", attrs: { "aria-live": "polite" } });
   let restante = ESPERA_REENVIO;
+  // El código ya se aceptó: si después falla cargar el perfil, se reintenta la carga sin volver a verificar
+  // (un código de un solo uso no se puede canjear dos veces). Un reenvío sí reinicia la verificación.
+  let verificado = false;
   /** @type {ReturnType<typeof setInterval> | null} */
   let reloj = null;
   const pintarReenvio = () => {
@@ -137,6 +144,8 @@ export function crearPasoCodigo({ correo, onCambiarCorreo, mostrarPasos = true }
   };
   const iniciarCuenta = () => {
     restante = ESPERA_REENVIO;
+    // Código nuevo: hay que verificarlo de nuevo aunque el anterior se hubiera aceptado.
+    verificado = false;
     if (reloj !== null) clearInterval(reloj);
     reloj = setInterval(() => {
       restante -= 1;
@@ -166,15 +175,30 @@ export function crearPasoCodigo({ correo, onCambiarCorreo, mostrarPasos = true }
           }
           confirmar.disabled = true;
           limpiarError();
+          if (!verificado) {
+            try {
+              await api.verifyEmailCode(correo, codigo);
+              verificado = true;
+            } catch (error) {
+              mostrarError(mensajeDeError(error, { invalid_code: "El código no es correcto o ya venció. Revísalo o pide uno nuevo." }));
+              casillas.forEach((casilla) => {
+                casilla.value = "";
+              });
+              casillas[0].focus();
+              confirmar.disabled = false;
+              return;
+            }
+          }
           try {
-            await api.verifyEmailCode(correo, codigo);
             await continuarTrasEntrar();
           } catch (error) {
-            mostrarError(mensajeDeError(error, { invalid_code: "El código no es correcto o ya venció. Revísalo o pide uno nuevo." }));
-            casillas.forEach((casilla) => {
-              casilla.value = "";
-            });
-            casillas[0].focus();
+            // El código ya se aceptó: el fallo es al cargar el perfil, no del código. No se borran las casillas.
+            const noSesion = /** @type {{ code?: unknown } | null} */ (error)?.code === "not_authenticated";
+            mostrarAviso(
+              noSesion
+                ? "Tu sesión no se abrió. Pide un código nuevo."
+                : "Entraste, pero no pudimos cargar tu perfil. Revisa tu conexión e intenta de nuevo.",
+            );
             confirmar.disabled = false;
           }
         },

@@ -85,10 +85,12 @@ export async function sincronizarSesionSimulada({ sesion, rol = null }) {
  */
 export function soloPara(roles, render) {
   return async (contexto) => {
+    const origen = window.location.hash;
     const perfil = await obtenerPerfilActual();
     const destino = perfil === null ? RUTA_ACCESO : perfil.role === null || !roles.includes(perfil.role) ? destinoPorPerfil(perfil) : null;
     if (destino !== null) {
-      ir(destino);
+      // Si mientras se comprobaba el perfil el usuario ya abrió otra pantalla, no se le arrastra.
+      if (window.location.hash === origen) ir(destino);
       return crear("p", { clase: "estado-cargando", texto: "Cargando…" });
     }
     return render(contexto);
