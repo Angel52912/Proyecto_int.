@@ -121,16 +121,19 @@ export function crearTarjetaTaller(taller, opciones = {}) {
 }
 
 /**
- * Pin del mapa con ícono del servicio (reparación en el acento, limpieza en azul marino).
+ * Pin del mapa con ícono del servicio (ubicaciones en café, limpieza en azul).
  * @param {any} taller
  * @param {boolean} seleccionado
  * @returns {HTMLElement}
  */
 function elementoPin(taller, seleccionado) {
   const soloLimpieza = taller.services.length === 1 && taller.services[0] === "cleaning";
-  return crear("span", { clase: `pin${soloLimpieza ? " pin--cenote" : ""}${seleccionado ? " pin--seleccionado" : ""}` }, [
-    icono(soloLimpieza ? "limpieza" : "reparacion", { tam: 16 }),
-  ]);
+  // `data-taller-id` permite resaltar el pin al pasar el ratón sin reconstruir la capa.
+  return crear(
+    "span",
+    { clase: `pin${soloLimpieza ? " pin--limpieza" : ""}${seleccionado ? " pin--seleccionado" : ""}`, attrs: { "data-taller-id": taller.id } },
+    [icono(soloLimpieza ? "limpieza" : "reparacion", { tam: 16 })],
+  );
 }
 
 /**
@@ -279,4 +282,16 @@ export function pintarPines(mapa, talleres, opciones = {}) {
   if (puntos.length > 1) mapa.fitBounds(puntos, { paddingTopLeft: [40, 40 + margen.arriba], paddingBottomRight: [40, 40 + margen.abajo], maxZoom: 15 });
   else if (puntos.length === 1) mapa.setView(puntos[0], 15);
   return capa;
+}
+
+/**
+ * Marca con el anillo el pin del taller `id` y desmarca los demás, sin mover la vista. Es lo que se usa al pasar
+ * el ratón por una ficha: resalta el pin pero deja el mapa donde la persona lo dejó.
+ * @param {ParentNode} contenedor donde viven los pines (el contenedor del mapa)
+ * @param {string | null} id taller a marcar; `null` desmarca todos
+ */
+export function marcarPin(contenedor, id) {
+  for (const pin of contenedor.querySelectorAll(".pin[data-taller-id]")) {
+    pin.classList.toggle("pin--seleccionado", pin.getAttribute("data-taller-id") === id);
+  }
 }

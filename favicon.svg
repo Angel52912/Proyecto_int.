@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="m-titulo">
   <title id="m-titulo">MiXanab</title>
   <style>
-    .m-fondo { fill: #FFF4E6; }
-    .m-borde { stroke: #C2410C; }
-    .m-letra { stroke: #C2410C; }
+    .m-fondo { fill: #F8F6F1; }
+    .m-borde { stroke: #2F6B4F; }
+    .m-letra { stroke: #2F6B4F; }
     @media (prefers-color-scheme: dark) {
-      .m-fondo { fill: #C2410C; }
+      .m-fondo { fill: #2F6B4F; }
       .m-borde { stroke: none; }
-      .m-letra { stroke: #FFF4E6; }
+      .m-letra { stroke: #F8F6F1; }
     }
   </style>
   <rect class="m-fondo" width="64" height="64" rx="15.36"/>

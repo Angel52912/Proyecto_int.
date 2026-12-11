@@ -1,13 +1,14 @@
 // 07 · Buscar taller (CU-02), nuevo front: mapa casi a pantalla completa con buscador y filtros flotando arriba y un
 // panel abajo con el taller elegido; al tocar el asa se despliega la lista completa. En PC: lista de talleres a la
-// izquierda y el mapa a la derecha; al pasar el ratón por un taller se marca su pin.
+// izquierda y el mapa a la derecha; al pasar el ratón por un taller se marca su pin, sin mover el mapa (moverlo solo
+// con un clic deliberado evita que un desplazamiento accidental cambie la ubicación ya elegida).
 import { alSalir } from "../../../ui/ciclo.js";
 import { crear, enlace } from "../../../ui/dom.js";
 import { crearCargando, crearError, crearVacio } from "../../../ui/estados.js";
 import { icono } from "../../../ui/iconos.js";
 import { crearPantalla } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
-import { NOMBRE_SERVICIO, buscarTalleres, crearMapaLeaflet, crearTarjetaTaller, obtenerUbicacion, pintarPines, quitarMapa } from "../componentes.js";
+import { NOMBRE_SERVICIO, buscarTalleres, crearMapaLeaflet, crearTarjetaTaller, marcarPin, obtenerUbicacion, pintarPines, quitarMapa } from "../componentes.js";
 
 /**
  * Convierte el texto del buscador "Buscar taller o colonia" en filtro: 5 dígitos = C.P. (A1); lo demás busca en el
@@ -278,9 +279,26 @@ export async function renderMapa({ consulta }) {
     ];
   }
 
+  /**
+   * Marca el pin del taller al pasar el ratón por su ficha. No mueve el mapa ni cambia la ficha: así un
+   * desplazamiento accidental por la lista no altera la ubicación que la persona ya había encontrado.
+   * @param {any} taller
+   */
+  function resaltarPin(taller) {
+    marcarPin(mapaContenedor, String(taller.id));
+  }
+
+  /** Al salir de la lista con el ratón, vuelve a marcar el taller elegido (no el último que se rozó). */
+  function restaurarPin() {
+    marcarPin(mapaContenedor, estado.seleccionado === null ? null : String(estado.seleccionado));
+  }
+
+  // Salir de la lista (aunque sea hacia el mapa) devuelve la marca al taller elegido, sin mover la vista.
+  lista.addEventListener("mouseleave", restaurarPin);
+
   /** Lista de PC con hover sobre los pines; en móvil se sobreescribe la que queda dentro de la lámina. */
   function pintarLista() {
-    lista.replaceChildren(...contenidoDeLista({ alPasar: (t) => { if (t.id !== estado.seleccionado) elegir(t); } }));
+    lista.replaceChildren(...contenidoDeLista({ alPasar: resaltarPin }));
     listaMovil.replaceChildren(...contenidoDeLista({ alTocar: cerrarLista }));
   }
 

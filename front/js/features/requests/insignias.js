@@ -1,6 +1,6 @@
-// Notificaciones a la vista (revisión: "poco intuitivo"): contador de avisos sin leer en la pestaña que
-// corresponde de la barra (Pedidos, Chats, Solicitudes…) y un aviso flotante, que se puede tocar, cuando
-// llega una novedad mientras la persona usa la app. La campana y la pantalla Avisos siguen igual.
+// Notificaciones a la vista: un punto fijo en la pestaña que corresponde (Pedidos, Chats, Solicitudes…)
+// que al pasar el mouse o enfocar muestra la cantidad, más un aviso flotante al llegar una novedad.
+// Los avisos ya atendidos se completan solos (features/requests/auto-completar.js).
 import { obtenerPerfilActual } from "../auth/guardia.js";
 import { mostrarAvisoFlotante } from "../../ui/aviso-flotante.js";
 import { crear } from "../../ui/dom.js";
@@ -45,23 +45,22 @@ export function contarPorPestana(rol, avisos) {
 }
 
 /**
- * Pone (o quita) el contador en cada pestaña de la barra y en el avatar del perfil que estén en pantalla.
+ * Pone (o quita) el aviso de cada pestaña de la barra y del avatar del perfil que estén en pantalla.
+ * Se muestra un punto fijo (sin cantidad) y la cantidad queda en el DOM para que el CSS la despliegue
+ * al pasar el mouse o al enfocar con el teclado. Así el número no estorba a cada rato.
  * @param {Record<string, number>} conteo
  */
 export function pintarContadores(conteo) {
   document.querySelectorAll(".nav-inferior__enlace[data-pestana], .barra__perfil[data-pestana], .nav-inferior__perfil[data-pestana]").forEach((enlace) => {
     const cantidad = conteo[/** @type {HTMLElement} */ (enlace).dataset.pestana ?? ""] ?? 0;
-    let contador = enlace.querySelector(".nav-inferior__contador");
-    if (cantidad === 0) {
-      contador?.remove();
-      return;
-    }
-    if (!contador) {
-      contador = crear("span", { clase: "nav-inferior__contador" });
-      enlace.append(contador);
-    }
-    // El número se ve; para el lector de pantalla se lee "Pedidos, 2 sin leer".
-    contador.replaceChildren(crear("span", { texto: textoContador(cantidad), attrs: { "aria-hidden": "true" } }), crear("span", { clase: "oculto-visual", texto: `, ${cantidad} sin leer` }));
+    enlace.querySelectorAll(".nav-inferior__punto, .nav-inferior__contador, .nav-inferior__aviso-sr").forEach((nodo) => nodo.remove());
+    if (cantidad === 0) return;
+    // El punto no lleva número; el contador existe pero el CSS lo mantiene oculto hasta el hover/foco.
+    const punto = crear("span", { clase: "nav-inferior__punto", attrs: { "aria-hidden": "true" } });
+    const contador = crear("span", { clase: "nav-inferior__contador", texto: textoContador(cantidad), attrs: { "aria-hidden": "true" } });
+    // Para lectores de pantalla: "Pedidos, 2 sin leer".
+    const paraLector = crear("span", { clase: "oculto-visual nav-inferior__aviso-sr", texto: `, ${cantidad} sin leer` });
+    enlace.append(punto, contador, paraLector);
   });
 }
 
@@ -106,7 +105,8 @@ function refrescar() {
   return enCurso;
 }
 
-/** Se instala una vez: actualiza los contadores cada vez que el router termina de pintar una pantalla. */
+/** Se instala una vez: actualiza los puntos cada vez que el router pinta una pantalla o se completa un aviso. */
 export function instalarInsignias() {
   window.addEventListener("mixanab:pantalla", () => void refrescar());
+  window.addEventListener("mixanab:avisos-completados", () => void refrescar());
 }

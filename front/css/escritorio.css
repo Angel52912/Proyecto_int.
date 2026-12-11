@@ -35,10 +35,21 @@ html[data-escritorio] .nav-inferior__enlace {
   font-size: 14px;
 }
 
+/* En la barra lateral, el punto y la cantidad se anclan a la derecha del botón, centrados en vertical.
+   Se usa margen (no transform) para no pisar la animación de escala del contador. */
+html[data-escritorio] .nav-inferior__punto,
 html[data-escritorio] .nav-inferior__contador {
   top: 50%;
-  right: 12px;
-  transform: translateY(-50%);
+  right: 10px;
+}
+
+html[data-escritorio] .nav-inferior__punto {
+  margin-top: -4.5px;
+}
+
+html[data-escritorio] .nav-inferior__contador {
+  margin-top: -9px;
+  transform-origin: 100% 50%;
 }
 
 /* Perfil o Mi taller: abajo de la barra, con avatar y nombre. En el celular se abre desde el avatar de arriba. */

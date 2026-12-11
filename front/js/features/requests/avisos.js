@@ -113,9 +113,21 @@ export function crearCampana(rol) {
   let salio = false;
   /** @type {(() => void) | null} */
   let cancelar = null;
+  /** Al completarse avisos en otra pantalla, la campana vuelve a contar en vez de quedarse con el número viejo. */
+  const alCompletar = () => {
+    api
+      .countUnreadNotifications()
+      .then((n) => {
+        sinLeer = n;
+        pintar();
+      })
+      .catch(() => {});
+  };
+  window.addEventListener("mixanab:avisos-completados", alCompletar);
   alSalir(() => {
     salio = true;
     cancelar?.();
+    window.removeEventListener("mixanab:avisos-completados", alCompletar);
   });
   api
     .countUnreadNotifications()

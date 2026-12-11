@@ -122,6 +122,26 @@ html[data-escritorio] .talleres .filtros {
   z-index: 60;
 }
 
+/* Al abrir los filtros, el velo de `talleres__fondo` oscurece la página, pero la barra quedaba por
+   encima con su degradado claro: se veía como un borde blanco recortado en la parte superior.
+   Este velo replica el mismo tono atenuado sobre la barra (sin oscurecer el título ni los botones),
+   así toda la parte de arriba se ve pareja y se funde con el fondo. */
+.pantalla.talleres > .barra::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--color-hueso) 80%, #000);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
+}
+
+.pantalla.talleres--filtros-abiertos > .barra::before {
+  opacity: 1;
+  transition: opacity 200ms ease-out;
+}
+
 .talleres .boton-circular[aria-expanded="true"] {
   border-color: var(--color-cuero);
   background: var(--color-cuero);
@@ -249,5 +269,9 @@ html[data-escritorio] .pantalla.talleres--filtros-abiertos .talleres__filtro-anc
   html[data-escritorio] .pantalla.talleres .talleres__filtros,
   html[data-escritorio] .pantalla.talleres--filtros-abiertos .talleres__filtros {
     transform: none !important;
+  }
+
+  .pantalla.talleres > .barra::before {
+    transition: none;
   }
 }

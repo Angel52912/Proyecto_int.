@@ -52,7 +52,7 @@ export function crearQr(texto, etiqueta) {
   });
   const modulos = document.createElementNS(SVG, "path");
   modulos.setAttribute("d", trazo);
-  modulos.setAttribute("fill", "#2b211b");
+  modulos.setAttribute("fill", "#2b2a27");
   svg.append(fondo, modulos);
   return svg;
 }

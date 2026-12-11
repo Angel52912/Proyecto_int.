@@ -91,8 +91,8 @@ test("el componente no tiene fondo, borde ni recorte, y usa colores y tipografí
   expect(tokens).toMatch(/:root\s*\{[^}]*--text:\s*var\(--color-espresso\)/s);
   expect(tokens).toMatch(/html\[data-tema="oscuro"\]\s*\{[^}]*--brand:/s);
   expect(tokens).toMatch(/@media \(prefers-color-scheme: dark\)[\s\S]*?--brand:/);
-  expect(tokens).toMatch(/:root\[data-theme="dark"\]\s*\{[^}]*--brand:\s*#fb8a4a/s);
-  expect(tokens).toMatch(/:root\[data-theme="dark"\]\s*\{[^}]*--text:\s*#f4f4f5/s);
+  expect(tokens).toMatch(/:root\[data-theme="dark"\]\s*\{[^}]*--brand:\s*#7ccfa8/s);
+  expect(tokens).toMatch(/:root\[data-theme="dark"\]\s*\{[^}]*--text:\s*#f3f5f2/s);
 });
 
 test("la barra lateral alinea el texto a la izquierda y no lo recorta", () => {
@@ -130,12 +130,12 @@ test("el título y los iconos PWA no usan estrella ni zapato en cuadro", () => {
   expect(html).toContain('<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">');
   // Rutas relativas: la app también funciona bajo un subdirectorio, no solo en la raíz del dominio.
   expect(html).not.toMatch(/(?:href|src)="\/[^/]/);
-  expect(html).toContain('<meta name="theme-color" content="#FFF4E6" media="(prefers-color-scheme: light)">');
-  expect(html).toContain('<meta name="theme-color" content="#C2410C" media="(prefers-color-scheme: dark)">');
+  expect(html).toContain('<meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">');
+  expect(html).toContain('<meta name="theme-color" content="#171A18" media="(prefers-color-scheme: dark)">');
 
   const manifest = JSON.parse(readFileSync(new URL("../../../manifest.webmanifest", import.meta.url), "utf8"));
-  expect(manifest.background_color).toBe("#FFF4E6");
-  expect(manifest.theme_color).toBe("#C2410C");
+  expect(manifest.background_color).toBe("#F8F6F1");
+  expect(manifest.theme_color).toBe("#2F6B4F");
   expect(manifest.icons).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ src: "front/icons/icon-192.png", sizes: "192x192", purpose: "any" }),
@@ -158,8 +158,8 @@ test("el favicon es una M en trazos, con tema claro y oscuro, sin depender de la
   expect(svg).not.toMatch(/<(text|tspan)\b/i);
   expect(svg.match(/<path\b/g)).toHaveLength(1);
   expect(svg).toContain("@media (prefers-color-scheme: dark)");
-  expect(svg).toContain("#FFF4E6");
-  expect(svg).toContain("#C2410C");
+  expect(svg).toContain("#F8F6F1");
+  expect(svg).toContain("#2F6B4F");
   expect(svg).toContain('rx="15.36"');
   expect(svg).toContain('stroke-width="3.84"');
   expect(svg).not.toMatch(/#12172B|#0D1223|#7FA8FF|#FB8A4A|#18181c/i);

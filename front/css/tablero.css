@@ -176,7 +176,7 @@
   justify-content: center;
   margin: 0;
   padding: var(--espacio-3);
-  border: 1.5px dashed rgb(125 111 102 / 35%);
+  border: 1.5px dashed rgb(114 109 102 / 35%);
   border-radius: var(--radio);
   color: var(--color-gris);
   font-size: 12px;

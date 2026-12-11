@@ -6,6 +6,7 @@ import { instalarDeteccionEscritorio } from "./ui/escritorio.js";
 import { instalarAlternadorVista } from "./ui/vista.js";
 import { ocultarCarga } from "./ui/carga.js";
 import { instalarInsignias } from "./features/requests/insignias.js";
+import { instalarCompletadoAutomatico } from "./features/requests/auto-completar.js";
 import { destinoPorPerfil, obtenerPerfilActual } from "./features/auth/guardia.js";
 import { obtenerSesion } from "../../apis/supabaseClient.js";
 import { rutas as rutasAdmin } from "./features/admin/routes.js";
@@ -73,6 +74,7 @@ const contenedor = document.getElementById("app");
 if (contenedor !== null) {
   instalarDeteccionEscritorio();
   instalarInsignias();
+  instalarCompletadoAutomatico();
   instalarAmpliarFotos();
   instalarAlternadorVista();
   instalarAvisoConexion();

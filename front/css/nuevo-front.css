@@ -166,6 +166,12 @@
   border-color: var(--color-hueso);
 }
 
+.barra__perfil .nav-inferior__punto {
+  top: 0;
+  right: 0;
+  box-shadow: 0 0 0 2px var(--color-hueso);
+}
+
 /* ── Navegación inferior: blanca, con borde arriba; la pestaña activa en el acento ── */
 .nav-inferior {
   border-top: 1px solid var(--color-borde);
@@ -224,9 +230,14 @@ html[data-vista="movil"] .nav-inferior {
 }
 
 .nav-inferior__contador {
-  top: 0;
+  top: 2px;
   right: calc(50% - 22px);
   border-color: var(--color-nav);
+}
+
+.nav-inferior__punto {
+  top: 7px;
+  right: calc(50% - 20px);
 }
 
 /* Escritorio: barra lateral blanca con borde a la derecha; la pestaña activa con fondo suave. */
@@ -293,6 +304,12 @@ html[data-escritorio] .nav-inferior__enlace[aria-current="page"] {
   color: var(--color-exito);
 }
 
+/* En curso va en el verde acento (no en el ámbar de apoyo): la tarjeta de inicio es la acción principal. */
+.pedido-destacado .insignia--cenote {
+  background: var(--color-cuero-suave);
+  color: var(--color-cuero-oscuro);
+}
+
 .pedido-destacado__etiqueta {
   color: var(--color-texto-suave);
   font-size: 12px;
@@ -300,8 +317,8 @@ html[data-escritorio] .nav-inferior__enlace[aria-current="page"] {
 }
 
 .pedido-destacado__icono {
-  background: var(--color-info-suave);
-  color: var(--color-cenote);
+  background: var(--color-cuero-suave);
+  color: var(--color-cuero-oscuro);
 }
 
 .pedido-destacado--listo .pedido-destacado__icono {
@@ -315,7 +332,7 @@ html[data-escritorio] .nav-inferior__enlace[aria-current="page"] {
 }
 
 .pedido-destacado__fase {
-  color: var(--color-cenote);
+  color: var(--color-cuero);
   font-weight: 600;
 }
 
@@ -340,11 +357,11 @@ html[data-escritorio] .nav-inferior__enlace[aria-current="page"] {
 }
 
 .categoria__icono {
-  background: var(--color-cuero-suave);
+  background: var(--color-reparacion-suave);
 }
 
 .categoria--cleaning .categoria__icono {
-  background: var(--color-info-suave);
+  background: var(--color-limpieza-suave);
 }
 
 .seccion__titulo {
@@ -1279,7 +1296,7 @@ html:not([data-escritorio]) :is(.mapa__tarjeta--abierta, .mapa__tarjeta--arrastr
   border: 3px solid #fff;
   border-radius: 50%;
   background: var(--color-cenote);
-  box-shadow: 0 0 0 4px rgb(31 58 95 / 20%);
+  box-shadow: 0 0 0 4px rgb(164 90 30 / 20%);
 }
 
 /* Mi taller: lo que sugiere el mapa se ofrece, no se aplica solo. */
@@ -1330,8 +1347,8 @@ html:not([data-escritorio]) :is(.mapa__tarjeta--abierta, .mapa__tarjeta--arrastr
 
 /* Verificar entrega es oscura en los dos temas. */
 .pantalla--oscura {
-  background: #17100c;
-  color: #f6eadb;
+  background: #171a18;
+  color: #f3f5f2;
 }
 
 /* La hora de los mensajes propios va sobre la burbuja. */
