@@ -213,8 +213,8 @@ h2 {
   }
 
   .boton--miel:hover:not(:disabled) {
-    background: #c98d26;
-    border-color: #c98d26;
+    background: #b7821f;
+    border-color: #b7821f;
   }
 
   .boton-texto:hover {
@@ -606,7 +606,7 @@ div.estado-error {
   align-items: flex-start;
   gap: var(--espacio-2);
   padding: 12px var(--espacio-3);
-  border: 1px solid rgb(31 122 122 / 18%);
+  border: 1px solid rgb(164 90 30 / 18%);
   border-left: 4px solid var(--color-cenote);
   border-radius: var(--radio);
   background: var(--color-info-suave);
@@ -635,7 +635,7 @@ div.estado-error {
 }
 
 .aviso--exito {
-  border-color: rgb(46 125 79 / 18%);
+  border-color: rgb(60 138 90 / 18%);
   border-left-color: var(--color-exito);
   background: var(--color-exito-suave);
   color: var(--color-exito);
@@ -770,7 +770,12 @@ fieldset.campo {
   justify-content: center;
   width: var(--tactil-min);
   height: var(--tactil-min);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
   color: var(--color-cuero);
+  cursor: pointer;
 }
 
 .casilla {
@@ -804,17 +809,18 @@ fieldset.campo {
   height: 36px;
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
-  background: var(--color-cuero);
+  background: var(--color-reparacion);
   color: var(--color-hueso);
-  box-shadow: 0 2px 6px rgb(43 33 27 / 30%);
+  box-shadow: 0 2px 6px rgb(43 42 39 / 30%);
 }
 
 .pin .icono {
   transform: rotate(45deg);
 }
 
-.pin--cenote {
-  background: var(--color-cenote);
+/* Taller que solo da Limpieza: pin azul. Los demás (ubicaciones) van en café. */
+.pin--limpieza {
+  background: var(--color-limpieza);
 }
 
 .pin--seleccionado {
@@ -916,7 +922,7 @@ a.boton-texto {
 }
 
 .boton:not(.boton--secundario) {
-  box-shadow: 0 2px 6px rgb(122 74 42 / 25%);
+  box-shadow: 0 2px 6px rgb(47 107 79 / 25%);
 }
 
 .boton-circular {
@@ -964,7 +970,7 @@ a.boton-texto {
   border: 3px solid transparent;
   border-radius: 50%;
   background: linear-gradient(var(--color-hueso), var(--color-hueso)) padding-box, var(--degradado-marca) border-box;
-  box-shadow: 0 0 0 8px rgb(122 74 42 / 6%), var(--sombra-1);
+  box-shadow: 0 0 0 8px rgb(47 107 79 / 6%), var(--sombra-1);
   color: var(--color-cuero);
 }
 
@@ -1039,7 +1045,7 @@ a.boton-texto {
 }
 
 .pasos--claro .pasos__segmento {
-  background: rgb(250 246 240 / 25%);
+  background: rgb(255 255 255 / 25%);
 }
 
 .pasos--claro .pasos__segmento--hecho {
@@ -1047,7 +1053,7 @@ a.boton-texto {
 }
 
 .pasos--claro .pasos__segmento--actual {
-  background: linear-gradient(90deg, var(--color-hueso) 50%, rgb(250 246 240 / 25%) 50%);
+  background: linear-gradient(90deg, var(--color-hueso) 50%, rgb(255 255 255 / 25%) 50%);
 }
 
 .pasos--claro.pasos--listo .pasos__segmento {
@@ -1181,7 +1187,7 @@ h1[tabindex="-1"]:focus,
 }
 
 .aviso-flotante--exito .icono {
-  color: #8fd3a8;
+  color: var(--color-aviso-icono-exito);
 }
 
 .aviso-flotante--error {
