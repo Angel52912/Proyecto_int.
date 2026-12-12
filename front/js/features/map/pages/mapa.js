@@ -184,7 +184,10 @@ export async function renderMapa({ consulta }) {
   let resultados = [];
 
   const entrada = /** @type {HTMLInputElement} */ (
-    crear("input", { attrs: { type: "search", value: estado.texto, placeholder: "Buscar en Mérida (colonia o C.P.)", "aria-label": "Colonia o código postal" } })
+    crear("input", {
+      attrs: { type: "search", value: estado.texto, placeholder: "Buscar en Mérida (colonia o C.P.)", "aria-label": "Colonia o código postal" },
+      on: { input: () => programarTexto() },
+    })
   );
   // Filtros avanzados: viven en el panel que abre el embudo; la barra conserva servicio, lugar y "Abierto ahora".
   const selectCalificacion = /** @type {HTMLSelectElement} */ (
@@ -272,51 +275,79 @@ export async function renderMapa({ consulta }) {
     },
   });
 
-  // Panel de filtros avanzados: hoja inferior en móvil y popover bajo el embudo en PC (posición por JS).
+  // Panel de filtros avanzados: hoja inferior en móvil y, en PC, un panel a la derecha de la lista que se
+  // abre sobre el mapa para no tapar las fichas. Los cambios se aplican solos (con una pausa corta al
+  // escribir) para no tener que confirmar con un botón.
   let abierto = false;
   /** @type {{ overflow: string, padding: string } | null} */
   let restaurarScroll = null;
+  /** Esperas mientras se escribe: una búsqueda por pausa, no una por cada tecla. */
+  let temporizadorPrecio = 0;
+  let temporizadorTexto = 0;
 
   function alTeclar(evento) {
     if (evento.key === "Escape") cerrarFiltros();
   }
 
+  /** Margen que el panel deja respecto al borde de la ventana. */
+  const MARGEN_PANEL = 12;
+
+  /** En PC el panel sale del borde derecho de la lista, a la altura del embudo, y se abre sobre el mapa. */
   function posicionarPanel() {
-    if (!esEscritorio()) return;
-    const caja = botonFiltros.getBoundingClientRect();
-    panel.style.top = `${Math.round(caja.bottom + 8)}px`;
-    panel.style.right = `${Math.round(window.innerWidth - caja.right)}px`;
+    if (!esEscritorio()) {
+      // En móvil la hoja se pega abajo: sin posiciones en línea que estorben al cambiar de tamaño.
+      panel.style.top = "";
+      panel.style.left = "";
+      panel.style.right = "";
+      panel.style.maxHeight = "";
+      return;
+    }
+    const barra = superior.getBoundingClientRect();
+    const disparador = botonFiltros.getBoundingClientRect();
+    const ancho = panel.offsetWidth || 380;
+    // Pegado al borde de la lista y, si no cupiera, se corre hacia la izquierda sin salirse de la pantalla.
+    const izquierda = Math.min(barra.right + 2, window.innerWidth - ancho - MARGEN_PANEL);
+    // Nace justo bajo el embudo (no al pie de los chips) para que se sienta parte del botón.
+    const arriba = Math.round(disparador.bottom + 8);
+    panel.style.top = `${arriba}px`;
+    panel.style.left = `${Math.max(MARGEN_PANEL, Math.round(izquierda))}px`;
+    panel.style.right = "auto";
+    // Nunca más alto que el hueco que queda bajo la barra (ventanas bajas o vista PC forzada).
+    const alto = Math.min(window.innerHeight * 0.7, window.innerHeight - arriba - MARGEN_PANEL);
+    panel.style.maxHeight = `${Math.max(160, Math.round(alto))}px`;
   }
 
   function abrirFiltros() {
     abierto = true;
+    // Se posiciona antes de mostrarlo: si no, asoma un instante en otra esquina antes de saltar al mapa.
+    posicionarPanel();
     pantalla.classList.add("mapa--filtros-abiertos");
     botonFiltros.setAttribute("aria-expanded", "true");
     panel.setAttribute("aria-hidden", "false");
     document.addEventListener("keydown", alTeclar);
     window.addEventListener("resize", posicionarPanel);
-    // Al ocultar la barra de desplazamiento se compensa su ancho para que el mapa no se desplace.
-    const hueco = window.innerWidth - document.documentElement.clientWidth;
-    restaurarScroll = { overflow: document.body.style.overflow, padding: document.body.style.paddingRight };
-    document.body.style.overflow = "hidden";
-    if (hueco > 0) document.body.style.paddingRight = `${hueco}px`;
-    requestAnimationFrame(() => {
-      posicionarPanel();
-      selectCalificacion.focus();
-    });
+    // En PC la pantalla no se desplaza; solo en móvil se bloquea el fondo bajo la hoja.
+    if (!esEscritorio()) {
+      // Al ocultar la barra de desplazamiento se compensa su ancho para que el mapa no se desplace.
+      const hueco = window.innerWidth - document.documentElement.clientWidth;
+      restaurarScroll = { overflow: document.body.style.overflow, padding: document.body.style.paddingRight };
+      document.body.style.overflow = "hidden";
+      if (hueco > 0) document.body.style.paddingRight = `${hueco}px`;
+    }
+    requestAnimationFrame(() => selectCalificacion.focus({ preventScroll: true }));
   }
 
   /** @param {boolean} [devolverFoco] */
   function cerrarFiltros(devolverFoco = true) {
     if (!abierto) return;
     abierto = false;
+    // Si quedaba una espera del precio, se deja terminar: así lo escrito no se pierde al cerrar.
     pantalla.classList.remove("mapa--filtros-abiertos");
     botonFiltros.setAttribute("aria-expanded", "false");
     panel.setAttribute("aria-hidden", "true");
     document.removeEventListener("keydown", alTeclar);
     window.removeEventListener("resize", posicionarPanel);
-    panel.style.top = "";
-    panel.style.right = "";
+    // No se borran `top`/`left`: hacerlo durante el fundido de salida lo hacía saltar a la esquina.
     if (restaurarScroll) {
       document.body.style.overflow = restaurarScroll.overflow;
       document.body.style.paddingRight = restaurarScroll.padding;
@@ -330,18 +361,35 @@ export async function renderMapa({ consulta }) {
     puntoFiltros.hidden = estado.minRating === null && estado.maxPrice === null && estado.maxDistance === null;
   }
 
+  /** Lee el panel y busca sin cerrarlo: así se pueden seguir ajustando los filtros. */
   function aplicarFiltros() {
     estado.minRating = selectCalificacion.value === "" ? null : Number(selectCalificacion.value);
     const precio = Number(entradaPrecio.value);
     estado.maxPrice = Number.isFinite(precio) && precio > 0 ? precio : null;
     estado.maxDistance = selectDistancia.value === "" ? null : Number(selectDistancia.value);
     actualizarPunto();
-    cerrarFiltros();
     buscar();
+  }
+
+  /** El precio se aplica cuando la persona deja de escribir un momento. */
+  function programarPrecio() {
+    window.clearTimeout(temporizadorPrecio);
+    temporizadorPrecio = window.setTimeout(aplicarFiltros, 400);
+  }
+
+  /** La colonia o el C.P. también se busca mientras se escribe, con una pausa más larga. */
+  function programarTexto() {
+    window.clearTimeout(temporizadorTexto);
+    temporizadorTexto = window.setTimeout(() => {
+      if (entrada.value === estado.texto) return;
+      estado.texto = entrada.value;
+      buscar();
+    }, 500);
   }
 
   // «Limpiar» borra solo los filtros avanzados; servicio, lugar y «Abierto ahora» viven en la barra.
   function limpiarFiltros() {
+    window.clearTimeout(temporizadorPrecio);
     selectCalificacion.value = "";
     entradaPrecio.value = "";
     selectDistancia.value = "";
@@ -349,7 +397,6 @@ export async function renderMapa({ consulta }) {
     estado.maxPrice = null;
     estado.maxDistance = null;
     actualizarPunto();
-    cerrarFiltros();
     buscar();
   }
 
@@ -361,6 +408,16 @@ export async function renderMapa({ consulta }) {
       on: {
         submit: (evento) => {
           evento.preventDefault();
+          window.clearTimeout(temporizadorPrecio);
+          aplicarFiltros();
+        },
+        // El precio espera a que se deje de escribir; los selectores se aplican al cambiar.
+        input: (evento) => {
+          if (evento.target === entradaPrecio) programarPrecio();
+        },
+        change: () => {
+          // Al cambiar un selector (o salir del precio) se aplica ya; no hace falta esperar la pausa.
+          window.clearTimeout(temporizadorPrecio);
           aplicarFiltros();
         },
       },
@@ -374,9 +431,9 @@ export async function renderMapa({ consulta }) {
       avisoPrecio,
       campo("Distancia", selectDistancia),
       avisoDistancia,
+      crear("p", { clase: "texto-secundario", texto: "Los filtros se aplican al instante." }),
       crear("div", { clase: "mapa__filtros-acciones" }, [
-        crear("button", { clase: "boton boton--secundario", texto: "Limpiar", attrs: { type: "button" }, on: { click: limpiarFiltros } }),
-        crear("button", { clase: "boton boton--bloque", texto: "Aplicar filtros", attrs: { type: "submit" } }),
+        crear("button", { clase: "boton boton--secundario", texto: "Limpiar filtros", attrs: { type: "button" }, on: { click: limpiarFiltros } }),
       ]),
     ],
   );
@@ -512,12 +569,16 @@ export async function renderMapa({ consulta }) {
     listaMovil.replaceChildren(...contenidoDeLista(eventos));
   }
 
+  /** Descarta respuestas viejas cuando se escribe rápido (solo pinta la última búsqueda). */
+  let turnoBusqueda = 0;
+
   async function buscar() {
+    const turno = ++turnoBusqueda;
     avisoDistancia.hidden = estado.ubicacion !== null;
     pintarContenidoTarjeta([crearCargando("Buscando talleres…")], false);
     lista.replaceChildren(crearCargando("Buscando talleres…"));
     try {
-      resultados = await buscarTalleres({
+      const encontrados = await buscarTalleres({
         service: estado.servicio,
         orden: "cercanos",
         ...(estado.ubicacion ?? {}),
@@ -525,14 +586,17 @@ export async function renderMapa({ consulta }) {
         ...(estado.abierto ? { open_now: true } : {}),
         ...filtrosAvanzados({ minRating: estado.minRating, maxPrice: estado.maxPrice, maxDistance: estado.maxDistance, ubicacion: estado.ubicacion }),
       });
+      if (turno !== turnoBusqueda) return;
+      resultados = encontrados;
     } catch (error) {
+      if (turno !== turnoBusqueda) return;
       const texto = mensajeDeError(error, { invalid_input: "Revisa la colonia o el código postal." });
       pintarContenidoTarjeta([crearError(texto, buscar)], false);
       lista.replaceChildren(crearError(texto, buscar));
       return;
     }
     // Si la persona ya salió de Buscar, el mapa se quitó: pintar pines en él da error en Leaflet (_initIcon).
-    if (!mapaContenedor.isConnected) return;
+    if (!mapaContenedor.isConnected || turno !== turnoBusqueda) return;
     capa?.remove();
     capa = null;
     if (resultados.length === 0) {
@@ -566,7 +630,11 @@ export async function renderMapa({ consulta }) {
   ]);
   // El fondo y el panel se cuelgan de la pantalla (no del cuerpo, que conserva un transform de animación).
   pantalla.append(fondo, panel);
-  alSalir(() => cerrarFiltros(false));
+  alSalir(() => {
+    window.clearTimeout(temporizadorPrecio);
+    window.clearTimeout(temporizadorTexto);
+    cerrarFiltros(false);
+  });
 
   setTimeout(async () => {
     // Al navegar rápido la pantalla puede haberse ido antes de crear el mapa.

@@ -110,7 +110,8 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgb(0 0 0 / 20%);
+  /* Un velo apenas perceptible: separa la hoja sin oscurecer el mapa. */
+  background: rgb(24 24 27 / 10%);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -182,21 +183,31 @@
   gap: var(--espacio-2);
 }
 
-/* Escritorio: popover bajo el embudo. La posición (`top`/`right`) la calcula mapa.js al abrir. */
+/* Escritorio: el panel sale pegado al borde derecho de la lista (el que ocupa el embudo) y se abre
+   sobre el mapa, así no tapa las fichas. `top`/`left` los calcula mapa.js antes de mostrarlo, para que
+   no asome en otra esquina. Si no cupiera a la derecha, se corre lo justo sin salir de la pantalla. */
 html[data-escritorio] .mapa .mapa__filtros {
   left: auto;
+  right: auto;
   top: auto;
   bottom: auto;
   width: 380px;
   max-width: calc(100vw - 2 * var(--espacio-3));
+  max-height: 70dvh;
+  overflow-y: auto;
   border-radius: var(--radio);
   box-shadow: var(--sombra-2);
-  transform-origin: top right;
-  transform: scale(0.85) translateY(-8px);
+  transform-origin: top left;
+  transform: scale(0.85) translateX(-8px);
+}
+
+/* Sin fondo oscuro en PC: el panel flota sobre la lista y el mapa sigue viéndose. */
+html[data-escritorio] .mapa__fondo {
+  display: none;
 }
 
 html[data-escritorio] .mapa--filtros-abiertos .mapa__filtros {
-  transform: scale(1) translateY(0);
+  transform: scale(1) translateX(0);
 }
 
 /* Quien prefiera menos movimiento solo ve un fundido: sin escala ni desplazamiento. */

@@ -1,9 +1,9 @@
-// Filtros avanzados de Buscar (mapa): el embudo abre el panel, los filtros se aplican a la búsqueda y
-// «Limpiar» los quita. Se comprueba con la API simulada: un precio máximo imposible deja la lista vacía.
+// Filtros avanzados de Buscar (mapa): el embudo abre el panel y todo se aplica en vivo, sin botón de confirmar
+// y sin cerrar el panel, para poder seguir ajustando. Se comprueba con la API simulada.
 import { renderMapa } from "../../js/features/map/pages/mapa.js";
 
-/** Espera a que se cumpla `condicion` (la pantalla busca en un `setTimeout`). */
-async function esperarHasta(condicion, ms = 2000) {
+/** Espera a que se cumpla `condicion` (la pantalla busca en un `setTimeout` y el precio espera a que se deje de escribir). */
+async function esperarHasta(condicion, ms = 2500) {
   const inicio = Date.now();
   while (Date.now() - inicio < ms) {
     if (condicion()) return true;
@@ -16,6 +16,7 @@ const listaEscritorio = () => document.querySelector(".mapa__lateral .mapa__list
 const filas = () => document.querySelectorAll(".mapa__lateral .mapa__fila").length;
 const filasMovil = () => document.querySelectorAll("#mapa-lista-movil .mapa__fila").length;
 const vacio = () => (listaEscritorio()?.textContent ?? "").includes("Sin talleres con esos filtros");
+const puntoVisible = (pantalla) => !pantalla.querySelector(".buscador__filtros .punto-aviso").hidden;
 
 beforeEach(() => {
   globalThis.requestAnimationFrame = (cb) => setTimeout(cb, 0);
@@ -26,34 +27,34 @@ afterEach(() => {
   delete globalThis.requestAnimationFrame;
 });
 
-test("el embudo abre los filtros avanzados y los aplica a la búsqueda", async () => {
+test("los filtros se aplican al instante y el panel sigue abierto", async () => {
   const pantalla = await renderMapa({ consulta: new URLSearchParams() });
   document.body.append(pantalla);
   expect(await esperarHasta(() => filas() > 0)).toBe(true);
 
   const boton = pantalla.querySelector(".buscador__filtros");
   const panel = pantalla.querySelector("#filtros-mapa");
-  expect(boton.getAttribute("aria-expanded")).toBe("false");
-  expect(panel.getAttribute("aria-hidden")).toBe("true");
-  expect(pantalla.classList.contains("mapa--filtros-abiertos")).toBe(false);
-
   boton.click();
-  expect(pantalla.classList.contains("mapa--filtros-abiertos")).toBe(true);
   expect(boton.getAttribute("aria-expanded")).toBe("true");
   expect(panel.getAttribute("aria-hidden")).toBe("false");
 
-  panel.querySelector('[name="min_rating"]').value = "4";
-  panel.querySelector('[name="max_price"]').value = "1";
-  panel.querySelector('[name="max_distance_km"]').value = "5";
-  panel.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  // Calificación 4 o más: se aplica con el cambio del selector, sin pulsar nada más.
+  const calificacion = panel.querySelector('[name="min_rating"]');
+  calificacion.value = "4";
+  calificacion.dispatchEvent(new Event("change", { bubbles: true }));
+  expect(await esperarHasta(() => filas() === 2)).toBe(true);
+  expect(panel.getAttribute("aria-hidden")).toBe("false");
 
-  // El precio de 1 no deja resultados: el filtro llegó al servidor y el panel se cerró.
+  // Precio 1: la lista queda vacía y el panel continúa abierto.
+  const precio = panel.querySelector('[name="max_price"]');
+  precio.value = "1";
+  precio.dispatchEvent(new Event("input", { bubbles: true }));
   expect(await esperarHasta(vacio)).toBe(true);
-  expect(panel.getAttribute("aria-hidden")).toBe("true");
-  expect(pantalla.querySelector(".buscador__filtros .punto-aviso").hidden).toBe(false);
+  expect(panel.getAttribute("aria-hidden")).toBe("false");
+  expect(puntoVisible(pantalla)).toBe(true);
 });
 
-test("«Precio máximo» acepta importes redondos (p. ej. 500) y aplica el filtro", async () => {
+test("«Precio máximo» acepta importes redondos (p. ej. 500) y se aplica al dejar de escribir", async () => {
   const pantalla = await renderMapa({ consulta: new URLSearchParams() });
   document.body.append(pantalla);
   expect(await esperarHasta(() => filas() > 0)).toBe(true);
@@ -61,22 +62,24 @@ test("«Precio máximo» acepta importes redondos (p. ej. 500) y aplica el filtr
   const boton = pantalla.querySelector(".buscador__filtros");
   const panel = pantalla.querySelector("#filtros-mapa");
   boton.click();
-
-  // Antes el input usaba step="10" con min="1", así que 500 era inválido y el formulario no se enviaba.
   const precio = /** @type {HTMLInputElement} */ (panel.querySelector('[name="max_price"]'));
+
+  // Primero un precio imposible para vaciar la lista…
+  precio.value = "1";
+  precio.dispatchEvent(new Event("input", { bubbles: true }));
+  expect(await esperarHasta(vacio)).toBe(true);
+
+  // …y ahora 500: antes el step="10" lo invalidaba y el formulario no se enviaba.
   precio.value = "500";
   expect(precio.checkValidity()).toBe(true);
+  precio.dispatchEvent(new Event("input", { bubbles: true }));
 
-  panel.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-
-  // El filtro sí corre: el panel se cierra, el punto aparece y las dos listas (PC y lámina móvil)
-  // conservan varios talleres (los precios del simulado no superan 500), no solo uno.
-  expect(await esperarHasta(() => panel.getAttribute("aria-hidden") === "true")).toBe(true);
-  expect(pantalla.querySelector(".buscador__filtros .punto-aviso").hidden).toBe(false);
   expect(await esperarHasta(() => filas() > 1 && filasMovil() > 1)).toBe(true);
+  expect(panel.getAttribute("aria-hidden")).toBe("false");
+  expect(puntoVisible(pantalla)).toBe(true);
 });
 
-test("«Limpiar» borra los filtros avanzados y el punto del embudo", async () => {
+test("«Limpiar filtros» los quita sin cerrar el panel", async () => {
   const pantalla = await renderMapa({ consulta: new URLSearchParams() });
   document.body.append(pantalla);
   expect(await esperarHasta(() => filas() > 0)).toBe(true);
@@ -84,15 +87,30 @@ test("«Limpiar» borra los filtros avanzados y el punto del embudo", async () =
   const boton = pantalla.querySelector(".buscador__filtros");
   const panel = pantalla.querySelector("#filtros-mapa");
   boton.click();
-  panel.querySelector('[name="max_price"]').value = "1";
-  panel.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  const precio = panel.querySelector('[name="max_price"]');
+  precio.value = "1";
+  precio.dispatchEvent(new Event("input", { bubbles: true }));
   expect(await esperarHasta(vacio)).toBe(true);
-  expect(pantalla.querySelector(".buscador__filtros .punto-aviso").hidden).toBe(false);
+  expect(puntoVisible(pantalla)).toBe(true);
 
-  boton.click();
-  const limpiar = [...panel.querySelectorAll("button")].find((b) => b.textContent.trim() === "Limpiar");
+  const limpiar = [...panel.querySelectorAll("button")].find((b) => b.textContent.includes("Limpiar"));
   limpiar.click();
 
   expect(await esperarHasta(() => filas() > 0)).toBe(true);
-  expect(pantalla.querySelector(".buscador__filtros .punto-aviso").hidden).toBe(true);
+  expect(puntoVisible(pantalla)).toBe(false);
+  expect(panel.getAttribute("aria-hidden")).toBe("false");
+});
+
+test("el texto del buscador (colonia o C.P.) también se aplica mientras se escribe", async () => {
+  const pantalla = await renderMapa({ consulta: new URLSearchParams() });
+  document.body.append(pantalla);
+  expect(await esperarHasta(() => filas() > 1)).toBe(true);
+
+  const entrada = pantalla.querySelector('.mapa__superior input[type="search"]');
+  entrada.value = "Centro";
+  entrada.dispatchEvent(new Event("input", { bubbles: true }));
+
+  // El simulado solo tiene un taller en la colonia Centro: se filtra solo, sin pulsar Enter.
+  expect(await esperarHasta(() => filas() === 1)).toBe(true);
+  expect(document.querySelector(".mapa__lateral .mapa__fila").textContent).toContain("Calzado El Buen Paso");
 });
