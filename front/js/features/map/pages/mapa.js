@@ -1,9 +1,10 @@
 // 07 · Buscar taller (CU-02), nuevo front: mapa casi a pantalla completa con buscador y filtros flotando arriba y un
 // panel abajo con el taller elegido; al tocar el asa se despliega la lista completa. En PC: lista de talleres a la
-// izquierda y el mapa a la derecha; al pasar el ratón por un taller se marca su pin, sin mover el mapa (moverlo solo
-// con un clic deliberado evita que un desplazamiento accidental cambie la ubicación ya elegida).
+// izquierda y el mapa a la derecha. Pasar el ratón por un taller solo marca su pin, sin mover el mapa. Tocar una ficha
+// o un pin elige ese taller y centra la vista; si ya estaba elegido, el toque abre su perfil. Así un desplazamiento
+// accidental no cambia la ubicación y abrir un taller siempre es una acción deliberada.
 import { alSalir } from "../../../ui/ciclo.js";
-import { crear, enlace } from "../../../ui/dom.js";
+import { crear, ir } from "../../../ui/dom.js";
 import { crearCargando, crearError, crearVacio } from "../../../ui/estados.js";
 import { icono } from "../../../ui/iconos.js";
 import { crearPantalla } from "../../../ui/layout.js";
@@ -22,16 +23,39 @@ export function filtroDeTexto(texto) {
   return /^\d{5}$/.test(limpio) ? { postal_code: limpio } : { search: limpio.slice(0, 100) };
 }
 
+/**
+ * Filtros avanzados del panel de Buscar → parámetros de `searchWorkshops`. La distancia solo se aplica cuando
+ * hay ubicación: sin ella el servidor no puede medirla y el aviso del panel lo explica.
+ * @param {{ minRating: number | null, maxPrice: number | null, maxDistance: number | null, ubicacion: { lat: number, lng: number } | null }} filtros
+ * @returns {{ min_rating?: number, max_price?: number, max_distance_km?: number }}
+ */
+export function filtrosAvanzados({ minRating, maxPrice, maxDistance, ubicacion }) {
+  return {
+    ...(minRating !== null ? { min_rating: minRating } : {}),
+    ...(maxPrice !== null ? { max_price: maxPrice } : {}),
+    ...(maxDistance !== null && ubicacion !== null ? { max_distance_km: maxDistance } : {}),
+  };
+}
+
+/**
+ * @param {string} etiqueta
+ * @param {Node} control
+ */
+const campo = (etiqueta, control) => crear("label", { clase: "campo" }, [crear("span", { texto: etiqueta }), control]);
+
 /** @param {import("../../../router.js").Contexto} contexto */
 export async function renderMapa({ consulta }) {
   const inicial = consulta.get("servicio");
-  /** @type {{ servicio: import("../componentes.js").FiltroServicio, abierto: boolean, texto: string, ubicacion: { lat: number, lng: number } | null, seleccionado: string | null }} */
+  /** @type {{ servicio: import("../componentes.js").FiltroServicio, abierto: boolean, texto: string, ubicacion: { lat: number, lng: number } | null, seleccionado: string | null, minRating: number | null, maxPrice: number | null, maxDistance: number | null }} */
   const estado = {
     servicio: inicial === "repair" || inicial === "cleaning" ? inicial : "all",
     abierto: false,
     texto: consulta.get("q") ?? "",
     ubicacion: null,
     seleccionado: null,
+    minRating: null,
+    maxPrice: null,
+    maxDistance: null,
   };
 
   const mapaContenedor = crear("div", { clase: "mapa__lienzo", attrs: { role: "region", "aria-label": "Mapa de talleres" } });
@@ -162,6 +186,39 @@ export async function renderMapa({ consulta }) {
   const entrada = /** @type {HTMLInputElement} */ (
     crear("input", { attrs: { type: "search", value: estado.texto, placeholder: "Buscar en Mérida (colonia o C.P.)", "aria-label": "Colonia o código postal" } })
   );
+  // Filtros avanzados: viven en el panel que abre el embudo; la barra conserva servicio, lugar y "Abierto ahora".
+  const selectCalificacion = /** @type {HTMLSelectElement} */ (
+    crear("select", { attrs: { name: "min_rating" } }, [
+      crear("option", { texto: "Cualquiera", attrs: { value: "" } }),
+      crear("option", { texto: "4 o más", attrs: { value: "4" } }),
+      crear("option", { texto: "3 o más", attrs: { value: "3" } }),
+    ])
+  );
+  const entradaPrecio = /** @type {HTMLInputElement} */ (
+    crear("input", { attrs: { name: "max_price", type: "number", min: "1", step: "1", inputmode: "numeric", placeholder: "Ej. 500" } })
+  );
+  const selectDistancia = /** @type {HTMLSelectElement} */ (
+    crear("select", { attrs: { name: "max_distance_km" } }, [
+      crear("option", { texto: "Cualquiera", attrs: { value: "" } }),
+      crear("option", { texto: "Hasta 2 km", attrs: { value: "2" } }),
+      crear("option", { texto: "Hasta 5 km", attrs: { value: "5" } }),
+      crear("option", { texto: "Hasta 10 km", attrs: { value: "10" } }),
+    ])
+  );
+  const avisoPrecio = crear("p", { clase: "texto-secundario", texto: "Se muestran talleres con precio inicial igual o menor." });
+  const avisoDistancia = crear("p", { clase: "texto-secundario", texto: "La distancia necesita tu ubicación." });
+  const puntoFiltros = crear("span", { clase: "punto-aviso", attrs: { hidden: true, "aria-hidden": "true" } });
+  const botonFiltros = /** @type {HTMLButtonElement} */ (
+    crear(
+      "button",
+      {
+        clase: "buscador__filtros",
+        attrs: { type: "button", "aria-label": "Filtros avanzados", "aria-expanded": "false", "aria-controls": "filtros-mapa" },
+        on: { click: () => (abierto ? cerrarFiltros() : abrirFiltros()) },
+      },
+      [icono("filtro"), puntoFiltros],
+    )
+  );
   const buscador = crear(
     "form",
     {
@@ -175,11 +232,7 @@ export async function renderMapa({ consulta }) {
         },
       },
     },
-    [
-      icono("buscar", { tam: 18 }),
-      entrada,
-      enlace(`/talleres?servicio=${estado.servicio}`, { clase: "buscador__filtros", attrs: { "aria-label": "Más filtros y lista" } }, [icono("filtro")]),
-    ],
+    [icono("buscar", { tam: 18 }), entrada, botonFiltros],
   );
 
   /** @type {HTMLButtonElement[]} */
@@ -218,6 +271,116 @@ export async function renderMapa({ consulta }) {
       },
     },
   });
+
+  // Panel de filtros avanzados: hoja inferior en móvil y popover bajo el embudo en PC (posición por JS).
+  let abierto = false;
+  /** @type {{ overflow: string, padding: string } | null} */
+  let restaurarScroll = null;
+
+  function alTeclar(evento) {
+    if (evento.key === "Escape") cerrarFiltros();
+  }
+
+  function posicionarPanel() {
+    if (!esEscritorio()) return;
+    const caja = botonFiltros.getBoundingClientRect();
+    panel.style.top = `${Math.round(caja.bottom + 8)}px`;
+    panel.style.right = `${Math.round(window.innerWidth - caja.right)}px`;
+  }
+
+  function abrirFiltros() {
+    abierto = true;
+    pantalla.classList.add("mapa--filtros-abiertos");
+    botonFiltros.setAttribute("aria-expanded", "true");
+    panel.setAttribute("aria-hidden", "false");
+    document.addEventListener("keydown", alTeclar);
+    window.addEventListener("resize", posicionarPanel);
+    // Al ocultar la barra de desplazamiento se compensa su ancho para que el mapa no se desplace.
+    const hueco = window.innerWidth - document.documentElement.clientWidth;
+    restaurarScroll = { overflow: document.body.style.overflow, padding: document.body.style.paddingRight };
+    document.body.style.overflow = "hidden";
+    if (hueco > 0) document.body.style.paddingRight = `${hueco}px`;
+    requestAnimationFrame(() => {
+      posicionarPanel();
+      selectCalificacion.focus();
+    });
+  }
+
+  /** @param {boolean} [devolverFoco] */
+  function cerrarFiltros(devolverFoco = true) {
+    if (!abierto) return;
+    abierto = false;
+    pantalla.classList.remove("mapa--filtros-abiertos");
+    botonFiltros.setAttribute("aria-expanded", "false");
+    panel.setAttribute("aria-hidden", "true");
+    document.removeEventListener("keydown", alTeclar);
+    window.removeEventListener("resize", posicionarPanel);
+    panel.style.top = "";
+    panel.style.right = "";
+    if (restaurarScroll) {
+      document.body.style.overflow = restaurarScroll.overflow;
+      document.body.style.paddingRight = restaurarScroll.padding;
+      restaurarScroll = null;
+    }
+    if (devolverFoco && pantalla.isConnected) botonFiltros.focus();
+  }
+
+  /** Punto en el embudo cuando hay filtros avanzados aplicados (el servicio y el lugar no cuentan). */
+  function actualizarPunto() {
+    puntoFiltros.hidden = estado.minRating === null && estado.maxPrice === null && estado.maxDistance === null;
+  }
+
+  function aplicarFiltros() {
+    estado.minRating = selectCalificacion.value === "" ? null : Number(selectCalificacion.value);
+    const precio = Number(entradaPrecio.value);
+    estado.maxPrice = Number.isFinite(precio) && precio > 0 ? precio : null;
+    estado.maxDistance = selectDistancia.value === "" ? null : Number(selectDistancia.value);
+    actualizarPunto();
+    cerrarFiltros();
+    buscar();
+  }
+
+  // «Limpiar» borra solo los filtros avanzados; servicio, lugar y «Abierto ahora» viven en la barra.
+  function limpiarFiltros() {
+    selectCalificacion.value = "";
+    entradaPrecio.value = "";
+    selectDistancia.value = "";
+    estado.minRating = null;
+    estado.maxPrice = null;
+    estado.maxDistance = null;
+    actualizarPunto();
+    cerrarFiltros();
+    buscar();
+  }
+
+  const panel = crear(
+    "form",
+    {
+      clase: "tarjeta filtros mapa__filtros",
+      attrs: { id: "filtros-mapa", "aria-label": "Filtros avanzados", "aria-hidden": "true" },
+      on: {
+        submit: (evento) => {
+          evento.preventDefault();
+          aplicarFiltros();
+        },
+      },
+    },
+    [
+      crear("div", { clase: "mapa__filtros-encabezado" }, [
+        crear("h2", { clase: "mapa__filtros-titulo", texto: "Filtros" }),
+        crear("button", { clase: "boton-circular", attrs: { type: "button", "aria-label": "Cerrar filtros" }, on: { click: () => cerrarFiltros() } }, [icono("cerrar")]),
+      ]),
+      crear("div", { clase: "filtros__fila" }, [campo("Calificación", selectCalificacion), campo("Precio máximo", entradaPrecio)]),
+      avisoPrecio,
+      campo("Distancia", selectDistancia),
+      avisoDistancia,
+      crear("div", { clase: "mapa__filtros-acciones" }, [
+        crear("button", { clase: "boton boton--secundario", texto: "Limpiar", attrs: { type: "button" }, on: { click: limpiarFiltros } }),
+        crear("button", { clase: "boton boton--bloque", texto: "Aplicar filtros", attrs: { type: "submit" } }),
+      ]),
+    ],
+  );
+  const fondo = crear("div", { clase: "mapa__fondo", attrs: { "aria-hidden": "true" }, on: { click: () => cerrarFiltros() } });
 
   const botonUbicacion = crear(
     "button",
@@ -260,7 +423,7 @@ export async function renderMapa({ consulta }) {
 
   /**
    * Filas de resultados para la lista de PC y para la de la lámina móvil.
-   * @param {{ alPasar?: (t: any) => void, alTocar?: () => void }} [eventos]
+   * @param {{ alPasar?: (t: any) => void, alTocar?: (t: any, evento: MouseEvent) => void }} [eventos]
    */
   function contenidoDeLista(eventos = {}) {
     const conteo = resultados.length === 1 ? "1 taller" : `${resultados.length} talleres`;
@@ -270,9 +433,13 @@ export async function renderMapa({ consulta }) {
         "ul",
         { clase: "lista" },
         resultados.map((t) => {
-          const fila = crear("li", { clase: t.id === estado.seleccionado ? "mapa__fila mapa__fila--elegida" : "mapa__fila" }, [crearTarjetaTaller(t)]);
+          const fila = crear(
+            "li",
+            { clase: t.id === estado.seleccionado ? "mapa__fila mapa__fila--elegida" : "mapa__fila", attrs: { "data-taller-id": t.id } },
+            [crearTarjetaTaller(t)],
+          );
           if (eventos.alPasar) fila.addEventListener("mouseenter", () => eventos.alPasar?.(t));
-          if (eventos.alTocar) fila.addEventListener("click", eventos.alTocar);
+          if (eventos.alTocar) fila.addEventListener("click", (evento) => eventos.alTocar?.(t, evento));
           return fila;
         }),
       ),
@@ -296,25 +463,57 @@ export async function renderMapa({ consulta }) {
   // Salir de la lista (aunque sea hacia el mapa) devuelve la marca al taller elegido, sin mover la vista.
   lista.addEventListener("mouseleave", restaurarPin);
 
-  /** Lista de PC con hover sobre los pines; en móvil se sobreescribe la que queda dentro de la lámina. */
-  function pintarLista() {
-    lista.replaceChildren(...contenidoDeLista({ alPasar: resaltarPin }));
-    listaMovil.replaceChildren(...contenidoDeLista({ alTocar: cerrarLista }));
+  /** Ficha de la lista (PC) que corresponde al taller, para llevarla a la vista. */
+  function filaDe(id) {
+    return [...lista.querySelectorAll(".mapa__fila")].find((fila) => fila.getAttribute("data-taller-id") === id) ?? null;
   }
 
-  /** @param {any} taller */
+  /**
+   * Elige un taller y centra el mapa en él, sin abrir su perfil: es el primer toque de una ficha o de un pin.
+   * @param {any} taller
+   */
   function elegir(taller) {
     if (!esEscritorio()) cerrarLista();
     pintarTarjeta(taller);
     if (mapa) {
       // Solo se repintan los pines para marcar el elegido; la vista no salta, solo se desliza hacia él.
       capa?.remove();
-      capa = pintarPines(mapa, resultados, { ubicacion: estado.ubicacion, alElegir: elegir, seleccionado: taller.id, ajustar: false });
+      capa = pintarPines(mapa, resultados, { ubicacion: estado.ubicacion, alElegir: alTocarPin, seleccionado: taller.id, ajustar: false });
       mapa.panTo([taller.lat, taller.lng]);
     }
+    // El pin también lleva a la ficha: en PC se desplaza la lista hasta el taller elegido.
+    filaDe(taller.id)?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }
+
+  /** Toque en un pin: si ya estaba elegido abre su perfil; si no, lo elige y muestra su ficha. */
+  function alTocarPin(taller) {
+    if (estado.seleccionado === taller.id) {
+      ir(`/taller/${taller.id}`);
+      return;
+    }
+    elegir(taller);
+  }
+
+  /**
+   * Toque en una ficha: el primero la elige y centra el mapa; si ya estaba elegida, el enlace abre su perfil.
+   * @param {any} taller
+   * @param {MouseEvent} evento
+   */
+  function alTocarFicha(taller, evento) {
+    if (estado.seleccionado === taller.id) return;
+    evento.preventDefault();
+    elegir(taller);
+  }
+
+  /** Ambas listas comparten hover y toque; en móvil la lámina se cierra al elegir otra ficha. */
+  function pintarLista() {
+    const eventos = { alPasar: resaltarPin, alTocar: alTocarFicha };
+    lista.replaceChildren(...contenidoDeLista(eventos));
+    listaMovil.replaceChildren(...contenidoDeLista(eventos));
   }
 
   async function buscar() {
+    avisoDistancia.hidden = estado.ubicacion !== null;
     pintarContenidoTarjeta([crearCargando("Buscando talleres…")], false);
     lista.replaceChildren(crearCargando("Buscando talleres…"));
     try {
@@ -324,6 +523,7 @@ export async function renderMapa({ consulta }) {
         ...(estado.ubicacion ?? {}),
         ...filtroDeTexto(estado.texto),
         ...(estado.abierto ? { open_now: true } : {}),
+        ...filtrosAvanzados({ minRating: estado.minRating, maxPrice: estado.maxPrice, maxDistance: estado.maxDistance, ubicacion: estado.ubicacion }),
       });
     } catch (error) {
       const texto = mensajeDeError(error, { invalid_input: "Revisa la colonia o el código postal." });
@@ -344,7 +544,7 @@ export async function renderMapa({ consulta }) {
     // Primero la tarjeta, para medir cuánto tapa antes de encuadrar los pines.
     const elegido = resultados.find((t) => t.id === estado.seleccionado) ?? resultados[0];
     pintarTarjeta(elegido);
-    if (mapa) capa = pintarPines(mapa, resultados, { ubicacion: estado.ubicacion, alElegir: elegir, seleccionado: elegido.id, margen: margenDelMapa() });
+    if (mapa) capa = pintarPines(mapa, resultados, { ubicacion: estado.ubicacion, alElegir: alTocarPin, seleccionado: elegido.id, margen: margenDelMapa() });
   }
 
   const superior = crear("div", { clase: "mapa__superior" }, [
@@ -364,6 +564,9 @@ export async function renderMapa({ consulta }) {
     botonUbicacion,
     tarjeta,
   ]);
+  // El fondo y el panel se cuelgan de la pantalla (no del cuerpo, que conserva un transform de animación).
+  pantalla.append(fondo, panel);
+  alSalir(() => cerrarFiltros(false));
 
   setTimeout(async () => {
     // Al navegar rápido la pantalla puede haberse ido antes de crear el mapa.
