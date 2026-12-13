@@ -517,7 +517,7 @@ a {
 .progreso__relleno {
   height: 100%;
   border-radius: inherit;
-  background: var(--color-cenote);
+  background: var(--color-cuero);
   transition: width 0.3s ease;
 }
 
@@ -1033,11 +1033,11 @@ a.boton-texto {
 }
 
 .pasos__segmento--hecho {
-  background: var(--color-cenote);
+  background: var(--color-cuero);
 }
 
 .pasos__segmento--actual {
-  background: linear-gradient(90deg, var(--color-cenote) 50%, var(--color-arena) 50%);
+  background: linear-gradient(90deg, var(--color-cuero) 50%, var(--color-arena) 50%);
 }
 
 .pasos--listo .pasos__segmento {

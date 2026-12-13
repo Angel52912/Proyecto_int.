@@ -152,11 +152,11 @@
   margin-bottom: auto;
   border-radius: 10px;
   background: var(--color-superficie);
-  color: var(--color-reparacion);
+  color: var(--color-cuero);
 }
 
 .categoria--cleaning .categoria__icono {
-  color: var(--color-limpieza);
+  color: var(--color-cuero);
 }
 
 .categoria .texto-secundario {

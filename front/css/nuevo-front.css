@@ -111,14 +111,14 @@
   color: var(--color-texto-suave);
 }
 
-/* ── Fases: hechas en azul marino, pendientes en gris claro ── */
+/* ── Fases: hechas en el acento verde, pendientes en gris claro ── */
 .pasos__segmento,
 .progreso {
   background: var(--color-borde);
 }
 
 .pasos__segmento--actual {
-  background: linear-gradient(90deg, var(--color-cenote) 50%, var(--color-borde) 50%);
+  background: linear-gradient(90deg, var(--color-cuero) 50%, var(--color-borde) 50%);
 }
 
 /* ── Avisos dentro de la pantalla ── */
@@ -355,11 +355,13 @@ html[data-escritorio] .nav-inferior__enlace[aria-current="page"] {
 }
 
 .categoria__icono {
-  background: var(--color-reparacion-suave);
+  background: var(--color-cuero-suave);
+  color: var(--color-cuero);
 }
 
 .categoria--cleaning .categoria__icono {
-  background: var(--color-limpieza-suave);
+  background: var(--color-cuero-suave);
+  color: var(--color-cuero);
 }
 
 .seccion__titulo {
