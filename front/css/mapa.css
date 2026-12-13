@@ -124,8 +124,12 @@ html[data-vista="movil"] .mapa__tarjeta {
   font-weight: 600;
 }
 
+/* Chip activo: acento verde con texto sobre el acento; el resto de chips no cambian. */
 .mapa__superior .chip[aria-pressed="true"] {
-  box-shadow: 0 2px 8px rgb(47 107 79 / 35%);
+  border-color: var(--color-cuero);
+  background: var(--color-cuero);
+  color: var(--color-sobre-color);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-cuero) 35%, transparent);
 }
 
 .mapa__tarjeta .tarjeta-taller {

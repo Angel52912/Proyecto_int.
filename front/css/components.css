@@ -5,6 +5,32 @@
   box-sizing: border-box;
 }
 
+/* Scrollbars delgados y sin flechas en todo el sitio. El pulgar sigue el color del texto del tema. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 28%, transparent) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 28%, transparent);
+  background-clip: content-box;
+}
+
 body {
   margin: 0;
   background: var(--color-hueso);
@@ -929,9 +955,9 @@ a.boton-texto {
   box-shadow: var(--sombra-1);
 }
 
-/* Respaldo de foto: degradado suave con ícono, o degradado de marca con iniciales si se conoce el nombre. */
+/* Respaldo de foto: tinte suave del acento con el ícono de taller, o degradado de marca con iniciales. */
 .foto--vacia {
-  background: linear-gradient(135deg, var(--color-cuero-suave), var(--color-aviso-suave));
+  background: var(--color-cuero-suave);
 }
 
 .foto--inicial {
