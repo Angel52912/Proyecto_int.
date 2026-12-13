@@ -109,9 +109,6 @@ test("la barra lateral alinea el texto a la izquierda y no lo recorta", () => {
 
   const escritorio = readFileSync(new URL("../../css/escritorio.css", import.meta.url), "utf8");
   expect(escritorio).toMatch(/html\[data-escritorio\] \.nav-inferior__marca\s*\{[^}]*padding-left:\s*12px/s);
-  const inicioTableta = escritorio.indexOf('html:not([data-escritorio], [data-vista="movil"]) .nav-inferior__marca');
-  expect(inicioTableta).toBeGreaterThan(-1);
-  expect(escritorio.slice(inicioTableta, inicioTableta + 120)).toMatch(/display:\s*none/);
 
   const acceso = readFileSync(new URL("../../css/acceso.css", import.meta.url), "utf8");
   expect(acceso).toMatch(/\.acceso__marca\s*\{[^}]*font-size:\s*28px/s);

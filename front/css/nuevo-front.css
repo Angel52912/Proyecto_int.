@@ -181,10 +181,8 @@
 }
 
 /* La barra mide exactamente --alto-nav (más el área segura): así la lámina del mapa queda pegada a ella. */
-@media (max-width: 767px) {
-  .nav-inferior {
-    height: calc(var(--alto-nav) + env(safe-area-inset-bottom));
-  }
+html:not([data-escritorio]) .nav-inferior {
+  height: calc(var(--alto-nav) + env(safe-area-inset-bottom));
 }
 
 html[data-vista="movil"] .nav-inferior {

@@ -181,7 +181,11 @@ const elementoUbicacion = () => crear("span", { clase: "pin-ubicacion", attrs: {
  */
 export function crearMapaLeaflet(contenedor, opciones = {}) {
   // Con llave de Google (apis/config-mapa.js) el mapa es de Google, con la misma forma que el de Leaflet.
-  if (usaGoogleMaps()) return crearMapaGoogle(contenedor, { interactivo: opciones.interactivo, centro: opciones.centro ?? CENTRO_MERIDA, zoom: opciones.zoom ?? 13 });
+  if (usaGoogleMaps()) {
+    const mapaGoogle = crearMapaGoogle(contenedor, { interactivo: opciones.interactivo, centro: opciones.centro ?? CENTRO_MERIDA, zoom: opciones.zoom ?? 13 });
+    observarTamano(contenedor, mapaGoogle);
+    return mapaGoogle;
+  }
   if (typeof L === "undefined") return null;
   const estilos = cargarEstilosLeaflet();
   const interactivo = opciones.interactivo !== false;
@@ -210,7 +214,24 @@ export function crearMapaLeaflet(contenedor, opciones = {}) {
   void estilos.then(() => {
     if (contenedor.isConnected) mapa.invalidateSize();
   });
+  observarTamano(contenedor, mapa);
   return mapa;
+}
+
+/**
+ * Redibuja el mapa cuando cambia el tamaño de su contenedor: DevTools acoplado, zoom del navegador o el
+ * cambio entre celular y PC. Sin esto Leaflet conserva el tamaño anterior y quedan huecos o recortes.
+ * @param {HTMLElement} contenedor
+ * @param {any} mapa
+ */
+function observarTamano(contenedor, mapa) {
+  if (typeof ResizeObserver === "undefined") return;
+  const observador = new ResizeObserver(() => {
+    if (contenedor.isConnected) mapa.invalidateSize();
+  });
+  observador.observe(contenedor);
+  // Se desconecta en quitarMapa() para no dejar el observador vivo al salir de la pantalla.
+  mapa._observadorTamano = observador;
 }
 
 /**
@@ -220,6 +241,7 @@ export function crearMapaLeaflet(contenedor, opciones = {}) {
  */
 export function quitarMapa(mapa) {
   try {
+    mapa._observadorTamano?.disconnect?.();
     if (mapa._animatingZoom) mapa._onZoomTransitionEnd();
     mapa.stop();
     mapa.remove();

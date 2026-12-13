@@ -1,6 +1,7 @@
 /* 07 · Mapa de talleres */
 .mapa .pantalla__cuerpo {
   position: relative;
+  min-width: 0;
   padding: 0;
 }
 
@@ -8,10 +9,18 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  max-width: var(--ancho-pantalla);
-  margin-left: var(--pantalla-margen-izquierdo);
-  margin-right: auto;
+  width: 100%;
+  height: 100%;
   background: var(--color-mapa-fondo);
+}
+
+/* Vista Android forzada por el admin en una ventana ancha: el mapa se queda en la columna del celular,
+   como el resto de la pantalla, en vez de estirarse a todo el ancho. */
+html[data-vista="movil"] .mapa__lienzo {
+  left: 50%;
+  width: var(--ancho-pantalla);
+  max-width: 100%;
+  transform: translateX(-50%);
 }
 
 .mapa__superior {
@@ -23,6 +32,22 @@
   padding: var(--espacio-3) var(--espacio-3) 0;
 }
 
+/* La pantalla del mapa también usa todo el ancho en el celular: el mapa llena la ventana y el buscador
+   crece hasta 720px centrado (en una ventana ancha no queda una columna de 480px con huecos). */
+html:not([data-escritorio], [data-vista="movil"]) .mapa {
+  max-width: none;
+  margin-left: 0;
+}
+
+/* En el celular el buscador y los chips flotan sobre el mapa, centrados y sin ancho fijo: crecen con la
+   ventana hasta 720px y dejan 16px a cada lado. La lámina de abajo usa el mismo tope. */
+html:not([data-escritorio]) .mapa__superior {
+  width: 100%;
+  max-width: min(720px, calc(100% - 2 * var(--espacio-3)));
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
 .mapa__superior .buscador input {
   box-shadow: 0 2px 8px rgb(43 42 39 / 12%);
   padding-right: 48px;
@@ -31,10 +56,13 @@
 .mapa__ubicar {
   position: fixed;
   z-index: 5;
-  /* Ancho variable de José (escritorio) y altura de la tarjeta nueva del mapa. */
-  right: max(var(--espacio-3), calc((100% - var(--ancho-pantalla)) / 2 + var(--espacio-3)));
+  right: var(--espacio-3);
   bottom: calc(var(--alto-nav) + 168px + env(safe-area-inset-bottom));
   box-shadow: 0 2px 8px rgb(43 42 39 / 15%);
+}
+
+html[data-vista="movil"] .mapa__ubicar {
+  right: max(var(--espacio-3), calc((100% - var(--ancho-pantalla)) / 2 + var(--espacio-3)));
 }
 
 .mapa__tarjeta {
@@ -43,10 +71,17 @@
   left: 0;
   right: 0;
   bottom: calc(var(--alto-nav) + var(--espacio-3) + env(safe-area-inset-bottom));
-  max-width: var(--ancho-pantalla);
-  margin-left: var(--pantalla-margen-izquierdo);
+  max-width: 720px;
+  max-height: 40dvh;
+  margin-left: auto;
   margin-right: auto;
   padding: 0 var(--espacio-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-vista="movil"] .mapa__tarjeta {
+  max-width: var(--ancho-pantalla);
 }
 
 .mapa__tarjeta > .tarjeta,

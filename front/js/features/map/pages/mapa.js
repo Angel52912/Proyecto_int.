@@ -89,7 +89,12 @@ export async function renderMapa({ consulta }) {
   /** @type {{ id: number, y: number, abierta: boolean, max: number, movido: boolean } | null} */
   let arrastre = null;
   let ultimoArrastre = 0;
-  const topeArrastre = () => Math.min(window.innerHeight * 0.4, 340);
+  /** La hoja completa no pasa del 40% del alto: la lista usa lo que dejan el asa, el conteo y la ficha. */
+  const topeArrastre = () => {
+    const alto = window.innerHeight * 0.4;
+    const fijo = tarjeta.getBoundingClientRect().height - desplegable.getBoundingClientRect().height;
+    return Math.max(0, Math.min(alto - fijo, 340));
+  };
 
   function cerrarLista() {
     listaAbierta = false;
@@ -103,10 +108,11 @@ export async function renderMapa({ consulta }) {
 
   function abrirLista() {
     if (esEscritorio()) return;
+    const altoLista = topeArrastre();
     listaAbierta = true;
     tarjeta.classList.add("mapa__tarjeta--abierta");
     tarjeta.classList.remove("mapa__tarjeta--arrastrando");
-    desplegable.style.maxHeight = "";
+    desplegable.style.maxHeight = `${altoLista.toFixed(1)}px`;
     asa.setAttribute("aria-expanded", "true");
     asa.setAttribute("aria-label", "Ocultar lista de talleres");
     botonVerLista.setAttribute("aria-expanded", "true");
@@ -642,6 +648,14 @@ export async function renderMapa({ consulta }) {
     mapa = crearMapaLeaflet(mapaContenedor);
     if (mapa === null) mapaContenedor.replaceChildren(crear("p", { clase: "estado-error", texto: "No se pudo cargar el mapa. Usa la lista de talleres." }));
     else alSalir(() => quitarMapa(mapa));
+    // Cambiar de modo (celular ↔ PC) mueve el contenedor de sitio: se redibuja al terminar el reflujo.
+    // Si el panel de filtros estaba abierto, se recoloca: en celular vuelve a ser hoja inferior.
+    const observadorModo = new MutationObserver(() => requestAnimationFrame(() => {
+      mapa?.invalidateSize();
+      if (abierto) posicionarPanel();
+    }));
+    observadorModo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-escritorio", "data-vista"] });
+    alSalir(() => observadorModo.disconnect());
     estado.ubicacion = await obtenerUbicacion();
     if (mapaContenedor.isConnected) buscar();
   }, 0);

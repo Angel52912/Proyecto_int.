@@ -48,12 +48,10 @@ html[data-theme="dark"] .mi-taller__volver {
 }
 
 /* En escritorio la barra lateral ya permite volver; en móvil el círculo queda sobre el contenido. */
-@media (max-width: 768px) {
-  .mi-taller__volver {
-    position: relative;
-    z-index: 11;
-    display: inline-flex;
-  }
+html:not([data-escritorio]) .mi-taller__volver {
+  position: relative;
+  z-index: 11;
+  display: inline-flex;
 }
 
 .reputacion {

@@ -15,7 +15,7 @@ test("Volver hereda el círculo de 40×40 y solo se pinta en móvil, por encima 
   expect(cssLayout).toMatch(/\.barra__volver\s*\{[^}]*width:\s*40px[^}]*height:\s*40px/s);
   expect(cssPerfil).toMatch(/\.perfil-cliente__cabecera\s*\{[^}]*align-items:\s*center[^}]*gap:\s*var\(--espacio-3\)/s);
   expect(cssPerfil).toMatch(/\.perfil-cliente__volver\s*\{\s*display:\s*none/);
-  expect(cssPerfil).toMatch(/@media \(max-width: 768px\)[\s\S]*?\.perfil-cliente__volver[\s\S]*?z-index:\s*11/);
+  expect(cssPerfil).toMatch(/html:not\(\[data-escritorio\]\) \.perfil-cliente__volver[\s\S]*?z-index:\s*11/);
 });
 
 test("Mi perfil muestra Volver junto al título, con el mismo círculo que las demás pantallas", async () => {
