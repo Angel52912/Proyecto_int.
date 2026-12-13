@@ -2,6 +2,9 @@
 /* Fase 2: una sola fuente de verdad para el ancho y la navegación; el toggle admin solo cambia estas variables. */
 :root {
   --ancho-pantalla: 480px;
+  /* Contenedor de las pestañas: ancho y relleno laterales compartidos por la barra y el cuerpo. */
+  --page-max: 480px;
+  --page-pad: var(--espacio-3);
   --cuerpo-relleno: var(--espacio-3);
   --cuerpo-relleno-inferior: calc(var(--alto-nav) + var(--espacio-4) + env(safe-area-inset-bottom));
   --nav-posicion: fixed;
@@ -315,6 +318,8 @@ html[data-escritorio] {
   --pantalla-margen-izquierdo: max(96px, calc((100vw - var(--ancho-pantalla)) / 2));
   --columnas-categorias: repeat(2, minmax(0, 1fr)); /* Reparación y Limpieza llenan el ancho */
   --alto-portada: 320px;
+  --page-max: 1120px;
+  --page-pad: var(--espacio-4);
 }
 
 /* La vista Android forzada reaplica los valores base aunque la ventana sea ancha. */

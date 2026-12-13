@@ -211,13 +211,19 @@ html[data-escritorio] .mapa__ubicar {
 }
 
 /* ── Chats: lista a la izquierda y la conversación abierta a la derecha (como WhatsApp Web) ── */
-html[data-escritorio] .chats--dos-paneles {
-  --ancho-pantalla: 1200px;
+html[data-escritorio] .chats.chats--dos-paneles > .pantalla__cuerpo {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+  padding-top: 0;
 }
 
-html[data-escritorio] .chats.chats--dos-paneles > .pantalla__cuerpo {
-  max-width: none;
-  padding-top: 0;
+/* El título y el panel comparten el borde izquierdo del contenedor. */
+html[data-escritorio] .chats > .barra {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
 }
 
 .chats__paneles {
@@ -351,6 +357,9 @@ html[data-escritorio] .inicio .pantalla__cuerpo {
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   align-items: start;
   gap: var(--espacio-4) 40px;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
 }
 
 html[data-escritorio] .inicio__principal {
@@ -514,9 +523,19 @@ html[data-escritorio] .mi-taller__contenido > .mi-taller__resenas {
   grid-area: resenas;
 }
 
-/* ── Mis pedidos en PC: tabla con la acción de cada fila ── */
+/* ── Mis pedidos en PC: tabla con la acción de cada fila ──
+   La barra y el cuerpo usan el mismo ancho y relleno: el título queda alineado con la tabla. */
 html[data-escritorio] .pedidos .pantalla__cuerpo {
-  max-width: 1040px;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+
+html[data-escritorio] .pedidos > .barra {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
 }
 
 .pedidos__tabla-contenedor {
