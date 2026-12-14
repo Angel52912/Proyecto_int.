@@ -31,12 +31,34 @@ describe("tema de color", () => {
     aplicarTema("claro");
     const selector = crearSelectorTema();
     document.body.append(selector);
-    const opciones = [...selector.querySelectorAll("button")];
+    const grupo = selector.querySelector('[role="radiogroup"]');
+    expect(grupo?.getAttribute("aria-labelledby")).toBe("selector-tema-titulo");
+    const opciones = [...selector.querySelectorAll('[role="radio"]')];
     expect(opciones.map((b) => b.textContent)).toEqual(["Automático", "Claro", "Oscuro"]);
-    expect(opciones.map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "true", "false"]);
+    expect(opciones.map((b) => b.getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
     opciones[2].click();
     expect(document.documentElement.dataset.tema).toBe("oscuro");
-    expect(opciones.map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false", "true"]);
-    expect(selector.querySelector('[role="group"]')?.getAttribute("aria-labelledby")).toBe("selector-tema-titulo");
+    expect(opciones.map((b) => b.getAttribute("aria-checked"))).toEqual(["false", "false", "true"]);
+    // Solo la opción elegida entra en el orden de tabulación.
+    expect(opciones.map((b) => b.getAttribute("tabindex"))).toEqual(["-1", "-1", "0"]);
+  });
+
+  test("las flechas cambian de opción y envuelven el grupo", () => {
+    aplicarTema("auto");
+    const selector = crearSelectorTema();
+    document.body.append(selector);
+    const [auto, claro, oscuro] = /** @type {HTMLButtonElement[]} */ ([...selector.querySelectorAll('[role="radio"]')]);
+
+    auto.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(document.documentElement.dataset.tema).toBe("claro");
+    expect(claro.getAttribute("aria-checked")).toBe("true");
+    expect(claro.getAttribute("tabindex")).toBe("0");
+    expect(auto.getAttribute("tabindex")).toBe("-1");
+    expect(document.activeElement).toBe(claro);
+
+    auto.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    expect(document.documentElement.dataset.tema).toBe("oscuro");
+    expect(oscuro.getAttribute("aria-checked")).toBe("true");
+    expect(document.activeElement).toBe(oscuro);
   });
 });

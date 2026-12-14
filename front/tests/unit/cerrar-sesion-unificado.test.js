@@ -1,4 +1,5 @@
-// «Cerrar sesión» y «Tema de color» comparten bloque, estilo y posición en cliente y artesano.
+// «Cerrar sesión» y «Tema de color»: Mi taller conserva el bloque compartido; el Perfil del cliente
+// reparte el tema en «Apariencia» y el cierre entre la tarjeta del resumen y la fila de «Sesión».
 import { readFileSync } from "node:fs";
 import { jest } from "@jest/globals";
 
@@ -43,7 +44,8 @@ test("el botón compartido solo necesita el manejador de cierre", () => {
   expect(alCerrar).toHaveBeenCalledTimes(1);
 });
 
-async function revisarPantalla(pantalla) {
+/** Comprueba el bloque final compartido de Mi taller (selector de tema + cierre). */
+function revisarBloqueCompartido(pantalla) {
   const bloque = pantalla.querySelector(".acciones-perfil");
   expect(bloque).not.toBeNull();
   const hijos = [.../** @type {HTMLElement} */ (bloque).children];
@@ -51,7 +53,7 @@ async function revisarPantalla(pantalla) {
 
   // «Tema de color» es el mismo componente en ambas vistas, sin cambios.
   const selector = /** @type {HTMLElement} */ (bloque.querySelector(".selector-tema"));
-  const grupo = selector.querySelector('[role="group"]');
+  const grupo = selector.querySelector('[role="radiogroup"]');
   expect(selector.querySelector(".selector-tema__titulo")?.textContent).toBe("Tema de color");
   expect(grupo?.getAttribute("aria-labelledby")).toBe("selector-tema-titulo");
   expect([.../** @type {HTMLElement} */ (grupo).children].map((opcion) => opcion.textContent)).toEqual(["Automático", "Claro", "Oscuro"]);
@@ -59,19 +61,41 @@ async function revisarPantalla(pantalla) {
   const logout = /** @type {HTMLButtonElement} */ (bloque.querySelector(".btn-logout"));
   expect(logout.textContent).toBe("Cerrar sesión");
   expect(logout.getAttribute("type")).toBe("button");
-  expect(pantalla.querySelector(".perfil-salir")).toBeNull();
   return { selector: selector.innerHTML, logout };
 }
 
-test("el cliente deja tema y cierre al final, en el bloque compartido", async () => {
+test("el cliente reparte el tema y el cierre sin perder ningún acceso", async () => {
   authMock.reiniciarSimulacion();
   authMock.fijarSesionSimulada({ sesion: true, uid: "u-cliente", rol: "client", nombre: "Cliente Simulado" });
   const pantalla = await renderPerfilCliente();
   await esperar();
 
-  const contenido = pantalla.querySelector(".perfil-cliente__contenido");
-  expect(contenido?.lastElementChild?.className).toBe("acciones-perfil");
-  await revisarPantalla(/** @type {HTMLElement} */ (pantalla));
+  const contenido = /** @type {HTMLElement} */ (pantalla.querySelector(".perfil-cliente__contenido"));
+  expect(contenido?.lastElementChild?.className).toBe("perfil__pie");
+  expect(pantalla.querySelector(".acciones-perfil")).toBeNull();
+
+  // Tarjeta de resumen: avatar, «Editar perfil» y «Cerrar sesión» (visible en laptop).
+  const resumen = /** @type {HTMLElement} */ (pantalla.querySelector(".perfil-encabezado"));
+  expect(resumen?.querySelector(".perfil-encabezado__avatar")).not.toBeNull();
+  expect(resumen?.querySelector(".btn-edit-profile")?.textContent).toBe("Editar perfil");
+  const salirEscritorio = /** @type {HTMLButtonElement} */ (resumen?.querySelector(".btn-logout.perfil__salir"));
+  expect(salirEscritorio?.textContent).toBe("Cerrar sesión");
+  expect(salirEscritorio?.getAttribute("type")).toBe("button");
+
+  // Tema dentro del grupo «Apariencia» y en una fila.
+  const apariencia = pantalla.querySelector("#perfil-apariencia")?.closest(".perfil-seccion");
+  const tema = apariencia?.querySelector(".perfil-fila-tema .selector-tema");
+  expect(tema?.querySelector(".selector-tema__titulo")?.textContent).toBe("Tema de color");
+  expect(tema?.querySelector('[role="radiogroup"]')?.getAttribute("aria-labelledby")).toBe("selector-tema-titulo");
+  expect([.../** @type {HTMLElement} */ (tema).querySelectorAll('[role="radio"]')].map((opcion) => opcion.textContent)).toEqual(["Automático", "Claro", "Oscuro"]);
+
+  // Cierre en la fila de «Sesión» (celular) y acceso rápido en la cabecera.
+  const fila = pantalla.querySelector(".perfil__sesion .perfil__fila-salir");
+  expect(fila?.textContent).toBe("Cerrar sesión");
+  expect(fila?.getAttribute("type")).toBe("button");
+  const mini = pantalla.querySelector(".perfil__salir-mini");
+  expect(mini?.getAttribute("aria-label")).toBe("Cerrar sesión");
+  expect(mini?.getAttribute("type")).toBe("button");
 });
 
 test("Mi taller usa el mismo bloque final, sin botones de cierre duplicados", async () => {
@@ -93,7 +117,7 @@ test("Mi taller usa el mismo bloque final, sin botones de cierre duplicados", as
 
   const cuerpo = pantalla.querySelector(".pantalla__cuerpo");
   expect(cuerpo?.lastElementChild?.className).toBe("acciones-perfil");
-  const { selector } = await revisarPantalla(/** @type {HTMLElement} */ (pantalla));
+  const { selector } = revisarBloqueCompartido(/** @type {HTMLElement} */ (pantalla));
 
   authMock.reiniciarSimulacion();
   authMock.fijarSesionSimulada({ sesion: true, uid: "u-cliente", rol: "client", nombre: "Cliente Simulado" });
