@@ -105,17 +105,18 @@ export function crearCostura(variante) {
   const anillo = (cx, cy, r, guion) => svg.append(nodo("circle", { cx, cy, r, "stroke-dasharray": guion, "stroke-opacity": 0.34 }));
 
   if (escritorio) {
-    anillo(120, 860, 300, "8 10");
-    anillo(120, 860, 262, "3 9");
-    svg.append(nodo("path", { d: trazo([[-20, 150], [200, 60], [380, 260], [640, 170]]), "stroke-dasharray": "7 9", "stroke-opacity": 0.34 }));
-    svg.append(nodo("path", { d: trazo([[1460, 720], [1250, 650], [1190, 870], [980, 800]]), "stroke-dasharray": "7 9", "stroke-opacity": 0.34 }));
+    // Anillos inferiores: el arco se mantiene a la izquierda de los textos de la columna.
+    anillo(-240, 860, 300, "8 10");
+    anillo(-240, 860, 262, "3 9");
+    svg.append(nodo("path", { d: trazo([[-20, 176], [200, 174], [380, 178], [640, 176]]), "stroke-dasharray": "7 9", "stroke-opacity": 0.34 }));
+    svg.append(nodo("path", { d: trazo([[1460, 780], [1250, 710], [1190, 930], [980, 860]]), "stroke-dasharray": "7 9", "stroke-opacity": 0.34 }));
     // Hileras de punto de cruz paralelas a las curvas (ya no hay "x" sueltas).
-    filaDeCruces(svg, simbolo, [[-20, 190], [200, 100], [380, 300], [660, 214]], 44);
-    filaDeCruces(svg, simbolo, [[1430, 690], [1230, 620], [1170, 840], [960, 770]], 44);
-    // Línea de puntadas continua centro-izquierda (antes eran rayitas sueltas).
+    filaDeCruces(svg, simbolo, [[-20, 176], [200, 174], [380, 178], [660, 176]], 44);
+    filaDeCruces(svg, simbolo, [[1430, 750], [1230, 680], [1170, 900], [960, 830]], 44);
+    // Línea de puntadas continua por el borde derecho, lejos del bloque de texto.
     svg.append(
       nodo("path", {
-        d: trazo([[150, 470], [230, 420], [300, 520], [400, 462]]),
+        d: trazo([[1360, 280], [1420, 380], [1340, 520], [1400, 660]]),
         "stroke-dasharray": "12 10",
         "stroke-opacity": 0.32,
       }),
@@ -123,19 +124,11 @@ export function crearCostura(variante) {
     // Hilera de puntadas paralela al borde derecho, como el borde cosido de una pieza de cuero.
     filaDeCruces(svg, simbolo, [[1400, 250], [1400, 390], [1400, 530], [1400, 670]], 46);
   } else {
-    anillo(390, 20, 150, "7 9");
-    anillo(390, 20, 118, "3 9");
-    svg.append(nodo("path", { d: trazo([[-10, 780], [80, 730], [160, 800], [260, 760]]), "stroke-dasharray": "7 9", "stroke-opacity": 0.34 }));
-    svg.append(nodo("path", { d: trazo([[260, 760], [320, 740], [380, 740], [420, 770]]), "stroke-dasharray": "7 9", "stroke-opacity": 0.34 }));
-    filaDeCruces(svg, simbolo, [[-10, 742], [80, 692], [160, 762], [280, 718]], 40);
-    svg.append(
-      nodo("path", {
-        d: trazo([[40, 250], [120, 226], [180, 300], [268, 268]]),
-        "stroke-dasharray": "11 9",
-        "stroke-opacity": 0.32,
-      }),
-    );
-    filaDeCruces(svg, simbolo, [[374, 390], [374, 480], [374, 570], [374, 660]], 42);
+    // En el celular hay menos espacio: se conserva la costura del borde inferior y la hilera
+    // vertical del borde derecho; el resto de trazos se retira para no montarse sobre el texto.
+    svg.append(nodo("path", { d: trazo([[-10, 790], [80, 786], [160, 790], [260, 788]]), "stroke-dasharray": "7 9", "stroke-opacity": 0.34 }));
+    svg.append(nodo("path", { d: trazo([[260, 788], [320, 786], [380, 790], [420, 788]]), "stroke-dasharray": "7 9", "stroke-opacity": 0.34 }));
+    filaDeCruces(svg, simbolo, [[374, 430], [374, 510], [374, 590], [374, 670]], 42);
   }
 
   return svg;
