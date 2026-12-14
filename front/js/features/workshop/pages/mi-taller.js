@@ -95,7 +95,7 @@ function pintar({ taller, stats, resenas }) {
   return [
     crear("div", { clase: "tarjeta tarjeta--enlace mi-taller__perfil" }, [
       crear("div", { clase: "mi-taller__cabecera" }, [
-        crearFoto(taller.photos?.find((/** @type {any} */ f) => f.kind === "profile")?.url, "Foto del taller", "mi-taller__foto", taller.name ?? undefined),
+        crearFoto(taller.photos?.find((/** @type {any} */ f) => f.kind === "profile")?.url, taller.name ? `Foto de ${taller.name}` : "Foto del taller", "mi-taller__foto", taller.name ?? undefined),
         crear("div", { clase: "tarjeta__cuerpo" }, [
           crear("h2", { clase: "tarjeta__titulo mi-taller__nombre", texto: taller.name ?? "Mi taller" }),
           crear("p", { clase: "tarjeta__detalle mi-taller__ubicacion" }, [icono("mapa", { tam: 14 }), crear("span", { texto: taller.colonia ? `${taller.colonia}, Mérida` : "Sin dirección" })]),
