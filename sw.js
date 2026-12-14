@@ -150,6 +150,7 @@ const INTERFAZ = [
   "./front/js/lib/mapa-google.js",
   "./front/js/lib/imagen.js",
   "./front/js/lib/money.js",
+  "./front/js/lib/reglas-pedidos.js",
   "./apis/lib/validate.js",
   "./front/js/router.js",
   "./apis/supabaseClient.js",

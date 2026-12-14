@@ -98,9 +98,9 @@ test("pedido completo por las pantallas: solicitud → chat → presupuesto → 
   adjuntarFoto("#fotos-calzado");
   escribir("#descripcion", "cor");
   await enviarFormulario(".solicitar__formulario");
-  expect(texto()).toContain("Describe el problema con al menos 5 letras.");
+  expect(texto()).toContain("Cuéntanos un poco más (mínimo 10 caracteres).");
   escribir("#descripcion", "La suela izquierda está despegada y el cuero tiene manchas de agua.");
-  expect(texto()).not.toContain("Describe el problema con al menos 5 letras.");
+  expect(texto()).not.toContain("Cuéntanos un poco más (mínimo 10 caracteres).");
   await enviarFormulario(".solicitar__formulario");
   const chatCliente = await esperarRuta("/chat/");
   const solicitudId = chatCliente.split("/")[2];

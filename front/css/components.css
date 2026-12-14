@@ -326,8 +326,25 @@ textarea {
 }
 
 .campo__error {
+  display: block;
+  min-height: 18px;
   color: var(--color-error);
   font-size: var(--texto-secundario);
+  line-height: 1.35;
+}
+
+/* Ayuda permanente bajo un campo (fechas, límites); mismo tamaño que el error. */
+.campo__ayuda {
+  display: block;
+  margin: 0;
+  color: var(--color-gris);
+  font-size: var(--texto-secundario);
+  line-height: 1.35;
+}
+
+/* El borde de error se aplica también a los campos con ayuda propia (por ejemplo, la fecha). */
+.campo [aria-invalid="true"] {
+  border-color: var(--color-error);
 }
 
 /* Ayuda permanente del rango de precio; pasa a color de aviso al intentar superar el máximo. */

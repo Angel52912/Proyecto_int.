@@ -65,7 +65,7 @@
 
 /* La ayuda/error va a 4px del input; la fila crece sola sin dejar un hueco grande. */
 .enviar-presupuesto__mensaje {
-  min-height: 16px;
+  min-height: 18px;
   min-width: 0;
   margin-bottom: var(--espacio-3);
 }
@@ -76,21 +76,19 @@
 }
 
 .enviar-presupuesto__mensaje > .campo__error,
-.enviar-presupuesto__mensaje > .campo__limite {
+.enviar-presupuesto__mensaje > .campo__limite,
+.enviar-presupuesto__mensaje > .campo__ayuda {
   margin: 0;
-  line-height: 16px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 18px;
+  overflow-wrap: anywhere;
 }
 
 .enviar-presupuesto__mensaje > .campo__error {
-  font-size: 11px;
+  font-size: var(--texto-secundario);
 }
 
 .enviar-presupuesto__mensaje > .campo__limite {
-  font-size: 10px;
-  letter-spacing: -0.01em;
+  font-size: var(--texto-secundario);
   color: var(--color-gris);
 }
 

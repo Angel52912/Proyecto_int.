@@ -214,12 +214,13 @@ describe("solicitar presupuesto (CU-03)", () => {
   test("dice qué falta para enviar", () => {
     expect(textoFaltante({ fotos: 0, texto: "" })).toBe("Falta agregar una foto y describir el problema.");
     expect(textoFaltante({ fotos: 2, texto: "  " })).toBe("Falta describir el problema.");
-    expect(textoFaltante({ fotos: 0, texto: "Suela" })).toBe("Falta agregar una foto.");
-    expect(textoFaltante({ fotos: 1, texto: "Suela" })).toBe("");
+    expect(textoFaltante({ fotos: 0, texto: "Suela" })).toBe("Falta agregar una foto y describir el problema.");
+    expect(textoFaltante({ fotos: 1, texto: "Suela" })).toBe("Falta describir el problema.");
+    expect(textoFaltante({ fotos: 1, texto: "Suela rota" })).toBe("");
     // Varios servicios (cambio de José): si no hay ninguno, también lo dice.
     expect(textoFaltante({ fotos: 0, servicios: 0, texto: "" })).toBe("Falta agregar una foto, elegir un servicio y describir el problema.");
-    expect(textoFaltante({ fotos: 1, servicios: 0, texto: "Suela" })).toBe("Falta elegir un servicio.");
-    // Menos de 5 letras todavía no cuenta como descripción.
+    expect(textoFaltante({ fotos: 1, servicios: 0, texto: "Suela" })).toBe("Falta elegir un servicio y describir el problema.");
+    // Menos de 10 letras todavía no cuenta como descripción.
     expect(textoFaltante({ fotos: 1, texto: "Sue" })).toBe("Falta describir el problema.");
   });
 });
