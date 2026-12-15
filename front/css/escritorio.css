@@ -126,7 +126,7 @@ html[data-escritorio] .mapa > .pantalla__cuerpo {
   grid-column: 2;
   grid-row: 1;
   display: grid;
-  grid-template-columns: minmax(280px, 400px) minmax(0, 1fr);
+  grid-template-columns: var(--mapa-lateral-ancho, minmax(280px, 400px)) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 0;
   min-width: 0;
@@ -140,18 +140,22 @@ html[data-escritorio] .mapa > .pantalla__cuerpo {
 
 /* Panel lateral oculto: el mapa ocupa todo el ancho. */
 html[data-escritorio] .mapa.mapa--panel-oculto > .pantalla__cuerpo {
-  grid-template-columns: 0 minmax(0, 1fr);
+  grid-template-columns: 0px minmax(0, 1fr);
 }
 
 html[data-escritorio] .mapa.mapa--panel-oculto .mapa__lateral {
+  border-right: 0;
+}
+
+html[data-escritorio] .mapa.mapa--panel-oculto .mapa__superior,
+html[data-escritorio] .mapa.mapa--panel-oculto .mapa__lista {
   visibility: hidden;
   pointer-events: none;
-  border-right: 0;
 }
 
 /* Panel lateral ampliado: la lista ocupa todo y el mapa se oculta. */
 html[data-escritorio] .mapa.mapa--panel-ampliado > .pantalla__cuerpo {
-  grid-template-columns: minmax(0, 1fr) 0;
+  grid-template-columns: minmax(0, 1fr) 0px;
 }
 
 html[data-escritorio] .mapa.mapa--panel-ampliado .mapa__lienzo,
@@ -161,7 +165,7 @@ html[data-escritorio] .mapa.mapa--panel-ampliado .mapa__ubicar {
 }
 
 html[data-escritorio] .mapa__lateral {
-  position: static;
+  position: relative;
   grid-column: 1;
   grid-row: 1;
   width: auto;
@@ -170,9 +174,10 @@ html[data-escritorio] .mapa__lateral {
   height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   border-right: 1px solid var(--color-borde);
   background: var(--color-superficie);
+  z-index: 20;
 }
 
 html[data-escritorio] .mapa__superior {
@@ -629,81 +634,53 @@ html[data-escritorio] .pedidos > .barra {
   text-decoration: none;
 }
 
-/* Controles del panel lateral del mapa (solo escritorio). */
-.mapa__panel-controles {
+/* Asa horizontal para ajustar el panel lateral del mapa (solo escritorio). */
+.mapa__borde-lateral {
   display: none;
 }
 
-.mapa__panel-mostrar {
-  display: none;
-}
-
-html[data-escritorio] .mapa__panel-controles {
+html[data-escritorio] .mapa__borde-lateral {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--espacio-2);
-  padding: 0 var(--espacio-3) var(--espacio-2);
-  border-bottom: 1px solid var(--color-borde);
-  background: var(--color-superficie);
-}
-
-html[data-escritorio] .mapa__panel-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-chico);
-  background: var(--color-superficie);
-  color: var(--color-texto-suave);
-  font: inherit;
-  font-size: var(--texto-pequeno);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-html[data-escritorio] .mapa__panel-btn:hover {
-  background: var(--color-superficie-alt);
-  color: var(--color-espresso);
-}
-
-html[data-escritorio] .mapa__panel-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--anillo-foco);
-}
-
-html[data-escritorio] .mapa__panel-mostrar {
-  display: none;
+  justify-content: center;
   position: absolute;
-  top: var(--espacio-3);
-  left: var(--espacio-3);
-  z-index: 500;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 14px;
+  top: 0;
+  right: -10px;
+  width: 20px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 30;
+  touch-action: none;
+}
+
+html[data-escritorio] .mapa__asa-lateral {
+  width: 6px;
+  height: 56px;
+  padding: 0;
   border: 1px solid var(--color-borde);
-  border-radius: var(--radio);
-  background: var(--color-superficie);
-  color: var(--color-espresso);
-  font: inherit;
-  font-size: var(--texto-secundario);
-  font-weight: 600;
-  box-shadow: var(--sombra-2);
-  cursor: pointer;
-}
-
-html[data-escritorio] .mapa.mapa--panel-oculto .mapa__panel-mostrar {
-  display: inline-flex;
-}
-
-html[data-escritorio] .mapa__panel-mostrar:hover {
+  border-radius: 999px;
   background: var(--color-superficie-alt);
+  box-shadow: var(--sombra-1);
+  cursor: col-resize;
 }
 
-html[data-escritorio] .mapa__panel-mostrar:focus-visible {
+html[data-escritorio] .mapa__borde-lateral:hover .mapa__asa-lateral,
+html[data-escritorio] .mapa--lateral-arrastrando .mapa__asa-lateral {
+  background: var(--color-cuero-suave);
+  border-color: var(--color-cuero);
+}
+
+html[data-escritorio] .mapa__asa-lateral:focus-visible {
   outline: none;
   box-shadow: var(--anillo-foco);
+}
+
+html[data-escritorio] .mapa--lateral-arrastrando,
+html[data-escritorio] .mapa--lateral-arrastrando * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+html[data-escritorio] .mapa.mapa--panel-oculto .mapa__borde-lateral {
+  right: -10px;
 }
