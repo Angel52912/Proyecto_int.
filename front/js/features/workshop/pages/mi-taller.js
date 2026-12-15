@@ -169,6 +169,12 @@ function pintar({ taller, stats, resenas }) {
     crear("section", { clase: "tarjeta mi-taller__rendimiento", attrs: { "aria-labelledby": "mi-taller-rendimiento-titulo" } }, [
       crear("h2", { clase: "mi-taller__rendimiento-titulo", texto: "Rendimiento", attrs: { id: "mi-taller-rendimiento-titulo" } }),
       resumenRendimiento,
+      resenas.items.length === 0
+        ? null
+        : crear("div", { clase: "mi-taller__resenas" }, [
+            crear("h3", { clase: "mi-taller__resenas-titulo", texto: "Reseñas recientes" }),
+            crearListaResenas(resenas.items),
+          ]),
       crear("div", { clase: "mi-taller__cifras", attrs: { "aria-label": "Indicadores del taller" } }, [
         crearCifra("Pedidos entregados", String(stats.orders.delivered)),
         crearCifra("A tiempo", textoATiempo(stats.orders.on_time_pct), "estadistica--exito"),
@@ -176,9 +182,6 @@ function pintar({ taller, stats, resenas }) {
         crearCifra("Listos para entregar", String(stats.orders.ready)),
       ]),
     ]),
-    resenas.items.length === 0
-      ? null
-      : crear("section", { clase: "seccion mi-taller__resenas" }, [crear("h2", { clase: "seccion__titulo", texto: "Reseñas recientes" }), crearListaResenas(resenas.items)]),
   ];
 }
 
