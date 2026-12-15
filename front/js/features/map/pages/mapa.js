@@ -627,13 +627,54 @@ export async function renderMapa({ consulta }) {
     ]),
   ]);
 
+  /** Ajusta el mapa cuando cambia el tamaño del panel lateral. */
+  const ajustarMapa = () => requestAnimationFrame(() => mapa?.invalidateSize?.());
+
+  /** @type {HTMLElement | null} */
+  let raizMapa = null;
+  const btnOcultarPanel = /** @type {HTMLButtonElement} */ (
+    crear("button", { clase: "mapa__panel-btn", attrs: { type: "button", "aria-label": "Ocultar lista de talleres", title: "Ocultar lista" } }, [icono("atras", { tam: 16 }), crear("span", { texto: "Ocultar lista" })])
+  );
+  const btnAmpliarPanel = /** @type {HTMLButtonElement} */ (
+    crear("button", { clase: "mapa__panel-btn", attrs: { type: "button", "aria-label": "Ampliar lista de talleres", "aria-pressed": "false", title: "Ampliar lista" } }, [crear("span", { texto: "Ampliar lista" })])
+  );
+  const btnMostrarPanel = /** @type {HTMLButtonElement} */ (
+    crear("button", { clase: "mapa__panel-mostrar", attrs: { type: "button", "aria-label": "Mostrar lista de talleres" } }, [icono("adelante", { tam: 18 }), crear("span", { texto: "Mostrar lista" })])
+  );
+  const controlesPanel = crear("div", { clase: "mapa__panel-controles" }, [btnAmpliarPanel, btnOcultarPanel]);
+
+  function mostrarPanel() {
+    raizMapa?.classList.remove("mapa--panel-oculto");
+    ajustarMapa();
+  }
+  function ocultarPanel() {
+    raizMapa?.classList.remove("mapa--panel-ampliado");
+    raizMapa?.classList.add("mapa--panel-oculto");
+    btnAmpliarPanel.setAttribute("aria-pressed", "false");
+    btnAmpliarPanel.textContent = "Ampliar lista";
+    ajustarMapa();
+  }
+  function alternarAmpliarPanel() {
+    if (!raizMapa) return;
+    const ampliado = raizMapa.classList.toggle("mapa--panel-ampliado");
+    raizMapa.classList.remove("mapa--panel-oculto");
+    btnAmpliarPanel.setAttribute("aria-pressed", String(ampliado));
+    btnAmpliarPanel.textContent = ampliado ? "Volver al mapa" : "Ampliar lista";
+    ajustarMapa();
+  }
+  btnOcultarPanel.addEventListener("click", ocultarPanel);
+  btnAmpliarPanel.addEventListener("click", alternarAmpliarPanel);
+  btnMostrarPanel.addEventListener("click", mostrarPanel);
+
   const pantalla = crearPantalla({ rol: "client", activa: "mapa", clase: "mapa" }, [
     crear("h1", { clase: "oculto-visual", texto: "Mapa de talleres" }),
     mapaContenedor,
-    crear("div", { clase: "mapa__lateral" }, [superior, lista]),
+    crear("div", { clase: "mapa__lateral" }, [superior, controlesPanel, lista]),
     botonUbicacion,
+    btnMostrarPanel,
     tarjeta,
   ]);
+  raizMapa = pantalla;
   // El fondo y el panel se cuelgan de la pantalla (no del cuerpo, que conserva un transform de animación).
   pantalla.append(fondo, panel);
   alSalir(() => {
