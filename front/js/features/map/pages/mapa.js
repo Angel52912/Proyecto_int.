@@ -192,9 +192,12 @@ export async function renderMapa({ consulta }) {
   }, true);
 
   /** Repinta la lámina conservando el borde, el asa y el panel desplegable. */
+  /** Repinta la lámina conservando el borde, el asa y el panel desplegable. */
   function pintarContenidoTarjeta(hijos, conLista = true) {
     if (!conLista) cerrarLista();
+    const scrollTarjeta = tarjeta.scrollTop;
     tarjeta.replaceChildren(...(conLista ? [borde, ...hijos, desplegable] : hijos));
+    tarjeta.scrollTop = scrollTarjeta;
   }
   alSalir(() => {
     window.removeEventListener("pointermove", seguirArrastre);
@@ -546,17 +549,11 @@ export async function renderMapa({ consulta }) {
   // Salir de la lista (aunque sea hacia el mapa) devuelve la marca al taller elegido, sin mover la vista.
   lista.addEventListener("mouseleave", restaurarPin);
 
-  /** Ficha de la lista (PC) que corresponde al taller, para llevarla a la vista. */
-  function filaDe(id) {
-    return [...lista.querySelectorAll(".mapa__fila")].find((fila) => fila.getAttribute("data-taller-id") === id) ?? null;
-  }
-
   /**
    * Elige un taller y centra el mapa en él, sin abrir su perfil: es el primer toque de una ficha o de un pin.
    * @param {any} taller
    */
   function elegir(taller) {
-    if (!esEscritorio()) cerrarLista();
     pintarTarjeta(taller);
     if (mapa) {
       // Solo se repintan los pines para marcar el elegido; la vista no salta, solo se desliza hacia él.
@@ -564,8 +561,7 @@ export async function renderMapa({ consulta }) {
       capa = pintarPines(mapa, resultados, { ubicacion: estado.ubicacion, alElegir: alTocarPin, seleccionado: taller.id, ajustar: false });
       mapa.panTo([taller.lat, taller.lng]);
     }
-    // El pin también lleva a la ficha: en PC se desplaza la lista hasta el taller elegido.
-    filaDe(taller.id)?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    // Se conserva la posición de la lista/lámina que la persona ya tenía.
   }
 
   /** Toque en un pin: si ya estaba elegido abre su perfil; si no, lo elige y muestra su ficha. */
@@ -589,10 +585,17 @@ export async function renderMapa({ consulta }) {
   }
 
   /** Ambas listas comparten hover y toque; en móvil la lámina se cierra al elegir otra ficha. */
+  /** Ambas listas comparten hover y toque; conserva la posición de desplazamiento al repintar. */
   function pintarLista() {
+    const scrollLista = lista.scrollTop;
+    const scrollMovil = listaMovil.scrollTop;
+    const scrollDesplegable = desplegable.scrollTop;
     const eventos = { alPasar: resaltarPin, alTocar: alTocarFicha };
     lista.replaceChildren(...contenidoDeLista(eventos));
     listaMovil.replaceChildren(...contenidoDeLista(eventos));
+    lista.scrollTop = scrollLista;
+    listaMovil.scrollTop = scrollMovil;
+    desplegable.scrollTop = scrollDesplegable;
   }
 
   /** Descarta respuestas viejas cuando se escribe rápido (solo pinta la última búsqueda). */
