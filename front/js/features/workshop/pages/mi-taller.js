@@ -4,9 +4,10 @@ import { cerrarSesion } from "../../auth/flujo.js";
 import { formatearFecha } from "../../../lib/fechas.js";
 import { crear, enlace } from "../../../ui/dom.js";
 import { cargarEn, crearVacio } from "../../../ui/estados.js";
+import { confirmar } from "../../../ui/confirmar.js";
 import { crearFoto } from "../../../ui/foto.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearBotonCerrarSesion, crearBotonVolver, crearEnlaceEditarPerfil, crearEstrellas, crearInsignia, crearPantalla } from "../../../ui/layout.js";
+import { crearBotonVolver, crearEnlaceEditarPerfil, crearEstrellas, crearInsignia, crearPantalla } from "../../../ui/layout.js";
 import { crearSelectorTema } from "../../../ui/tema.js";
 import { api } from "../index.js";
 
@@ -14,6 +15,32 @@ import { api } from "../index.js";
 const RESENAS_POR_PAGINA = 100;
 /** Reseñas visibles al abrir la pantalla; "Ver más" muestra las siguientes. */
 const RESENAS_VISIBLES = 10;
+
+/** Pide confirmación y solo entonces cierra la sesión existente. */
+async function pedirCerrarSesion() {
+  const confirmado = await confirmar({
+    titulo: "¿Cerrar sesión?",
+    mensaje: "Para volver a entrar necesitarás tu correo o tu cuenta de Google.",
+    aceptar: "Cerrar sesión",
+    cancelar: "Cancelar",
+    peligro: true,
+  });
+  if (confirmado) await cerrarSesion();
+}
+
+/**
+ * Grupo de ajustes con el mismo estilo del perfil del cliente.
+ * @param {string} id
+ * @param {string} titulo
+ * @param {Node | Node[]} contenido
+ */
+function crearGrupo(id, titulo, contenido) {
+  const hijos = Array.isArray(contenido) ? contenido : [contenido];
+  return crear("section", { clase: "perfil-seccion", attrs: { "aria-labelledby": id } }, [
+    crear("h2", { clase: "perfil-seccion__titulo", texto: titulo, attrs: { id } }),
+    ...hijos,
+  ]);
+}
 
 /**
  * Cuántas reseñas hay de cada número de estrellas.
@@ -40,12 +67,16 @@ export function textoATiempo(porcentaje) {
 }
 
 /**
+ * Dato compacto del rendimiento (valor arriba, etiqueta abajo).
  * @param {string} etiqueta
  * @param {string} valor
  * @param {string} [clase]
  */
 const crearCifra = (etiqueta, valor, clase = "") =>
-  crear("div", { clase: "tarjeta" }, [crear("p", { clase: "tarjeta__detalle", texto: etiqueta }), crear("p", { clase: `estadistica ${clase}`.trim(), texto: valor })]);
+  crear("div", { clase: "mi-taller__cifra" }, [
+    crear("p", { clase: `estadistica ${clase}`.trim(), texto: valor }),
+    crear("p", { clase: "mi-taller__cifra-etiqueta", texto: etiqueta }),
+  ]);
 
 /** @param {{ id: string, rating: number, tags: string[], comment: string | null, created_at: string }} resena */
 const crearResena = (resena) =>
@@ -92,32 +123,16 @@ function pintar({ taller, stats, resenas }) {
       ? crearInsignia("Visible en el mapa", "exito")
       : crearInsignia("Borrador: no visible", "neutra");
 
-  return [
-    crear("div", { clase: "tarjeta tarjeta--enlace mi-taller__perfil" }, [
-      crear("div", { clase: "mi-taller__cabecera" }, [
-        crearFoto(taller.photos?.find((/** @type {any} */ f) => f.kind === "profile")?.url, "Foto del taller", "mi-taller__foto", taller.name ?? undefined),
-        crear("div", { clase: "tarjeta__cuerpo" }, [
-          crear("h2", { clase: "tarjeta__titulo mi-taller__nombre", texto: taller.name ?? "Mi taller" }),
-          crear("p", { clase: "tarjeta__detalle mi-taller__ubicacion" }, [icono("mapa", { tam: 14 }), crear("span", { texto: taller.colonia ? `${taller.colonia}, Mérida` : "Sin dirección" })]),
-          estado,
-          crearEnlaceEditarPerfil("taller"),
-          enlace("/artesano/taller", { clase: "btn-edit-profile", texto: "Editar datos del taller" }),
-        ]),
-      ]),
-      // Descripción opcional del taller; si está vacía, una invitación discreta a escribirla.
-      taller.description
-        ? crear("p", { clase: "mi-taller__descripcion", texto: taller.description })
-        : enlace("/artesano/taller", { clase: "mi-taller__sin-descripcion", texto: "Agrega una breve descripción de tu taller" }),
-    ]),
+  const resumenRendimiento =
     total === 0
-      ? crear("div", { clase: "tarjeta reputacion reputacion--vacia" }, [
-          crear("span", { clase: "reputacion__icono", attrs: { "aria-hidden": "true" } }, [icono("estrella", { tam: 22 })]),
+      ? crear("div", { clase: "mi-taller__rendimiento-resumen" }, [
+          crear("span", { clase: "reputacion__icono", attrs: { "aria-hidden": "true" } }, [icono("estrella", { tam: 20 })]),
           crear("div", {}, [
             crear("p", { clase: "reputacion__titulo", texto: "Aún no tienes reseñas" }),
-            crear("p", { clase: "tarjeta__detalle", texto: "Aparecen cuando un cliente califica un pedido entregado." }),
+            crear("p", { clase: "mi-taller__rendimiento-nota", texto: "Aparecen cuando un cliente califica un pedido entregado." }),
           ]),
         ])
-      : crear("div", { clase: "tarjeta reputacion" }, [
+      : crear("div", { clase: "mi-taller__rendimiento-resumen" }, [
           crear("div", { clase: "reputacion__promedio" }, [
             crear("strong", { texto: promedio === null ? "–" : promedio.toFixed(1) }),
             crearEstrellas(promedio),
@@ -132,31 +147,80 @@ function pintar({ taller, stats, resenas }) {
               return crear("li", { attrs: { "aria-label": `${n} estrellas: ${distribucion[/** @type {1|2|3|4|5} */ (n)]}` } }, [crear("span", { texto: String(n), attrs: { "aria-hidden": "true" } }), crear("span", { clase: "reputacion__barra" }, [barra])]);
             }),
           ),
+        ]);
+
+  return [
+    crear("div", { clase: "tarjeta tarjeta--enlace mi-taller__perfil" }, [
+      crear("div", { clase: "mi-taller__cabecera" }, [
+        crearFoto(taller.photos?.find((/** @type {any} */ f) => f.kind === "profile")?.url, taller.name ? `Foto de ${taller.name}` : "Foto del taller", "mi-taller__foto", taller.name ?? undefined),
+        crear("div", { clase: "tarjeta__cuerpo" }, [
+          crear("h2", { clase: "tarjeta__titulo mi-taller__nombre", texto: taller.name ?? "Mi taller" }),
+          crear("p", { clase: "tarjeta__detalle mi-taller__ubicacion" }, [icono("mapa", { tam: 14 }), crear("span", { texto: taller.colonia ? `${taller.colonia}, Mérida` : "Sin dirección" })]),
+          estado,
+          crearEnlaceEditarPerfil("taller"),
+          enlace("/artesano/taller", { clase: "btn-edit-profile", texto: "Editar datos del taller" }),
         ]),
-    crear("div", { clase: "presupuesto__datos mi-taller__cifras" }, [
-      crearCifra("Pedidos entregados", String(stats.orders.delivered)),
-      crearCifra("A tiempo", textoATiempo(stats.orders.on_time_pct), "estadistica--exito"),
-      crearCifra("En proceso", String(stats.orders.in_progress)),
-      crearCifra("Listos para entregar", String(stats.orders.ready)),
+      ]),
+      // Descripción opcional del taller; si está vacía, una invitación discreta a escribirla.
+      taller.description
+        ? crear("p", { clase: "mi-taller__descripcion", texto: taller.description })
+        : enlace("/artesano/taller", { clase: "mi-taller__sin-descripcion", texto: "Agrega una breve descripción de tu taller" }),
     ]),
-    // Sin reseñas, la tarjeta de reputación ya lo dice: no se repite aquí.
-    resenas.items.length === 0
-      ? null
-      : crear("section", { clase: "seccion mi-taller__resenas" }, [crear("h2", { clase: "seccion__titulo", texto: "Reseñas recientes" }), crearListaResenas(resenas.items)]),
+    crear("section", { clase: "tarjeta mi-taller__rendimiento", attrs: { "aria-labelledby": "mi-taller-rendimiento-titulo" } }, [
+      crear("h2", { clase: "mi-taller__rendimiento-titulo", texto: "Rendimiento", attrs: { id: "mi-taller-rendimiento-titulo" } }),
+      resumenRendimiento,
+      resenas.items.length === 0
+        ? null
+        : crear("div", { clase: "mi-taller__resenas" }, [
+            crear("h3", { clase: "mi-taller__resenas-titulo", texto: "Reseñas recientes" }),
+            crearListaResenas(resenas.items),
+          ]),
+      crear("div", { clase: "mi-taller__cifras", attrs: { "aria-label": "Indicadores del taller" } }, [
+        crearCifra("Pedidos entregados", String(stats.orders.delivered)),
+        crearCifra("A tiempo", textoATiempo(stats.orders.on_time_pct), "estadistica--exito"),
+        crearCifra("En proceso", String(stats.orders.in_progress)),
+        crearCifra("Listos para entregar", String(stats.orders.ready)),
+      ]),
+    ]),
   ];
 }
 
 /** @returns {Promise<Node>} */
 export async function renderMiTaller() {
   const contenido = crear("div", { clase: "mi-taller__contenido" });
+  const salirFila = crear("button", {
+    clase: "perfil-opcion perfil__fila-salir",
+    attrs: { type: "button", "data-accion": "cerrar-sesion" },
+    on: { click: pedirCerrarSesion },
+  });
+  salirFila.append(
+    crear("span", { clase: "perfil-dato__icono", attrs: { "aria-hidden": "true" } }, [icono("salir", { tam: 18 })]),
+    crear("span", { clase: "perfil-opcion__texto", texto: "Cerrar sesión" }),
+  );
+
+  const ajustes = crear("div", { clase: "mi-taller__ajustes" }, [
+    crearGrupo("mi-taller-ajustes", "Ajustes", [
+      crear("ul", { clase: "perfil-lista" }, [
+        crear("li", { clase: "perfil-fila-tema" }, [crearSelectorTema()]),
+        crear("li", {}, [salirFila]),
+      ]),
+    ]),
+  ]);
+
   const pantalla = crearPantalla({ rol: "craftsman", activa: "perfil", clase: "mi-taller" }, [
     crear("div", { clase: "mi-taller__titulo-fila" }, [
       // Mismo círculo y handler que el perfil del cliente; si no hay historial, vuelve al tablero.
       crearBotonVolver("/artesano/tablero", "mi-taller__volver"),
       crear("h1", { clase: "pantalla__titulo", texto: "Mi taller" }),
+      crear("button", {
+        clase: "boton-circular perfil__salir-mini",
+        attrs: { type: "button", "aria-label": "Cerrar sesión", title: "Cerrar sesión", "data-accion": "cerrar-sesion" },
+        on: { click: pedirCerrarSesion },
+      }, [icono("salir", { tam: 20 })]),
     ]),
     contenido,
-    crear("div", { clase: "acciones-perfil" }, [crearSelectorTema(), crearBotonCerrarSesion(cerrarSesion)]),
+    ajustes,
+    crear("footer", { clase: "perfil__pie", texto: "MiXanab · Mérida, Yuc." }),
   ]);
   cargarEn(contenido, async () => {
     const taller = await api.getMyWorkshop();

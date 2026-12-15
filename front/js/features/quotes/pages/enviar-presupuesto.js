@@ -15,32 +15,38 @@ import { crearBoton, crearInsignia, crearPantalla } from "../../../ui/layout.js"
 import { mensajeDeError } from "../../../ui/mensajes.js";
 import { crearPriceInput } from "../../../ui/price-input.js";
 import { api } from "../index.js";
-import { MAX_PRICE, MENSAJE_MAX_PRICE } from "../../../../../apis/lib/validate.js";
 import { fechaDeHoy } from "../../../../../apis/api-mixanab/quotes/validar.js";
+import { conBloqueo, conectarFecha, hoyISO, REGLAS, validarFecha, validarMonto, validarTexto } from "../../../lib/reglas-pedidos.js";
 import { descripcionDelDetalle } from "./presupuesto.js";
 import { mostrarAvisoFlotante } from "../../../ui/aviso-flotante.js";
-import { validarEnVivo } from "../../../ui/validacion.js";
+import { mostrarErrorCampo, validarEnVivo } from "../../../ui/validacion.js";
 
 /**
  * Valida el formulario antes de llamar a la api (la api vuelve a validar).
+ * `ahora` existe para pruebas deterministas; sin él, "hoy" se calcula en la zona de Mérida.
  * @param {{ monto: string, fecha: string, detalle: string }} valores
  * @param {Date} [ahora]
  * @returns {{ errores: Record<string, string>, datos: { amount_mxn: number, delivery_date: string, detail: Record<string, string> } | null }}
  */
-export function validarFormularioPresupuesto(valores, ahora = new Date()) {
+export function validarFormularioPresupuesto(valores, ahora) {
   /** @type {Record<string, string>} */
   const errores = {};
-  const monto = Number(valores.monto);
-  if (monto > MAX_PRICE) {
-    errores.monto = MENSAJE_MAX_PRICE;
-  } else if (!Number.isFinite(monto) || monto <= 0 || Math.abs(Math.round(monto * 100) - monto * 100) > 1e-6) {
-    errores.monto = "Escribe un costo mayor a $0 (máximo 2 decimales).";
-  }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(valores.fecha) || valores.fecha < fechaDeHoy(ahora)) errores.fecha = "Elige una fecha de hoy en adelante.";
-  if (valores.detalle.length > 1500) errores.detalle = "El detalle es demasiado largo.";
-  if (Object.keys(errores).length > 0) return { errores, datos: null };
-  const detalle = valores.detalle.trim();
-  return { errores, datos: { amount_mxn: monto, delivery_date: valores.fecha, detail: detalle ? { descripcion: detalle } : {} } };
+  const hoy = ahora ? fechaDeHoy(ahora) : hoyISO();
+  const fecha = validarFecha(valores.fecha, { hoy });
+  if (!fecha.ok) errores.fecha = fecha.mensaje;
+  const monto = validarMonto(valores.monto);
+  if (!monto.ok) errores.monto = monto.mensaje;
+  const detalle = validarTexto(valores.detalle, { max: REGLAS.NOTA_MAX, nombre: "La nota" });
+  if (!detalle.ok) errores.detalle = detalle.mensaje;
+  if (!fecha.ok || !monto.ok || !detalle.ok) return { errores, datos: null };
+  return {
+    errores,
+    datos: {
+      amount_mxn: monto.valor,
+      delivery_date: valores.fecha,
+      detail: detalle.valor ? { descripcion: detalle.valor } : {},
+    },
+  };
 }
 
 /**
@@ -59,6 +65,28 @@ function crearCampo(id, etiqueta, control, iconoNombre) {
     controlConIcono,
     crear("div", { clase: "enviar-presupuesto__mensaje" }, [error]),
   ]);
+}
+
+/**
+ * Campo de fecha con ayuda y error propios (los usa `conectarFecha`).
+ * @param {HTMLInputElement} control
+ * @returns {{ campo: HTMLElement, ayuda: HTMLElement, error: HTMLElement }}
+ */
+function crearCampoFecha(control) {
+  const id = "fecha";
+  control.id = id;
+  const ayuda = crear("p", { clase: "campo__ayuda", attrs: { id: `${id}-ayuda` } });
+  const error = crear("p", { clase: "campo__error", attrs: { id: `${id}-error`, "aria-live": "polite" } });
+  control.setAttribute("aria-describedby", `${id}-ayuda ${id}-error`);
+  return {
+    campo: crear("div", { clase: "campo" }, [
+      crear("label", { texto: "Entrega", attrs: { for: id } }),
+      crear("div", { clase: "field-icon" }, [icono("calendario", { tam: 18 }), control]),
+      crear("div", { clase: "enviar-presupuesto__mensaje" }, [ayuda, error]),
+    ]),
+    ayuda,
+    error,
+  };
 }
 
 /**
@@ -104,8 +132,8 @@ function pintar({ solicitud, vigente }) {
 
   const { campo: campoMonto, input: monto } = crearPriceInput({ id: "monto", etiqueta: "Costo (MXN)", valor: vigente ? String(vigente.amount_mxn) : "", sustantivo: "costo", requerido: true });
   reservarMensajes(campoMonto);
-  const fecha = /** @type {HTMLInputElement} */ (crear("input", { attrs: { class: "enviar-presupuesto__fecha", type: "date", min: fechaDeHoy(), required: true } }));
-  const detalle = /** @type {HTMLTextAreaElement} */ (crear("textarea", { attrs: { rows: 4, maxlength: 1500, placeholder: "Ej. Cambio de suela de cuero, costura reforzada y limpieza con nutrición." } }));
+  const fecha = /** @type {HTMLInputElement} */ (crear("input", { attrs: { class: "enviar-presupuesto__fecha", type: "date", required: true } }));
+  const detalle = /** @type {HTMLTextAreaElement} */ (crear("textarea", { attrs: { rows: 4, maxlength: REGLAS.NOTA_MAX, placeholder: "Ej. Cambio de suela de cuero, costura reforzada y limpieza con nutrición." } }));
   if (vigente) {
     fecha.value = vigente.delivery_date;
     detalle.value = descripcionDelDetalle(vigente.detail ?? {});
@@ -113,10 +141,11 @@ function pintar({ solicitud, vigente }) {
   const aviso = crear("div", { attrs: { "aria-live": "assertive" } });
   const enviar = crearBoton(vigente ? "Actualizar presupuesto" : "Enviar presupuesto", { tipo: "submit", icono: "enviar" });
 
-  const campoFecha = crearCampo("fecha", "Entrega", fecha, "calendario");
+  const { campo: campoFecha, ayuda: ayudaFecha, error: errorFecha } = crearCampoFecha(fecha);
+  const revisarFecha = conectarFecha(fecha, { ayudaEl: ayudaFecha, mensajeEl: errorFecha });
+  const campoDetalle = crearCampo("detalle", "Detalle del trabajo", detalle);
   const fila = crear("div", { clase: "enviar-presupuesto__fila" }, [campoMonto, campoFecha]);
-  const campos = { monto: campoMonto, fecha: campoFecha, detalle: crearCampo("detalle", "Detalle del trabajo", detalle) };
-  validarEnVivo({ monto, fecha, detalle }, () => validarFormularioPresupuesto({ monto: monto.value, fecha: fecha.value, detalle: detalle.value }).errores);
+  const vivo = validarEnVivo({ monto, detalle }, () => validarFormularioPresupuesto({ monto: monto.value, fecha: fecha.value, detalle: detalle.value }).errores);
 
   const formulario = crear(
     "form",
@@ -127,29 +156,38 @@ function pintar({ solicitud, vigente }) {
         submit: async (evento) => {
           evento.preventDefault();
           aviso.replaceChildren();
-          const { errores, datos } = validarFormularioPresupuesto({ monto: monto.value, fecha: fecha.value, detalle: detalle.value });
-          for (const [nombre, contenedor] of Object.entries(campos)) {
-            contenedor.classList.toggle("campo--error", nombre in errores);
-            const salida = contenedor.querySelector(".campo__error");
-            if (salida) salida.textContent = errores[nombre] ?? "";
+          const valores = { monto: monto.value, fecha: fecha.value, detalle: detalle.value };
+          const { errores, datos } = validarFormularioPresupuesto(valores);
+          revisarFecha();
+          mostrarErrorCampo(monto, errores.monto ?? "");
+          mostrarErrorCampo(fecha, errores.fecha ?? "");
+          mostrarErrorCampo(detalle, errores.detalle ?? "");
+          if (datos === null) {
+            for (const clave of Object.keys(errores)) vivo.tocados.add(clave);
+            const primero = [
+              { mensaje: errores.monto, control: monto },
+              { mensaje: errores.fecha, control: fecha },
+              { mensaje: errores.detalle, control: detalle },
+            ].find((campo) => Boolean(campo.mensaje))?.control;
+            primero?.focus();
+            return;
           }
-          if (datos === null) return;
           if (vigente && !(await confirmar({ titulo: "¿Reemplazar el presupuesto?", mensaje: `El de ${formatearMxn(vigente.amount_mxn)} dejará de estar vigente y el cliente verá el nuevo.`, aceptar: "Reemplazar" }))) return;
-          enviar.disabled = true;
-          try {
-            await api.sendQuote(solicitud.id, datos);
-            mostrarAvisoFlotante("Presupuesto enviado al cliente.");
-            irSinRegreso(`/artesano/chat/${solicitud.id}`);
-          } catch (error) {
-            aviso.replaceChildren(
-              crear("p", {
-                clase: "aviso aviso--error",
-                attrs: { role: "alert" },
-                texto: mensajeDeError(error, { invalid_state: "Esta solicitud ya no admite presupuestos.", forbidden: "Tu taller está suspendido. No puedes enviar presupuestos." }),
-              }),
-            );
-            enviar.disabled = false;
-          }
+          await conBloqueo(enviar, async () => {
+            try {
+              await api.sendQuote(solicitud.id, datos);
+              mostrarAvisoFlotante("Presupuesto enviado al cliente.");
+              irSinRegreso(`/artesano/chat/${solicitud.id}`);
+            } catch (error) {
+              aviso.replaceChildren(
+                crear("p", {
+                  clase: "aviso aviso--error",
+                  attrs: { role: "alert" },
+                  texto: mensajeDeError(error, { invalid_state: "Esta solicitud ya no admite presupuestos.", forbidden: "Tu taller está suspendido. No puedes enviar presupuestos." }),
+                }),
+              );
+            }
+          });
         },
       },
     },
@@ -157,7 +195,7 @@ function pintar({ solicitud, vigente }) {
       crear("h2", { clase: "seccion__titulo", texto: vigente ? "Actualizar presupuesto" : "Tu presupuesto" }),
       vigente ? crear("p", { clase: "texto-secundario", texto: `Vigente: ${formatearMxn(vigente.amount_mxn)}. Al enviar uno nuevo, el anterior queda reemplazado.` }) : null,
       fila,
-      campos.detalle,
+      campoDetalle,
       aviso,
       crear("div", { clase: "acciones" }, [
         enlace(`/artesano/chat/${solicitud.id}`, { clase: "boton boton--secundario boton--chico", texto: "Abrir chat con el cliente" }),

@@ -111,14 +111,14 @@
   color: var(--color-texto-suave);
 }
 
-/* ── Fases: hechas en azul marino, pendientes en gris claro ── */
+/* ── Fases: hechas en el acento verde, pendientes en gris claro ── */
 .pasos__segmento,
 .progreso {
   background: var(--color-borde);
 }
 
 .pasos__segmento--actual {
-  background: linear-gradient(90deg, var(--color-cenote) 50%, var(--color-borde) 50%);
+  background: linear-gradient(90deg, var(--color-cuero) 50%, var(--color-borde) 50%);
 }
 
 /* ── Avisos dentro de la pantalla ── */
@@ -355,11 +355,13 @@ html[data-escritorio] .nav-inferior__enlace[aria-current="page"] {
 }
 
 .categoria__icono {
-  background: var(--color-reparacion-suave);
+  background: var(--color-cuero-suave);
+  color: var(--color-cuero);
 }
 
 .categoria--cleaning .categoria__icono {
-  background: var(--color-limpieza-suave);
+  background: var(--color-cuero-suave);
+  color: var(--color-cuero);
 }
 
 .seccion__titulo {
@@ -1354,19 +1356,13 @@ html:not([data-escritorio]) :is(.mapa__tarjeta--abierta, .mapa__tarjeta--arrastr
   color: var(--color-texto-tenue);
 }
 
-/* Selector de tema: la opción elegida como las pestañas (superficie y texto), no en el acento. */
+/* Selector de tema: opciones neutras; la elegida se marca con el tinte y el borde del acento. */
 .selector-tema__opciones {
   background: var(--color-arena);
 }
 
 .selector-tema__opcion {
   color: var(--color-texto-suave);
-}
-
-.selector-tema__opcion[aria-pressed="true"] {
-  background: var(--color-superficie);
-  color: var(--color-espresso);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
 }
 
 /* ── Ventana de confirmación (ui/confirmar.js): con los colores del tema, no la del navegador ── */

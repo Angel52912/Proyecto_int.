@@ -13,6 +13,47 @@
 
 export const RUTA_ACCESO = "/acceso";
 
+const NOMBRE_APP = "MiXanab";
+
+/** Títulos de las pantallas principales; el resto usa el h1 de la barra o de la pantalla. */
+const TITULOS = Object.freeze({
+  "/": NOMBRE_APP,
+  "/inicio": NOMBRE_APP,
+  "/principal": "Inicio",
+  "/mapa": "Buscar",
+  "/pedidos": "Pedidos",
+  "/chats": "Chats",
+  "/perfil": "Mi perfil",
+  "/talleres": "Talleres",
+  "/avisos": "Avisos",
+  "/simulacion": "Modo simulado",
+  "/artesano/tablero": "Tablero",
+  "/artesano/solicitudes": "Solicitudes",
+  "/artesano/chats": "Chats",
+  "/artesano/avisos": "Avisos",
+  "/artesano/perfil": "Mi taller",
+  "/artesano/historial": "Historial",
+});
+
+/**
+ * Actualiza el título de la pestaña con el nombre de la vista.
+ * @param {string} ruta
+ * @param {HTMLElement} raiz
+ */
+function aplicarTitulo(ruta, raiz) {
+  const fijo = TITULOS[ruta];
+  if (fijo === NOMBRE_APP) {
+    document.title = NOMBRE_APP;
+    return;
+  }
+  if (fijo) {
+    document.title = `${fijo} · ${NOMBRE_APP}`;
+    return;
+  }
+  const titulo = raiz.querySelector(".barra__titulo, .pantalla__titulo")?.textContent?.trim();
+  document.title = titulo ? `${titulo} · ${NOMBRE_APP}` : NOMBRE_APP;
+}
+
 /**
  * @param {string} patron
  * @returns {{ expresion: RegExp, claves: string[] }}
@@ -80,6 +121,7 @@ export function crearRouter({ rutas, contenedor, obtenerSesion }) {
     titulo.className = "estado-error";
     titulo.textContent = mensaje;
     contenedor.replaceChildren(titulo);
+    document.title = NOMBRE_APP;
     prepararVista();
     // También es una pantalla definitiva: quien espere el primer pintado (pantalla de carga) puede soltar.
     window.dispatchEvent(new CustomEvent("mixanab:pantalla"));
@@ -146,6 +188,7 @@ export function crearRouter({ rutas, contenedor, obtenerSesion }) {
       if (analizarHash(window.location.hash).ruta !== ruta) return;
       marcarDireccion(ruta);
       contenedor.replaceChildren(vista);
+      aplicarTitulo(ruta, contenedor);
       prepararVista();
       // Aviso para quien decora la pantalla ya pintada (contadores de la barra, ui/… y features/…).
       window.dispatchEvent(new CustomEvent("mixanab:pantalla", { detail: { ruta } }));

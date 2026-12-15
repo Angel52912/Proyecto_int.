@@ -126,7 +126,7 @@ export function crearNavegacion(rol, activa) {
           crear("span", { texto: PERFIL[rol].texto }),
         ])
       : null;
-  return crear("nav", { clase: "nav-inferior", attrs: { "aria-label": "Navegación principal" } }, [marca, lista, perfil]);
+  return crear("nav", { clase: "nav-inferior", attrs: { "aria-label": "Principal" } }, [marca, lista, perfil]);
 }
 
 /**

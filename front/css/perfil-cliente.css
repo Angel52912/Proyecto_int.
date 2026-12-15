@@ -1,24 +1,15 @@
-/* Mi perfil (Cliente) */
+/* Mi perfil (Cliente): resumen de la cuenta a la izquierda y ajustes a la derecha en laptop.
+   En celular todo va en una columna y «Cerrar sesión» queda también como ícono en la cabecera. */
 
-/* El cuerpo no añade relleno lateral: el contenedor interior es el que fija el ancho y el centro. */
-.perfil-cliente > .pantalla__cuerpo {
-  padding-inline: 0;
-}
-
-.perfil-cliente__cabecera,
-.perfil-cliente__contenido {
-  width: 100%;
-  max-width: 720px;
-  margin-inline: auto;
-  padding-inline: 16px;
-}
-
-/* Título y Volver en una misma fila; el margen que antes llevaba el h1 pasa al contenedor. */
+/* Título, Volver y acceso rápido a cerrar sesión en una misma fila. */
 .perfil-cliente__cabecera {
   display: flex;
   align-items: center;
   gap: var(--espacio-3);
+  width: 100%;
+  max-width: 984px;
   margin-top: var(--espacio-2);
+  margin-inline: auto;
 }
 
 .perfil-cliente__cabecera .pantalla__titulo {
@@ -36,62 +27,95 @@ html:not([data-escritorio]) .perfil-cliente__volver {
   display: inline-flex;
 }
 
+/* Acceso rápido en celular; en laptop el cierre vive en la tarjeta del resumen. */
+.perfil__salir-mini {
+  margin-left: auto;
+  color: var(--color-error);
+}
+
+html[data-escritorio] .perfil__salir-mini {
+  display: none;
+}
+
+/* Una columna en celular; dos en laptop. */
 .perfil-cliente__contenido {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-4);
+  gap: 20px;
+  width: 100%;
+  max-width: 984px;
+  margin-inline: auto;
 }
 
-/* Escritorio: el contenido se centra en el espacio que queda a la derecha de la barra lateral,
-   sin el margin-left del cuerpo de 760px que lo desplazaba. */
-html[data-escritorio] .pantalla.perfil-cliente > .pantalla__cuerpo {
-  max-width: none;
-  margin-inline: 0;
-}
-
-html[data-escritorio] .perfil-cliente__cabecera,
-html[data-escritorio] .perfil-cliente__contenido {
-  padding-inline: 24px;
-}
-
-/* Encabezado: avatar grande, nombre, rol y Editar. Comparte ancho y borde con las dos listas. */
+/* Tarjeta de resumen y listas comparten borde, radio y fondo. */
 .perfil-encabezado,
 .perfil-lista {
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
   box-shadow: var(--sombra-1);
 }
 
 .perfil-encabezado {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--espacio-2);
-  padding: var(--espacio-4) var(--espacio-3);
-  background: var(--color-superficie);
-  text-align: center;
+  gap: var(--espacio-2) var(--espacio-3);
+  padding: var(--espacio-3);
+  text-align: left;
 }
 
 .perfil-encabezado__avatar {
-  width: 88px;
-  height: 88px;
+  width: 72px;
+  height: 72px;
   background: var(--degradado-marca);
-  color: var(--color-hueso);
+  color: var(--color-sobre-color);
   font-family: var(--fuente-titulo);
-  font-size: 30px;
-  box-shadow: 0 0 0 4px var(--color-superficie), 0 0 0 6px var(--color-cuero-suave);
+  font-size: 28px;
+}
+
+.perfil-encabezado__id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
 }
 
 .perfil-encabezado__nombre {
-  margin: var(--espacio-1) 0 0;
-  font-size: var(--texto-subtitulo);
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.perfil-encabezado .btn-edit-profile,
+.perfil-encabezado .perfil__salir {
+  grid-column: 1 / -1;
+  width: 100%;
 }
 
 .perfil-encabezado .btn-edit-profile {
-  margin-top: var(--espacio-2);
+  margin-top: var(--espacio-1);
 }
 
-/* Secciones con lista de datos u opciones. */
+/* El cierre de sesión de la tarjeta solo se ve en laptop. */
+.perfil__salir {
+  display: none;
+}
+
+html[data-escritorio] .perfil__salir {
+  display: inline-flex;
+  margin-top: 0;
+}
+
+.perfil-cliente__ajustes {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Grupos con título en mayúsculas y su lista debajo. */
 .perfil-seccion {
   display: flex;
   flex-direction: column;
@@ -104,7 +128,7 @@ html[data-escritorio] .perfil-cliente__contenido {
   font-family: var(--fuente-texto);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -112,7 +136,6 @@ html[data-escritorio] .perfil-cliente__contenido {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background: var(--color-superficie);
   list-style: none;
 }
 
@@ -120,13 +143,14 @@ html[data-escritorio] .perfil-cliente__contenido {
   border-top: 1px solid var(--color-borde);
 }
 
+/* Filas de 56 px: dato de solo lectura u opción que navega. */
 .perfil-dato,
 .perfil-opcion {
   display: flex;
   align-items: center;
-  gap: var(--espacio-3);
-  min-height: 60px;
-  padding: 10px var(--espacio-3);
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px var(--espacio-3);
 }
 
 .perfil-opcion {
@@ -150,33 +174,29 @@ html[data-escritorio] .perfil-cliente__contenido {
   color: var(--color-cuero);
 }
 
-.perfil-dato__texto {
+.perfil-dato__etiqueta {
   flex: 1;
   min-width: 0;
-}
-
-.perfil-dato__texto p {
-  margin: 0;
-}
-
-.perfil-dato__etiqueta {
-  color: var(--color-gris);
-  font-size: 12px;
+  color: var(--color-texto-suave);
+  font-size: 14px;
 }
 
 .perfil-dato__valor {
+  min-width: 0;
   font-weight: 600;
+  text-align: right;
   overflow-wrap: anywhere;
 }
 
 .perfil-dato__valor--vacio {
-  color: var(--color-gris);
+  color: var(--color-texto-suave);
   font-weight: 400;
   font-style: italic;
 }
 
 .perfil-opcion__texto {
   flex: 1;
+  min-width: 0;
   font-weight: 600;
 }
 
@@ -184,11 +204,97 @@ html[data-escritorio] .perfil-cliente__contenido {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0;
-  color: var(--color-gris);
+  margin: 0 4px;
+  color: var(--color-texto-suave);
   font-size: 12px;
 }
 
-.perfil-cliente__simulado {
-  align-self: center;
+.perfil-seccion__nota .icono {
+  flex: none;
+}
+
+/* Apariencia: el selector de tema va dentro de una fila, sin pegarse al borde. */
+.perfil-fila-tema {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: 56px;
+  padding: 8px var(--espacio-3);
+}
+
+.perfil-fila-tema .selector-tema {
+  flex: 1;
+  min-width: 0;
+}
+
+.perfil-fila-tema .selector-tema__titulo {
+  color: var(--color-texto-suave);
+  font-family: var(--fuente-texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Fila de cierre de sesión en celular: mismo alto táctil, en color de error. */
+.perfil__fila-salir {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--color-error);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.perfil__fila-salir .perfil-dato__icono {
+  background: var(--color-error-suave);
+  color: var(--color-error);
+}
+
+.perfil__fila-salir .perfil-opcion__texto {
+  color: var(--color-error);
+}
+
+.perfil__fila-salir:focus-visible {
+  outline: none;
+  box-shadow: var(--anillo-foco);
+}
+
+.perfil__pie {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Laptop: resumen fijo a la izquierda y ajustes a la derecha. */
+html[data-escritorio] .perfil-cliente__contenido {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 640px);
+  gap: var(--espacio-4);
+  align-items: start;
+  justify-content: center;
+}
+
+html[data-escritorio] .perfil-encabezado {
+  position: sticky;
+  /* Bajo la barra superior fija (56 px) con un respiro. */
+  top: calc(56px + var(--espacio-3));
+  align-self: start;
+}
+
+/* En laptop el cierre ya está en la tarjeta: la fila de Sesión sobra. */
+html[data-escritorio] .perfil__sesion {
+  display: none;
+}
+
+html[data-escritorio] .perfil__pie {
+  grid-column: 1 / -1;
+}
+
+/* El cuerpo ocupa el ancho de la página; el contenido interior fija las columnas. */
+html[data-escritorio] .pantalla.perfil-cliente > .pantalla__cuerpo {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
 }

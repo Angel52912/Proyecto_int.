@@ -22,8 +22,8 @@
 }
 
 .perfil-taller .pantalla__cuerpo {
-  /* 88 px deja sitio a la barra fija del CTA sin estirar la pantalla. */
-  padding: 0 0 88px;
+  /* Sin relleno inferior aquí: la hoja blanca lo absorbe para no dejar una franja del fondo bajo el contenido. */
+  padding: 0;
   /* La animación base deja un transform que convierte al cuerpo en bloque contenedor:
      sin esto, el CTA fixed se coloca al final del cuerpo y queda fuera de la vista. */
   animation: none;
@@ -75,12 +75,14 @@ html[data-navegacion] .perfil-taller .pantalla__cuerpo {
   gap: 20px;
   /* -mt-6: solapamiento ligero sobre el banner; el pt-8 deja 8 px de separación real del contenido. */
   margin-top: -24px;
-  padding: 32px var(--espacio-4) var(--espacio-4);
+  padding: 32px var(--espacio-4) calc(96px + env(safe-area-inset-bottom));
   border-radius: 24px 24px 0 0;
   /* Tarjeta blanca sólida por encima del banner (ambos en z-10; esta va después en el DOM). */
   background: var(--color-superficie);
   position: relative;
   z-index: 10;
+  /* Evita que el fondo de la página asome como franja al final cuando el contenido es corto. */
+  min-height: calc(100dvh - var(--alto-portada) + 24px);
 }
 
 .perfil-taller__encabezado {
@@ -383,7 +385,7 @@ html[data-escritorio] .perfil-taller__contenido {
 }
 
 html[data-escritorio] .perfil-taller .pantalla__cuerpo {
-  padding-bottom: 20px;
+  padding-bottom: 0;
 }
 
 html[data-escritorio] .perfil-taller__hoja {

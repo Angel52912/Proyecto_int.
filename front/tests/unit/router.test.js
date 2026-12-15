@@ -34,6 +34,7 @@ describe("compilarRuta y resolverRuta", () => {
 describe("crearRouter", () => {
   beforeEach(() => {
     document.body.innerHTML = '<main id="app"></main>';
+    document.title = "MiXanab";
     window.location.hash = "";
   });
 

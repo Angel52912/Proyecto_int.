@@ -2,7 +2,7 @@
 // Enviar al final. Todo vive en un solo formulario; cada paso es un fieldset que se muestra a la vez.
 import { api as apiMapa } from "../../map/index.js";
 import { comprimirImagen } from "../../../lib/imagen.js";
-import { TIPOS_IMAGEN, validarImagen } from "../../../../../apis/lib/validate.js";
+import { REGLAS, conBloqueo, validarFotos, validarTexto } from "../../../lib/reglas-pedidos.js";
 import { alSalir } from "../../../ui/ciclo.js";
 import { crear, enlace, irSinRegreso } from "../../../ui/dom.js";
 import { cargarEn } from "../../../ui/estados.js";
@@ -11,8 +11,8 @@ import { icono } from "../../../ui/iconos.js";
 import { crearBoton, crearPantalla } from "../../../ui/layout.js";
 import { mensajeDeError } from "../../../ui/mensajes.js";
 import { api } from "../index.js";
-import { MAX_DESCRIPCION, MAX_FOTOS_SOLICITUD } from "../../../../../apis/api-mixanab/requests/validar.js";
 import { mostrarAvisoFlotante } from "../../../ui/aviso-flotante.js";
+import { mostrarErrorCampo, validarEnVivo } from "../../../ui/validacion.js";
 
 /** Título visible del formulario: terminología coherente con presupuestos (S8). */
 export const TITULO_SOLICITAR = "Pedir presupuesto";
@@ -26,7 +26,7 @@ const SERVICIOS_FORMULARIO = Object.freeze([
   { id: "other", texto: "Otro", icono: "mas", api: /** @type {const} */ ("repair") },
 ]);
 
-const MIN_DESCRIPCION = 5;
+const MIN_DESCRIPCION = REGLAS.DESC_MIN;
 
 const MENSAJES = {
   invalid_state: "Ya tienes una solicitud activa con este taller. Revísala en Mis pedidos.",
@@ -68,11 +68,11 @@ function crearFormulario(taller) {
   const etiquetaServicio = SERVICIOS_FORMULARIO.find((s) => s.id === primerServicio || s.api === primerServicio)?.texto ?? primerServicio ?? "";
 
   const rejilla = crear("div", { clase: "solicitar__fotos" });
-  const contadorFotos = crear("span", { clase: "solicitar__contador-fotos", texto: `0/${MAX_FOTOS_SOLICITUD}` });
+  const contadorFotos = crear("span", { clase: "solicitar__contador-fotos", texto: `0 de ${REGLAS.FOTOS_MAX} fotos` });
 
   const errorFotos = crear("p", { clase: "campo__error", attrs: { "aria-live": "polite" } });
   const entradaArchivo = /** @type {HTMLInputElement} */ (
-    crear("input", { clase: "oculto-visual", attrs: { type: "file", accept: TIPOS_IMAGEN.join(","), multiple: true, id: "fotos-calzado" } })
+    crear("input", { clase: "oculto-visual", attrs: { type: "file", accept: REGLAS.FOTO_TIPOS.join(","), multiple: true, id: "fotos-calzado" } })
   );
 
   function pintarFotos() {
@@ -98,30 +98,26 @@ function crearFormulario(taller) {
       ]),
     );
     const agregar =
-      fotos.length < MAX_FOTOS_SOLICITUD
+      fotos.length < REGLAS.FOTOS_MAX
         ? crear("label", { clase: "solicitar__agregar", attrs: { for: "fotos-calzado" } }, [icono("camara"), crear("span", { texto: "Agregar" })])
         : null;
     rejilla.replaceChildren(...miniaturas, agregar ?? "");
-    contadorFotos.textContent = `${fotos.length}/${MAX_FOTOS_SOLICITUD}`;
+    contadorFotos.textContent = `${fotos.length} de ${REGLAS.FOTOS_MAX} fotos`;
     if (fotos.length > 0) errorFotos.textContent = "";
   }
 
   entradaArchivo.addEventListener("change", () => {
     errorFotos.textContent = "";
-    for (const archivo of Array.from(entradaArchivo.files ?? [])) {
-      if (fotos.length >= MAX_FOTOS_SOLICITUD) {
-        errorFotos.textContent = `Máximo ${MAX_FOTOS_SOLICITUD} fotos por solicitud.`;
-        break;
-      }
-      const { valido, error } = validarImagen(archivo);
-      if (!valido) {
-        // A1: solo imágenes válidas.
-        errorFotos.textContent = error ?? MENSAJES.invalid_input;
-        continue;
-      }
+    const nuevas = Array.from(entradaArchivo.files ?? []);
+    const revision = validarFotos(nuevas, fotos.length);
+    entradaArchivo.value = "";
+    if (!revision.ok) {
+      errorFotos.textContent = revision.mensaje;
+      return;
+    }
+    for (const archivo of revision.archivos) {
       fotos.push({ archivo, vista: URL.createObjectURL(archivo), subidaId: null });
     }
-    entradaArchivo.value = "";
     pintarFotos();
   });
   alSalir(() => fotos.forEach((f) => URL.revokeObjectURL(f.vista)));
@@ -153,61 +149,71 @@ function crearFormulario(taller) {
   const descripcion = /** @type {HTMLTextAreaElement} */ (
     crear("textarea", {
       clase: "solicitar__descripcion",
-      attrs: { id: "descripcion", rows: 4, minlength: MIN_DESCRIPCION, maxlength: MAX_DESCRIPCION, required: true, wrap: "soft", placeholder: "Ej. La suela izquierda está despegada y el cuero tiene manchas de agua." },
+      attrs: {
+        id: "descripcion",
+        rows: 4,
+        minlength: REGLAS.DESC_MIN,
+        maxlength: REGLAS.DESC_MAX,
+        required: true,
+        wrap: "soft",
+        "aria-describedby": "descripcion-contador descripcion-error",
+        placeholder: "Ej. La suela izquierda está despegada y el cuero tiene manchas de agua.",
+      },
     })
   );
-  const contador = crear("span", { clase: "texto-secundario contador", texto: `0/${MAX_DESCRIPCION}` });
+  const contador = crear("span", { clase: "texto-secundario contador", attrs: { id: "descripcion-contador" }, texto: `0/${REGLAS.DESC_MAX}` });
+  const errorDescripcion = crear("p", { clase: "campo__error", attrs: { id: "descripcion-error", "aria-live": "polite" } });
   const errorGeneral = crear("div", { attrs: { "aria-live": "assertive" } });
   descripcion.addEventListener("input", () => {
-    contador.textContent = `${descripcion.value.length}/${MAX_DESCRIPCION}`;
+    contador.textContent = `${descripcion.value.length}/${REGLAS.DESC_MAX}`;
     errorGeneral.replaceChildren();
   });
+  const vivoDescripcion = validarEnVivo({ descripcion }, () => {
+    const revision = validarTexto(descripcion.value, { min: REGLAS.DESC_MIN, max: REGLAS.DESC_MAX, requerido: true, nombre: "La descripción" });
+    return revision.ok ? {} : { descripcion: revision.mensaje };
+  });
   const enviar = crearBoton("Enviar solicitud", { tipo: "submit", icono: "enviar" });
-  /** @param {string} texto */
-  const textoBoton = (texto) => {
-    const etiqueta = enviar.querySelector("span");
-    if (etiqueta) etiqueta.textContent = texto;
-  };
 
   /** @param {SubmitEvent} evento */
   async function alEnviar(evento) {
     evento.preventDefault();
     errorGeneral.replaceChildren();
-    const texto = descripcion.value.trim();
     // Si falta algo de un paso anterior, se regresa a ese paso con su mensaje.
     if (!validarPaso(1)) return irAPaso(1);
     if (!validarPaso(2)) return irAPaso(2);
-    if (texto.length < MIN_DESCRIPCION) {
+    const revision = validarTexto(descripcion.value, { min: REGLAS.DESC_MIN, max: REGLAS.DESC_MAX, requerido: true, nombre: "La descripción" });
+    if (!revision.ok) {
       irAPaso(3);
-      errorGeneral.replaceChildren(crear("p", { clase: "aviso aviso--error", texto: `Describe el problema con al menos ${MIN_DESCRIPCION} letras.` }));
+      vivoDescripcion.tocados.add("descripcion");
+      mostrarErrorCampo(descripcion, revision.mensaje);
       descripcion.focus();
       return;
     }
+    mostrarErrorCampo(descripcion, "");
+    const texto = revision.valor;
     const opcion = SERVICIOS_FORMULARIO.find((s) => seleccionados.has(s.id) && taller.services.includes(s.api)) ?? SERVICIOS_FORMULARIO.find((s) => seleccionados.has(s.id));
-    enviar.disabled = true;
-    textoBoton("Enviando…");
-    try {
-      // Si un intento anterior falló a medias, el borrador se reutiliza y no se vuelven a subir las fotos ya subidas.
-      const borrador = await api.createRequestDraft({ workshop_id: taller.id, service_type: /** @type {"repair" | "cleaning"} */ (opcion?.api ?? "repair"), description: texto });
-      borradorId = borrador.id;
-      for (const foto of fotos) {
-        if (foto.subidaId) continue;
-        const subida = await api.addRequestPhoto(borradorId, await comprimirImagen(foto.archivo));
-        foto.subidaId = subida.id;
+    await conBloqueo(enviar, async () => {
+      try {
+        // Si un intento anterior falló a medias, el borrador se reutiliza y no se vuelven a subir las fotos ya subidas.
+        const borrador = await api.createRequestDraft({ workshop_id: taller.id, service_type: /** @type {"repair" | "cleaning"} */ (opcion?.api ?? "repair"), description: texto });
+        borradorId = borrador.id;
+        for (const foto of fotos) {
+          if (foto.subidaId) continue;
+          const subida = await api.addRequestPhoto(borradorId, await comprimirImagen(foto.archivo));
+          foto.subidaId = subida.id;
+        }
+        await api.submitRequest(borradorId);
+        mostrarAvisoFlotante("Solicitud enviada al taller.");
+        irSinRegreso(`/chat/${borradorId}`);
+      } catch (error) {
+        const aviso = crear("div", { clase: "aviso aviso--error", attrs: { role: "alert" } }, [
+          crear("p", { texto: mensajeDeError(error, MENSAJES) }),
+        ]);
+        const codigo = /** @type {{ code?: string }} */ (error).code;
+        if (codigo === "invalid_state" || codigo === "limit_reached") aviso.append(enlace("/pedidos", { texto: "Ver mis pedidos" }));
+        errorGeneral.replaceChildren(aviso);
       }
-      await api.submitRequest(borradorId);
-      mostrarAvisoFlotante("Solicitud enviada al taller.");
-      irSinRegreso(`/chat/${borradorId}`);
-    } catch (error) {
-      const aviso = crear("div", { clase: "aviso aviso--error", attrs: { role: "alert" } }, [
-        crear("p", { texto: mensajeDeError(error, MENSAJES) }),
-      ]);
-      const codigo = /** @type {{ code?: string }} */ (error).code;
-      if (codigo === "invalid_state" || codigo === "limit_reached") aviso.append(enlace("/pedidos", { texto: "Ver mis pedidos" }));
-      errorGeneral.replaceChildren(aviso);
-      enviar.disabled = false;
-      textoBoton("Enviar solicitud");
-    }
+    });
   }
 
   // ── Pasos ──
@@ -220,7 +226,7 @@ function crearFormulario(taller) {
     ]),
     crear("fieldset", { clase: "campo solicitar__seccion" }, [
       crear("legend", { clase: "solicitar__leyenda" }, [crear("span", { texto: "Agrega fotos del calzado" }), contadorFotos]),
-      crear("p", { clase: "solicitar__ayuda", texto: "Hasta 5 fotos: de frente, de lado y del daño." }),
+      crear("p", { clase: "solicitar__ayuda", texto: `Hasta ${REGLAS.FOTOS_MAX} fotos: de frente, de lado y del daño.` }),
       entradaArchivo,
       rejilla,
       crear("p", { clase: "solicitar__consejo" }, [icono("escudo", { tam: 18 }), crear("span", { texto: "Con buenas fotos el taller te da un precio más exacto." })]),
@@ -231,6 +237,7 @@ function crearFormulario(taller) {
       crear("p", { clase: "solicitar__ayuda", texto: "Qué le pasó y cómo lo quieres. Mientras más detalle, mejor." }),
       descripcion,
       contador,
+      errorDescripcion,
     ]),
   ];
   const TOTAL = secciones.length;

@@ -116,10 +116,10 @@ function crearAccionesRapidas(taller) {
           href: urlComoLlegar(taller.lat, taller.lng),
           target: "_blank",
           rel: "noopener noreferrer",
-          "aria-label": "Cómo llegar",
-          title: "Cómo llegar",
+          "aria-label": "Ver en Google",
+          title: "Ver en Google",
         },
-      }, [icono("navegar", { tam: 20 })]),
+      }, [icono("mapa", { tam: 20 })]),
     );
   }
   if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
@@ -129,7 +129,7 @@ function crearAccionesRapidas(taller) {
         clase: "accion-rapida",
         attrs: { type: "button", "aria-label": "Compartir", title: "Compartir" },
         on: { click: compartir },
-      }, [icono("subir", { tam: 20 })]),
+      }, [icono("compartir", { tam: 20 })]),
     );
   }
   return botones.length === 0 ? null : crear("div", { clase: "acciones-rapidas", attrs: { "aria-label": "Acciones del taller" } }, botones);

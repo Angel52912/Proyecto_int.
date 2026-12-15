@@ -16,7 +16,7 @@ function respaldo(clase, nombre) {
       crear("span", { clase: "foto__inicial", texto: iniciales(nombre), attrs: { "aria-hidden": "true" } }),
     ]);
   }
-  return crear("div", { clase: `foto foto--vacia${extra}`, attrs: { role: "img", "aria-label": "Sin foto" } }, [icono("imagen")]);
+  return crear("div", { clase: `foto foto--vacia${extra}`, attrs: { role: "img", "aria-label": "Sin foto" } }, [icono("reparacion")]);
 }
 
 /**

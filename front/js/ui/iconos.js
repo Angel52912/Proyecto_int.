@@ -30,11 +30,15 @@ const TRAZOS = {
   calendario: ["M4 6h16v15H4z", "M4 10h16", "M8 3v4", "M16 3v4"],
   escudo: ["M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "M8.5 12l2.5 2.5 4.5-4.5"],
   navegar: ["M3 11l18-8-8 18-2-8z"],
+  // Compartir (nodos conectados): para compartir enlace/información.
+  compartir: [circulo(18, 5, 2), circulo(6, 12, 2), circulo(18, 19, 2), "M8 11l8-4.8", "M8 13l8 4.8"],
   mas: ["M12 5v14", "M5 12h14"],
   cerrar: ["M6 6l12 12", "M18 6 6 18"],
   ajustes: [circulo(12, 12, 3), "M12 2v3", "M12 19v3", "M2 12h3", "M19 12h3", "M4.9 4.9 7 7", "M17 17l2.1 2.1", "M4.9 19.1 7 17", "M17 7l2.1-2.1"],
   // Lápiz (edit-2): mismo trazo que el resto de íconos, para «Editar perfil».
   lapiz: ["M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z", "M15 5l4 4"],
+  // Salida (log-out): puerta a la izquierda y flecha que sale a la derecha, para «Cerrar sesión».
+  salir: ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5", "M21 12H9"],
   qr: ["M4 4h6v6H4z", "M14 4h6v6h-6z", "M4 14h6v6H4z", "M14 14h2v2h-2z", "M18 18h2v2h-2z", "M14 18h2", "M18 14h2"],
   subir: ["M12 16V4", "M7 9l5-5 5 5", "M4 20h16"],
   dinero: ["M3 6h18v12H3z", circulo(12, 12, 2.5), "M6 9v.01", "M18 15v.01"],

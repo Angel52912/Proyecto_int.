@@ -88,10 +88,10 @@ html .pantalla.seguimiento {
     var(--color-hueso);
 }
 
-/* Banner de la fase: café claro con ícono y título en naranja. */
+/* Banner de la fase: tinte suave del acento con ícono y título en verde. */
 .seguimiento .seguimiento__aviso {
   border: 1px solid color-mix(in srgb, var(--color-cuero) 26%, transparent);
-  background: var(--color-info-suave);
+  background: var(--color-cuero-suave);
   color: var(--color-espresso);
 }
 
@@ -110,7 +110,7 @@ html .pantalla.seguimiento {
   color: var(--color-exito);
 }
 
-/* Barra de 4 segmentos: hechos en naranja, pendientes en gris cálido y la fase actual a medio llenar. */
+/* Barra de 4 segmentos: hechos en el acento verde, pendientes en gris cálido y la fase actual a medio llenar. */
 .seguimiento .pasos__segmento {
   background: var(--color-arena);
 }
@@ -127,7 +127,7 @@ html .pantalla.seguimiento {
   background: var(--color-exito);
 }
 
-/* Línea de tiempo: fase activa en naranja, pendientes atenuadas y checks en el verde de la paleta. */
+/* Línea de tiempo: fase activa en el acento verde, pendientes atenuadas y checks en el verde de la paleta. */
 .seguimiento .linea-tiempo__paso:not(:last-child)::before {
   background: var(--color-borde);
 }

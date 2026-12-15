@@ -390,8 +390,8 @@ function crearTicket() {
  */
 export function crearMarcoAcceso(contenido, etiqueta = "Iniciar sesión") {
   return crearPantalla({ clase: "acceso acceso--bienvenida" }, [
-    crearCostura("escritorio"),
-    crearCostura("movil"),
+    crearCostura("escritorio", "fluido"),
+    crearCostura("movil", "fluido"),
     crear("div", { clase: "acceso__grano", attrs: { "aria-hidden": "true" } }),
     crearHero(),
     crear("section", { clase: "side", attrs: { "aria-label": etiqueta } }, [contenido]),

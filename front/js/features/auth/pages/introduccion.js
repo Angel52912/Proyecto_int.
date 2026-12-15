@@ -382,8 +382,8 @@ export function renderIntroduccion() {
   }
 
   const pantalla = crearPantalla({ clase: "intro" }, [
-    crearCostura("escritorio"),
-    crearCostura("movil"),
+    crearCostura("escritorio", "fluido"),
+    crearCostura("movil", "fluido"),
     crear("div", { clase: "intro__grano", attrs: { "aria-hidden": "true" } }),
     crearBarra(),
     crearHero(),

@@ -78,6 +78,7 @@ describe("layout", () => {
   test("pantalla con navegación marca la pestaña activa", () => {
     const pantalla = crearPantalla({ rol: "client", activa: "pedidos", titulo: "T", volver: "/inicio" }, [crear("p")]);
     expect(pantalla.querySelector("h1")?.textContent).toBe("T");
+    expect(pantalla.querySelector("nav.nav-inferior")?.getAttribute("aria-label")).toBe("Principal");
     expect(pantalla.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("#/pedidos");
     // Nuevo front: 4 pestañas; el Perfil se abre desde el avatar de la barra superior.
     expect([...pantalla.querySelectorAll(".nav-inferior__enlace")].map((a) => a.textContent)).toEqual(["Inicio", "Buscar", "Pedidos", "Chats"]);
