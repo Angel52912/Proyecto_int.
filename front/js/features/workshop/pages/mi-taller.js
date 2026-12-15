@@ -4,9 +4,10 @@ import { cerrarSesion } from "../../auth/flujo.js";
 import { formatearFecha } from "../../../lib/fechas.js";
 import { crear, enlace } from "../../../ui/dom.js";
 import { cargarEn, crearVacio } from "../../../ui/estados.js";
+import { confirmar } from "../../../ui/confirmar.js";
 import { crearFoto } from "../../../ui/foto.js";
 import { icono } from "../../../ui/iconos.js";
-import { crearBotonCerrarSesion, crearBotonVolver, crearEnlaceEditarPerfil, crearEstrellas, crearInsignia, crearPantalla } from "../../../ui/layout.js";
+import { crearBotonVolver, crearEnlaceEditarPerfil, crearEstrellas, crearInsignia, crearPantalla } from "../../../ui/layout.js";
 import { crearSelectorTema } from "../../../ui/tema.js";
 import { api } from "../index.js";
 
@@ -14,6 +15,32 @@ import { api } from "../index.js";
 const RESENAS_POR_PAGINA = 100;
 /** Reseñas visibles al abrir la pantalla; "Ver más" muestra las siguientes. */
 const RESENAS_VISIBLES = 10;
+
+/** Pide confirmación y solo entonces cierra la sesión existente. */
+async function pedirCerrarSesion() {
+  const confirmado = await confirmar({
+    titulo: "¿Cerrar sesión?",
+    mensaje: "Para volver a entrar necesitarás tu correo o tu cuenta de Google.",
+    aceptar: "Cerrar sesión",
+    cancelar: "Cancelar",
+    peligro: true,
+  });
+  if (confirmado) await cerrarSesion();
+}
+
+/**
+ * Grupo de ajustes con el mismo estilo del perfil del cliente.
+ * @param {string} id
+ * @param {string} titulo
+ * @param {Node | Node[]} contenido
+ */
+function crearGrupo(id, titulo, contenido) {
+  const hijos = Array.isArray(contenido) ? contenido : [contenido];
+  return crear("section", { clase: "perfil-seccion", attrs: { "aria-labelledby": id } }, [
+    crear("h2", { clase: "perfil-seccion__titulo", texto: titulo, attrs: { id } }),
+    ...hijos,
+  ]);
+}
 
 /**
  * Cuántas reseñas hay de cada número de estrellas.
@@ -149,14 +176,37 @@ function pintar({ taller, stats, resenas }) {
 /** @returns {Promise<Node>} */
 export async function renderMiTaller() {
   const contenido = crear("div", { clase: "mi-taller__contenido" });
+  const salirFila = crear("button", {
+    clase: "perfil-opcion perfil__fila-salir",
+    attrs: { type: "button", "data-accion": "cerrar-sesion" },
+    on: { click: pedirCerrarSesion },
+  });
+  salirFila.append(
+    crear("span", { clase: "perfil-dato__icono", attrs: { "aria-hidden": "true" } }, [icono("salir", { tam: 18 })]),
+    crear("span", { clase: "perfil-opcion__texto", texto: "Cerrar sesión" }),
+  );
+
+  const ajustes = crear("div", { clase: "mi-taller__ajustes" }, [
+    crearGrupo("mi-taller-apariencia", "Apariencia", [
+      crear("div", { clase: "perfil-lista" }, [crear("div", { clase: "perfil-fila-tema" }, [crearSelectorTema()])]),
+    ]),
+    crearGrupo("mi-taller-sesion", "Sesión", crear("ul", { clase: "perfil-lista" }, [crear("li", {}, [salirFila])])),
+  ]);
+
   const pantalla = crearPantalla({ rol: "craftsman", activa: "perfil", clase: "mi-taller" }, [
     crear("div", { clase: "mi-taller__titulo-fila" }, [
       // Mismo círculo y handler que el perfil del cliente; si no hay historial, vuelve al tablero.
       crearBotonVolver("/artesano/tablero", "mi-taller__volver"),
       crear("h1", { clase: "pantalla__titulo", texto: "Mi taller" }),
+      crear("button", {
+        clase: "boton-circular perfil__salir-mini",
+        attrs: { type: "button", "aria-label": "Cerrar sesión", title: "Cerrar sesión", "data-accion": "cerrar-sesion" },
+        on: { click: pedirCerrarSesion },
+      }, [icono("salir", { tam: 20 })]),
     ]),
     contenido,
-    crear("div", { clase: "acciones-perfil" }, [crearSelectorTema(), crearBotonCerrarSesion(cerrarSesion)]),
+    ajustes,
+    crear("footer", { clase: "perfil__pie", texto: "MiXanab · Mérida, Yuc." }),
   ]);
   cargarEn(contenido, async () => {
     const taller = await api.getMyWorkshop();
