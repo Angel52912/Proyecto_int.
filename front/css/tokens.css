@@ -44,16 +44,16 @@
   font-display: swap;
 }
 
-/* Paleta cálida (cuero y costura, la de la bienvenida) en todo el sitio: fondo crema, tarjetas papel, tinta café,
-   un solo acento naranja quemado y azul marino de apoyo (docs/diseno.md). Contrastes medidos: todo 4.6:1 o más.
-   Los nombres de los tokens se conservan para no tocar cada hoja: --color-cuero es el acento,
-   --color-cenote el apoyo, --color-hueso el fondo y --color-espresso el texto. */
+/* Paleta Opción E «Bosque y taller» en todo el sitio: fondo hueso, tarjetas blancas, tinta neutra,
+   verde bosque como acento y ámbar de taller como apoyo (docs/diseno.md). Contrastes medidos: texto/fondo 13.3:1,
+   blanco/acento 6.3:1, blanco/apoyo 5.2:1. Los nombres de los tokens se conservan para no tocar cada hoja:
+   --color-cuero es el acento, --color-cenote el apoyo, --color-hueso el fondo y --color-espresso el texto. */
 :root {
-  --color-cuero: #b93a08; /* Acento: acción principal, pestaña activa, enlaces (5.7:1 con blanco; 4.6:1 como texto sobre el fondo) */
-  --color-cenote: #1f3a5f; /* Apoyo: avance del pedido, información, mensajes propios (11.5:1 con blanco, 9.3:1 sobre el fondo) */
-  --color-miel: #d99a2b; /* Solo estrellas */
-  --color-espresso: #2a1710; /* Texto (13.9:1 sobre el fondo, 16.4:1 sobre tarjetas) */
-  --color-hueso: #f3e6d3; /* Fondo de las pantallas */
+  --color-cuero: #2f6b4f; /* Acento: acción principal, pestaña activa, enlaces (6.3:1 con blanco; 5.8:1 sobre el fondo) */
+  --color-cenote: #a45a1e; /* Apoyo: avance del pedido, información, mensajes propios (5.2:1 con blanco, 4.8:1 sobre el fondo) */
+  --color-miel: #d09a2a; /* Solo estrellas */
+  --color-espresso: #2b2a27; /* Texto (13.3:1 sobre el fondo, 14.4:1 sobre tarjetas) */
+  --color-hueso: #f8f6f1; /* Fondo de las pantallas */
   /* Alias usados por el logotipo de texto: siguen los tokens de marca y texto del tema activo. */
   --brand: var(--color-cuero);
   --text: var(--color-espresso);
@@ -62,13 +62,22 @@
   /* Alias de fondo y borde usados por las pantallas de acceso. */
   --bg: var(--color-hueso);
   --border: var(--color-borde);
-  --color-arena: #ecdcc4; /* Superficie alterna: filtros, pestañas, esqueletos */
+  --color-arena: #eaf3ee; /* Superficie alterna: filtros, pestañas, esqueletos */
 
   /* Estados: color fuerte (texto e ícono) y suave (fondo de etiquetas y avisos). */
-  --color-exito: #1f6b3f;
+  --color-exito: #3c8a5a;
   --color-aviso: #8a5a06;
   --color-error: #b42318;
-  --color-info: #1f3a5f;
+  --color-info: #a45a1e;
+
+  /* Categorías de servicio: Reparación/ubicaciones en café y Limpieza en azul (pines del mapa y tarjetas).
+     No sustituyen al acento: solo colorean lo que distingue un servicio del otro. */
+  --color-reparacion: #6b4423;
+  --color-reparacion-suave: #f3e9dc;
+  --color-reparacion-oscuro: #553418;
+  --color-limpieza: #2f5d8a;
+  --color-limpieza-suave: #e6eff7;
+  --color-limpieza-oscuro: #24496d;
 
   --fuente-titulo: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fuente-texto: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -85,140 +94,153 @@
   --radio: 12px;
   --tactil-min: 44px;
 
-  --color-gris: #6b5141; /* 5.9:1 sobre el fondo */
+  --color-gris: #726d66; /* 4.75:1 sobre el fondo */
   --radio-tarjeta: 12px;
   --alto-nav: 60px;
 
   /* Sin sombras en tarjetas (borde de 1px); la sombra 2 queda para lo que flota (paneles, avisos). */
-  --sombra-1: 0 1px 2px rgb(80 35 10 / 6%);
-  --sombra-2: 0 4px 16px rgb(80 35 10 / 14%);
-  --color-cuero-suave: #f8dfcb; /* Selección, contador "Nuevas" (#8f2d07 encima: 6.4:1) */
+  --sombra-1: 0 1px 2px rgb(43 42 39 / 6%);
+  --sombra-2: 0 4px 16px rgb(43 42 39 / 14%);
+  --color-cuero-suave: #eaf3ee; /* Selección, contador "Nuevas" (#24543e encima: 8.4:1) */
   /* Plano (sin degradado): se conserva como imagen para las reglas que lo usan en background. */
   --degradado-marca: linear-gradient(var(--color-cuero), var(--color-cuero));
   --transicion: 160ms ease;
 
-  --color-superficie: #fffaf2;
-  --color-superficie-suave: #fbf1e3;
-  --color-borde: #e6d3ba;
-  --color-borde-fuerte: #cfb495;
+  --color-superficie: #ffffff;
+  --color-superficie-suave: #f8f6f1;
+  --color-borde: #e6e1d8;
+  --color-borde-fuerte: #d9d3c8;
   --color-texto: var(--color-espresso);
-  --color-texto-suave: #6b5141; /* 5.9:1 sobre el fondo, 7:1 sobre tarjetas */
-  --color-texto-tenue: #7a5f4d; /* 4.8:1 sobre el fondo: marcadores, pestañas inactivas, pendientes */
+  --color-texto-suave: #726d66; /* 4.75:1 sobre el fondo, 5.1:1 sobre tarjetas */
+  --color-texto-tenue: #726d66; /* 4.75:1 sobre el fondo: marcadores, pestañas inactivas, pendientes */
 
-  --color-cuero-oscuro: #8f2d07; /* Hover y presionado del acento (8.4:1 con blanco) */
-  --color-cenote-oscuro: #152a45;
-  --color-cenote-suave: #e2e8f0; /* Avisos informativos y fase actual (#1f3a5f encima: 9.3:1) */
-  --anillo-foco: 0 0 0 3px rgb(185 58 8 / 30%);
+  --color-cuero-oscuro: #24543e; /* Hover y presionado del acento (8.9:1 con blanco) */
+  --color-cenote-oscuro: #8a4a16;
+  --color-cenote-suave: #fbf1e8; /* Avisos informativos y fase actual (#a45a1e encima: 4.8:1) */
+  --anillo-foco: 0 0 0 3px rgb(47 107 79 / 30%);
 
-  --color-exito-suave: #e2eedd;
-  --color-aviso-suave: #f7e6c3;
+  --color-exito-suave: #ebf5ee;
+  --color-aviso-suave: #fbf1e8;
   --color-error-suave: #f9e0d8;
-  --color-info-suave: #e2e8f0;
+  --color-info-suave: #fbf1e8;
 
   --radio-chico: 8px;
   --radio-grande: 16px;
 
   --color-sobre-color: #fff;
-  --color-tinta: #2a1710;
-  --color-mapa-fondo: #eadfce;
+  --color-tinta: #2b2a27;
+  --color-mapa-fondo: #eae6de;
   /* Barra de navegación blanca con borde arriba; la pestaña activa en el acento. */
-  --color-nav: #fffaf2;
+  --color-nav: #ffffff;
   /* Piezas con color propio por tema (modo oscuro abajo). */
   --color-burbuja-propia: var(--color-cenote); /* Mensajes propios del chat */
   --color-sobre-burbuja: #fff;
-  --color-aviso-icono-info: #fdba8c; /* Íconos de los avisos flotantes (fondo oscuro en claro, claro en oscuro) */
-  --color-aviso-icono-exito: #8fd3a8;
+  --color-aviso-icono-info: #f0b06a; /* Íconos de los avisos flotantes (fondo oscuro en claro, claro en oscuro) */
+  --color-aviso-icono-exito: #7dd9a5;
   --filtro-mosaicos: none; /* Mosaicos del mapa: se atenúan en oscuro para no deslumbrar */
   color-scheme: light;
 }
 
-/* ── Modo oscuro (paleta C) ──
-   Fondo casi negro, tarjetas un tono más claro y el acento y el apoyo más claros para leerse sobre fondo oscuro; el
-   texto encima de ellos pasa a casi negro (--color-sobre-color). Contrastes medidos: todos 5.2:1 o más.
-   Se activa con el sistema (prefers-color-scheme) o a mano con el selector de Perfil y Mi taller (<html data-tema>). */
+/* ── Modo oscuro (Opción E) ──
+   Fondo verde muy oscuro, tarjetas un tono más claro y el acento menta y el apoyo miel más claros para leerse sobre
+   fondo oscuro; el texto encima de ellos pasa a casi negro (--color-sobre-color). Contrastes medidos: texto/fondo
+   16.0:1, texto secundario/fondo 7.75:1, acento/fondo 9.5:1. Se activa con el sistema (prefers-color-scheme) o a
+   mano con el selector de Perfil y Mi taller (<html data-tema>). */
 html[data-tema="oscuro"] {
-  --color-hueso: #17100c; /* Fondo */
-  --color-espresso: #f6eadb; /* Texto (15.9:1 sobre el fondo) */
-  --color-tinta: #f6eadb;
-  --color-arena: #2e1e14;
-  --color-superficie: #22160f;
-  --color-superficie-suave: #1d130d;
-  --color-borde: #3a2a1f;
-  --color-borde-fuerte: #56402f;
-  --color-gris: #c9b19d;
-  --color-texto-suave: #c9b19d; /* 8.6:1 sobre tarjetas */
-  --color-texto-tenue: #a88e79; /* 5.7:1 sobre tarjetas */
-  --color-cuero: #fb8a4b; /* Acento más claro: 7.4:1 como texto; el texto encima va oscuro (7.8:1) */
-  --color-cuero-oscuro: #fdb58c; /* Hover y texto sobre acento suave (8.5:1) */
-  --color-cuero-suave: #3d2213;
-  --color-cenote: #8bb3ea; /* Apoyo: 8.7:1 sobre el fondo */
-  --color-cenote-oscuro: #b5cff3;
-  --color-cenote-suave: #18233a;
-  --color-info: #8bb3ea;
-  --color-info-suave: #18233a;
-  --color-exito: #6fdb98;
-  --color-exito-suave: #143222;
-  --color-aviso: #fbbf24;
-  --color-aviso-suave: #33260c;
+  --color-hueso: #171a18; /* Fondo */
+  --color-espresso: #f3f5f2; /* Texto (16.0:1 sobre el fondo) */
+  --color-tinta: #f3f5f2;
+  --color-arena: #22362d;
+  --color-superficie: #212623;
+  --color-superficie-suave: #171a18;
+  --color-borde: #343b37;
+  --color-borde-fuerte: #424a46;
+  --color-gris: #a8aea8;
+  --color-texto-suave: #a8aea8; /* 7.75:1 sobre el fondo, 6.2:1 sobre tarjetas */
+  --color-texto-tenue: #a8aea8; /* 7.75:1 sobre el fondo: marcadores, pestañas inactivas, pendientes */
+  --color-cuero: #7ccfa8; /* Acento menta: 9.5:1 como texto; el texto encima va oscuro (9.0:1) */
+  --color-cuero-oscuro: #9ee0bd; /* Hover y texto sobre acento suave */
+  --color-cuero-suave: #22362d;
+  --color-cenote: #f0b06a; /* Apoyo miel: 9.3:1 sobre el fondo */
+  --color-cenote-oscuro: #ffd09a;
+  --color-cenote-suave: #3a2d1f;
+  --color-info: #f0b06a;
+  --color-info-suave: #3a2d1f;
+  --color-exito: #7dd9a5;
+  --color-exito-suave: #1d3328;
+  --color-aviso: #f6c76e;
+  --color-aviso-suave: #3a2d1f;
   --color-error: #ff9c8f;
   --color-error-suave: #3a1a16;
-  --color-miel: #f5b942;
-  --color-sobre-color: #1a1208; /* Texto sobre acento, apoyo y estados */
-  --color-nav: #1d130d;
-  --color-mapa-fondo: #211812;
-  --brand: var(--color-cuero); /* Naranja aclarado del logotipo */
-  --text: var(--color-espresso); /* Blanco / gris muy claro del logotipo */
-  --anillo-foco: 0 0 0 3px rgb(251 138 75 / 40%);
+  --color-miel: #f6c76e;
+  --color-reparacion: #d8a878; /* Café aclarado: ícono oscuro encima */
+  --color-reparacion-suave: #3a2d1f;
+  --color-reparacion-oscuro: #e8c39a;
+  --color-limpieza: #8fc3e8; /* Azul aclarado: ícono oscuro encima */
+  --color-limpieza-suave: #1e2f3d;
+  --color-limpieza-oscuro: #b3d8f2;
+  --color-sobre-color: #14211b; /* Texto sobre acento, apoyo y estados */
+  --color-nav: #212623;
+  --color-mapa-fondo: #1c201d;
+  --brand: var(--color-cuero); /* Menta aclarada del logotipo */
+  --text: var(--color-espresso); /* Blanco verdoso del logotipo */
+  --anillo-foco: 0 0 0 3px rgb(124 207 168 / 40%);
   --sombra-1: 0 1px 2px rgb(0 0 0 / 40%);
   --sombra-2: 0 4px 16px rgb(0 0 0 / 55%);
-  --color-burbuja-propia: #284a75; /* 7.6:1 con texto claro */
-  --color-sobre-burbuja: #f4f4f5;
-  --color-aviso-icono-info: #c2410c;
-  --color-aviso-icono-exito: #15803d;
+  --color-burbuja-propia: #2f4a3d; /* 8.8:1 con texto claro */
+  --color-sobre-burbuja: #f3f5f2;
+  --color-aviso-icono-info: #a45a1e;
+  --color-aviso-icono-exito: #24543e;
   --filtro-mosaicos: brightness(0.72) contrast(1.15) saturate(0.8);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-tema="claro"]) {
-    --color-hueso: #17100c; /* Fondo */
-    --color-espresso: #f6eadb; /* Texto (15.9:1 sobre el fondo) */
-    --color-tinta: #f6eadb;
-    --color-arena: #2e1e14;
-    --color-superficie: #22160f;
-    --color-superficie-suave: #1d130d;
-    --color-borde: #3a2a1f;
-    --color-borde-fuerte: #56402f;
-    --color-gris: #c9b19d;
-    --color-texto-suave: #c9b19d; /* 8.6:1 sobre tarjetas */
-    --color-texto-tenue: #a88e79; /* 5.7:1 sobre tarjetas */
-    --color-cuero: #fb8a4b; /* Acento más claro: 7.4:1 como texto; el texto encima va oscuro (7.8:1) */
-    --color-cuero-oscuro: #fdb58c; /* Hover y texto sobre acento suave (8.5:1) */
-    --color-cuero-suave: #3d2213;
-    --color-cenote: #8bb3ea; /* Apoyo: 8.7:1 sobre el fondo */
-    --color-cenote-oscuro: #b5cff3;
-    --color-cenote-suave: #18233a;
-    --color-info: #8bb3ea;
-    --color-info-suave: #18233a;
-    --color-exito: #6fdb98;
-    --color-exito-suave: #143222;
-    --color-aviso: #fbbf24;
-    --color-aviso-suave: #33260c;
+    --color-hueso: #171a18; /* Fondo */
+    --color-espresso: #f3f5f2; /* Texto (16.0:1 sobre el fondo) */
+    --color-tinta: #f3f5f2;
+    --color-arena: #22362d;
+    --color-superficie: #212623;
+    --color-superficie-suave: #171a18;
+    --color-borde: #343b37;
+    --color-borde-fuerte: #424a46;
+    --color-gris: #a8aea8;
+    --color-texto-suave: #a8aea8; /* 7.75:1 sobre el fondo, 6.2:1 sobre tarjetas */
+    --color-texto-tenue: #a8aea8; /* 7.75:1 sobre el fondo: marcadores, pestañas inactivas, pendientes */
+    --color-cuero: #7ccfa8; /* Acento menta: 9.5:1 como texto; el texto encima va oscuro (9.0:1) */
+    --color-cuero-oscuro: #9ee0bd; /* Hover y texto sobre acento suave */
+    --color-cuero-suave: #22362d;
+    --color-cenote: #f0b06a; /* Apoyo miel: 9.3:1 sobre el fondo */
+    --color-cenote-oscuro: #ffd09a;
+    --color-cenote-suave: #3a2d1f;
+    --color-info: #f0b06a;
+    --color-info-suave: #3a2d1f;
+    --color-exito: #7dd9a5;
+    --color-exito-suave: #1d3328;
+    --color-aviso: #f6c76e;
+    --color-aviso-suave: #3a2d1f;
     --color-error: #ff9c8f;
     --color-error-suave: #3a1a16;
-    --color-miel: #f5b942;
-    --color-sobre-color: #1a1208; /* Texto sobre acento, apoyo y estados */
-    --color-nav: #1d130d;
-    --color-mapa-fondo: #211812;
-    --brand: var(--color-cuero); /* Naranja aclarado del logotipo */
-    --text: var(--color-espresso); /* Blanco / gris muy claro del logotipo */
-    --anillo-foco: 0 0 0 3px rgb(251 138 75 / 40%);
+    --color-miel: #f6c76e;
+    --color-reparacion: #d8a878; /* Café aclarado: ícono oscuro encima */
+    --color-reparacion-suave: #3a2d1f;
+    --color-reparacion-oscuro: #e8c39a;
+    --color-limpieza: #8fc3e8; /* Azul aclarado: ícono oscuro encima */
+    --color-limpieza-suave: #1e2f3d;
+    --color-limpieza-oscuro: #b3d8f2;
+    --color-sobre-color: #14211b; /* Texto sobre acento, apoyo y estados */
+    --color-nav: #212623;
+    --color-mapa-fondo: #1c201d;
+    --brand: var(--color-cuero); /* Menta aclarada del logotipo */
+    --text: var(--color-espresso); /* Blanco verdoso del logotipo */
+    --anillo-foco: 0 0 0 3px rgb(124 207 168 / 40%);
     --sombra-1: 0 1px 2px rgb(0 0 0 / 40%);
     --sombra-2: 0 4px 16px rgb(0 0 0 / 55%);
-    --color-burbuja-propia: #284a75; /* 7.6:1 con texto claro */
-    --color-sobre-burbuja: #f4f4f5;
-    --color-aviso-icono-info: #c2410c;
-    --color-aviso-icono-exito: #15803d;
+    --color-burbuja-propia: #2f4a3d; /* 8.8:1 con texto claro */
+    --color-sobre-burbuja: #f3f5f2;
+    --color-aviso-icono-info: #a45a1e;
+    --color-aviso-icono-exito: #24543e;
     --filtro-mosaicos: brightness(0.72) contrast(1.15) saturate(0.8);
     color-scheme: dark;
   }
@@ -228,33 +250,33 @@ html[data-tema="oscuro"] {
    pero estos dos tokens garantizan el mismo logotipo legible con cualquiera de los dos nombres. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --brand: #fb8a4a;
-  --text: #f4f4f5;
-  --muted: #b4b4bd;
-  --bg: #121214;
-  --border: #303036;
+  --brand: #7ccfa8;
+  --text: #f3f5f2;
+  --muted: #a8aea8;
+  --bg: #171a18;
+  --border: #343b37;
 }
 
 /* ── Acceso · talón de entrada e introducción ──
-   Paleta cálida de cuero y costura, con alcance solo en la bienvenida y la introducción para no alterar
-   el resto de pantallas. Contrastes medidos (texto normal ≥ 4.5:1): tinta/fondo 13.9, tenue/fondo 5.9,
-   marca/fondo 4.65, blanco/marca 5.72, error/paper 6.3, éxito/paper 6.25. En oscuro: 15.9, 9.2, 7.9, 7.8, 8.8 y 10.3. */
+   Misma paleta Opción E, con alcance solo en la bienvenida y la introducción para no alterar el resto de pantallas.
+   El talón conserva papel blanco, costura y perforado. Contrastes medidos (texto normal ≥ 4.5:1): tinta/fondo 13.3,
+   tenue/fondo 4.75, marca/fondo 5.83, blanco/marca 6.29, error/paper 6.57. En oscuro: 16.0, 7.75, 9.48, 8.98 y 7.62. */
 .acceso--bienvenida,
 .intro {
-  --bg: #f3e6d3;
-  --bg2: #e9d2b3;
-  --ink: #2a1710;
-  --muted: #6b5141;
-  --brand: #b93a08; /* #c2410c no llega a 4.5:1 sobre #f3e6d3 */
+  --bg: #f8f6f1;
+  --bg2: #f1eee7;
+  --ink: #2b2a27;
+  --muted: #726d66;
+  --brand: #2f6b4f;
   --brand-ink: #ffffff;
-  --paper: #fffaf2;
-  --line: rgb(42 23 16 / 28%);
-  --stitch: rgb(185 58 8 / 60%);
-  --glow: rgb(226 130 80 / 50%);
+  --paper: #ffffff;
+  --line: rgb(43 42 39 / 28%);
+  --stitch: rgb(47 107 79 / 60%);
+  --glow: rgb(47 107 79 / 22%);
   --err: #b42318;
-  --ok: #1f6b3f;
-  --sh: rgb(80 35 10 / 38%);
-  /* El logotipo de la marca usa --text para "Xanab"; en esta pantalla va en tinta cálida. */
+  --ok: #3c8a5a;
+  --sh: rgb(43 42 39 / 38%);
+  /* El logotipo de la marca usa --text para "Xanab"; en esta pantalla va en tinta neutra. */
   --text: var(--ink);
   --border: var(--line);
 }
@@ -263,18 +285,18 @@ html[data-tema="oscuro"] .acceso--bienvenida,
 html[data-theme="dark"] .acceso--bienvenida,
 html[data-tema="oscuro"] .intro,
 html[data-theme="dark"] .intro {
-  --bg: #17100c;
-  --bg2: #26170f;
-  --ink: #f6eadb;
-  --muted: #c9b19d;
-  --brand: #fb8a4b;
-  --brand-ink: #1a1208;
-  --paper: #22160f;
-  --line: rgb(255 235 215 / 32%);
-  --stitch: rgb(251 138 75 / 65%);
-  --glow: rgb(251 138 75 / 22%);
+  --bg: #171a18;
+  --bg2: #1f2421;
+  --ink: #f3f5f2;
+  --muted: #a8aea8;
+  --brand: #7ccfa8;
+  --brand-ink: #14211b;
+  --paper: #212623;
+  --line: rgb(243 245 242 / 32%);
+  --stitch: rgb(124 207 168 / 65%);
+  --glow: rgb(124 207 168 / 22%);
   --err: #ff9c8f;
-  --ok: #6fdb98;
+  --ok: #7dd9a5;
   --sh: rgb(0 0 0 / 65%);
   --text: var(--ink);
   --border: var(--line);
@@ -283,18 +305,18 @@ html[data-theme="dark"] .intro {
 @media (prefers-color-scheme: dark) {
   html:not([data-tema="claro"]):not([data-theme="light"]) .acceso--bienvenida,
   html:not([data-tema="claro"]):not([data-theme="light"]) .intro {
-    --bg: #17100c;
-    --bg2: #26170f;
-    --ink: #f6eadb;
-    --muted: #c9b19d;
-    --brand: #fb8a4b;
-    --brand-ink: #1a1208;
-    --paper: #22160f;
-    --line: rgb(255 235 215 / 32%);
-    --stitch: rgb(251 138 75 / 65%);
-    --glow: rgb(251 138 75 / 22%);
+    --bg: #171a18;
+    --bg2: #1f2421;
+    --ink: #f3f5f2;
+    --muted: #a8aea8;
+    --brand: #7ccfa8;
+    --brand-ink: #14211b;
+    --paper: #212623;
+    --line: rgb(243 245 242 / 32%);
+    --stitch: rgb(124 207 168 / 65%);
+    --glow: rgb(124 207 168 / 22%);
     --err: #ff9c8f;
-    --ok: #6fdb98;
+    --ok: #7dd9a5;
     --sh: rgb(0 0 0 / 65%);
     --text: var(--ink);
     --border: var(--line);

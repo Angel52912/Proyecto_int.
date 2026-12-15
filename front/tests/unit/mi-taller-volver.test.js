@@ -37,7 +37,7 @@ test("Volver hereda el círculo de 40×40 y comparte componente con las demás p
 test("Mi taller pone botón y título en una fila, oculto en escritorio y tocable en móvil", async () => {
   expect(cssMiTaller).toMatch(/\.mi-taller__titulo-fila\s*\{[^}]*display:\s*flex[^}]*align-items:\s*center[^}]*gap:\s*12px/s);
   expect(cssMiTaller).toMatch(/\.mi-taller__volver\s*\{[^}]*display:\s*none/s);
-  expect(cssMiTaller).toMatch(/@media \(max-width: 768px\)[\s\S]*?\.mi-taller__volver[\s\S]*?z-index:\s*11[\s\S]*?display:\s*inline-flex/);
+  expect(cssMiTaller).toMatch(/html:not\(\[data-escritorio\]\) \.mi-taller__volver[\s\S]*?z-index:\s*11[\s\S]*?display:\s*inline-flex/);
 
   tallerMock.reiniciarSimulacion();
   await tallerMock.saveMyWorkshop({

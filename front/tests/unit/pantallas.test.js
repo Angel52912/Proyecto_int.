@@ -1,8 +1,7 @@
 // Lógica pura de las pantallas de cliente y artesano (sin DOM de la página completa).
 import { buscarTalleres, cargarEstilosLeaflet, parametrosDeBusqueda, textoServicios } from "../../js/features/map/componentes.js";
-import { filtroDeTexto } from "../../js/features/map/pages/mapa.js";
+import { filtroDeTexto, filtrosAvanzados } from "../../js/features/map/pages/mapa.js";
 import { estadoDeHoy, filasHorario, indiceDeHoy } from "../../js/features/map/pages/perfil-taller.js";
-import { filtroDeLugar } from "../../js/features/map/pages/talleres.js";
 import { folio } from "../../js/features/chat/pages/chat.js";
 import { filtrarConversaciones } from "../../js/features/chat/pages/chats.js";
 import { conceptosDelDetalle, descripcionDelDetalle } from "../../js/features/quotes/pages/presupuesto.js";
@@ -35,10 +34,15 @@ describe("búsqueda de talleres (CU-02)", () => {
     expect(filtroDeTexto(" Centro ")).toEqual({ search: "Centro" });
     expect(filtroDeTexto("")).toEqual({});
   });
-  test("filtro de lugar del panel: C.P. o colonia", () => {
-    expect(filtroDeLugar("97100")).toEqual({ postal_code: "97100" });
-    expect(filtroDeLugar(" Itzimná ")).toEqual({ colonia: "Itzimná" });
-    expect(filtroDeLugar("")).toEqual({});
+  test("filtros avanzados de Buscar: calificación, precio y distancia con ubicación", () => {
+    expect(filtrosAvanzados({ minRating: 4, maxPrice: 500, maxDistance: 5, ubicacion })).toEqual({
+      min_rating: 4,
+      max_price: 500,
+      max_distance_km: 5,
+    });
+    // Sin ubicación la distancia no se aplica; los demás filtros sí.
+    expect(filtrosAvanzados({ minRating: null, maxPrice: 300, maxDistance: 10, ubicacion: null })).toEqual({ max_price: 300 });
+    expect(filtrosAvanzados({ minRating: null, maxPrice: null, maxDistance: null, ubicacion: null })).toEqual({});
   });
   test("busca en el simulado: 'Todos' sin repetir y ordenado por precio", async () => {
     const { reiniciarSimulacion } = await import("../../../apis/api-mixanab/requests/simulacion.js");

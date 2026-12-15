@@ -1,6 +1,7 @@
 // Fase 4: alternador visible solo para admin. Fuerza la vista Android o PC sin tocar las rutas.
 import { obtenerPerfilActual } from "../features/auth/guardia.js";
 import { crear } from "./dom.js";
+import { CONSULTA_ESCRITORIO } from "./escritorio.js";
 import { icono } from "./iconos.js";
 
 const CLAVE = "mixanab-vista";
@@ -55,7 +56,7 @@ export async function instalarAlternadorVista() {
         on: {
           click: () => {
             const forzada = document.documentElement.dataset.vista;
-            const enPc = forzada === "pc" || (forzada === undefined && window.matchMedia?.("(min-width: 1024px)").matches === true);
+            const enPc = forzada === "pc" || (forzada === undefined && window.matchMedia?.(CONSULTA_ESCRITORIO).matches === true);
             vista = enPc ? "movil" : "pc";
             aplicar(vista);
             guardar(vista);

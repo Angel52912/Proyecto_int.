@@ -33,7 +33,10 @@ function crearFila(aviso) {
       on: {
         click: async () => {
           // Se marca como leído aunque no tenga pantalla a la cual ir; si falla, igual se navega.
-          if (sinLeer) await api.markNotificationRead(aviso.id).catch(() => null);
+          if (sinLeer) {
+            await api.markNotificationRead(aviso.id).catch(() => null);
+            window.dispatchEvent(new CustomEvent("mixanab:avisos-completados"));
+          }
           if (ruta) ir(ruta);
           else {
             boton.classList.remove("aviso-fila--nueva");
@@ -79,6 +82,7 @@ export function renderAvisos(rol) {
               contenido.querySelectorAll(".aviso-fila--nueva").forEach((fila) => fila.classList.remove("aviso-fila--nueva"));
               contenido.querySelectorAll(".aviso-fila__punto").forEach((punto) => punto.remove());
               marcarTodas.hidden = true;
+              window.dispatchEvent(new CustomEvent("mixanab:avisos-completados"));
             } catch (error) {
               aviso.textContent = mensajeDeError(error);
             } finally {

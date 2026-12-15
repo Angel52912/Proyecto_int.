@@ -224,7 +224,7 @@ html[data-vista="movil"] .taller__mapa {
   height: 20px;
   border-radius: 50%;
   background: var(--color-superficie);
-  box-shadow: 0 1px 3px rgb(43 33 27 / 30%);
+  box-shadow: 0 1px 3px rgb(43 42 39 / 30%);
   transition: transform 0.15s ease-in-out;
 }
 
@@ -348,7 +348,7 @@ html[data-vista="movil"] .taller__mapa {
   padding: var(--espacio-3);
   border: 2px solid transparent;
   border-radius: var(--radio-tarjeta);
-  background: var(--color-cuero-suave);
+  background: var(--color-reparacion-suave);
   color: var(--color-espresso);
   font: inherit;
   text-align: left;
@@ -361,7 +361,7 @@ html[data-vista="movil"] .taller__mapa {
 }
 
 .servicio-opcion--cleaning {
-  background: var(--color-info-suave);
+  background: var(--color-limpieza-suave);
 }
 
 .servicio-opcion:active {
@@ -382,11 +382,11 @@ html[data-vista="movil"] .taller__mapa {
   margin-bottom: auto;
   border-radius: 10px;
   background: var(--color-superficie);
-  color: var(--color-cuero);
+  color: var(--color-reparacion);
 }
 
 .servicio-opcion--cleaning .servicio-opcion__icono {
-  color: var(--color-cenote);
+  color: var(--color-limpieza);
 }
 
 .servicio-opcion__nombre {
@@ -419,23 +419,23 @@ html[data-vista="movil"] .taller__mapa {
 }
 
 .servicio-opcion[aria-pressed="true"] {
-  border-color: var(--color-cuero);
-  box-shadow: 0 4px 14px rgb(122 74 42 / 18%);
+  border-color: var(--color-reparacion);
+  box-shadow: 0 4px 14px rgb(107 68 35 / 18%);
 }
 
 .servicio-opcion--cleaning[aria-pressed="true"] {
-  border-color: var(--color-cenote);
-  box-shadow: 0 4px 14px rgb(31 122 122 / 18%);
+  border-color: var(--color-limpieza);
+  box-shadow: 0 4px 14px rgb(47 93 138 / 18%);
 }
 
 .servicio-opcion[aria-pressed="true"] .servicio-opcion__marca {
-  border-color: var(--color-cuero);
-  background: var(--color-cuero);
+  border-color: var(--color-reparacion);
+  background: var(--color-reparacion);
 }
 
 .servicio-opcion--cleaning[aria-pressed="true"] .servicio-opcion__marca {
-  border-color: var(--color-cenote);
-  background: var(--color-cenote);
+  border-color: var(--color-limpieza);
+  background: var(--color-limpieza);
 }
 
 .servicio-opcion[aria-pressed="true"] .servicio-opcion__marca .icono {

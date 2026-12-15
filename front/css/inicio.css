@@ -40,8 +40,8 @@
   padding: var(--espacio-3);
   border-radius: 18px;
   /* Más oscuro que --degradado-marca: el texto claro necesita contraste en toda la tarjeta. */
-  background: linear-gradient(135deg, #6a3f22 0%, var(--color-cuero) 60%, #95592f 100%);
-  box-shadow: 0 6px 18px rgb(122 74 42 / 30%);
+  background: linear-gradient(135deg, #24543e 0%, var(--color-cuero) 60%, #3c8a5a 100%);
+  box-shadow: 0 6px 18px rgb(47 107 79 / 30%);
   color: var(--color-hueso);
   text-decoration: none;
   transition: transform var(--transicion);
@@ -52,8 +52,8 @@
 }
 
 .pedido-destacado--listo {
-  background: linear-gradient(135deg, #1b5e3c 0%, var(--color-cenote) 100%);
-  box-shadow: 0 6px 18px rgb(31 122 122 / 30%);
+  background: linear-gradient(135deg, #24543e 0%, #3c8a5a 100%);
+  box-shadow: 0 6px 18px rgb(60 138 90 / 30%);
 }
 
 .pedido-destacado p {
@@ -74,7 +74,7 @@
   height: 40px;
   flex: none;
   border-radius: var(--radio);
-  background: rgb(250 246 240 / 18%);
+  background: rgb(255 255 255 / 18%);
 }
 
 .pedido-destacado__texto {
@@ -134,13 +134,13 @@
   min-height: 110px;
   padding: var(--espacio-3);
   border-radius: var(--radio-tarjeta);
-  background: var(--color-cuero-suave);
+  background: var(--color-reparacion-suave); /* Reparación: café */
   color: var(--color-espresso);
   text-decoration: none;
 }
 
 .categoria--cleaning {
-  background: var(--color-info-suave);
+  background: var(--color-limpieza-suave); /* Limpieza: azul */
 }
 
 .categoria__icono {
@@ -152,11 +152,11 @@
   margin-bottom: auto;
   border-radius: 10px;
   background: var(--color-superficie);
-  color: var(--color-cuero);
+  color: var(--color-reparacion);
 }
 
 .categoria--cleaning .categoria__icono {
-  color: var(--color-cenote);
+  color: var(--color-limpieza);
 }
 
 .categoria .texto-secundario {

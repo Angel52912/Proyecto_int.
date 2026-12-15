@@ -15,12 +15,24 @@ test("cuenta los avisos del artesano en Solicitudes, Tablero y Perfil", () => {
   expect(contarPorPestana("craftsman", avisos)).toEqual({ solicitudes: 1, tablero: 1, perfil: 1 });
 });
 
-test("pinta el contador en la pestaña y lo quita cuando llega a cero", () => {
+test("pinta un punto fijo y deja la cantidad para el hover, y lo quita cuando llega a cero", () => {
   document.body.innerHTML = '<nav class="nav-inferior"><a class="nav-inferior__enlace" data-pestana="pedidos">Pedidos</a><a class="nav-inferior__enlace" data-pestana="chats">Chats</a></nav>';
   pintarContadores({ pedidos: 2 });
   const pedidos = /** @type {HTMLElement} */ (document.querySelector('[data-pestana="pedidos"]'));
-  expect(pedidos.querySelector(".nav-inferior__contador")?.textContent).toBe("2, 2 sin leer");
-  expect(document.querySelector('[data-pestana="chats"] .nav-inferior__contador')).toBeNull();
+  // El punto no muestra la cantidad: es solo un aviso fijo.
+  expect(pedidos.querySelector(".nav-inferior__punto")?.textContent).toBe("");
+  expect(pedidos.querySelector(".nav-inferior__punto")?.getAttribute("aria-hidden")).toBe("true");
+  // La cantidad sí está en el DOM (el CSS la despliega con hover/foco) y el lector la anuncia.
+  expect(pedidos.querySelector(".nav-inferior__contador")?.textContent).toBe("2");
+  expect(pedidos.querySelector(".nav-inferior__contador")?.getAttribute("aria-hidden")).toBe("true");
+  expect(pedidos.querySelector(".nav-inferior__aviso-sr")?.textContent).toBe(", 2 sin leer");
+  expect(document.querySelector('[data-pestana="chats"] .nav-inferior__punto')).toBeNull();
+  // Repintar no duplica el punto ni la cantidad.
+  pintarContadores({ pedidos: 3 });
+  expect(pedidos.querySelectorAll(".nav-inferior__punto")).toHaveLength(1);
+  expect(pedidos.querySelector(".nav-inferior__contador")?.textContent).toBe("3");
   pintarContadores({});
+  expect(pedidos.querySelector(".nav-inferior__punto")).toBeNull();
   expect(pedidos.querySelector(".nav-inferior__contador")).toBeNull();
+  expect(pedidos.querySelector(".nav-inferior__aviso-sr")).toBeNull();
 });

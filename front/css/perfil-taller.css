@@ -196,13 +196,13 @@ html[data-navegacion] .perfil-taller .pantalla__cuerpo {
   height: 40px;
   flex: none;
   border-radius: var(--radio);
-  background: var(--color-cuero-suave);
-  color: var(--color-cuero);
+  background: var(--color-reparacion-suave);
+  color: var(--color-reparacion);
 }
 
 .servicio--cleaning .servicio__icono {
-  background: var(--color-info-suave);
-  color: var(--color-cenote);
+  background: var(--color-limpieza-suave);
+  color: var(--color-limpieza);
 }
 
 .servicio__nombre {

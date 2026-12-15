@@ -75,7 +75,7 @@ html {
 }
 
 .pantalla--oscura .barra {
-  background: rgb(43 33 27 / 88%);
+  background: rgb(23 26 24 / 88%);
 }
 
 /* Volver: el mismo círculo blanco con sombra en todas las pantallas. */
@@ -100,7 +100,7 @@ html {
 
 .pantalla--oscura .barra__volver {
   border-color: transparent;
-  background: rgb(250 246 240 / 12%);
+  background: rgb(255 255 255 / 12%);
   color: var(--color-hueso);
   box-shadow: none;
 }
@@ -124,7 +124,7 @@ html {
   background: var(--color-nav);
   border-top: 0;
   border-right: var(--nav-borde-derecho);
-  box-shadow: 0 -6px 20px rgb(43 33 27 / 18%);
+  box-shadow: 0 -6px 20px rgb(43 42 39 / 18%);
   /* Mismo margen café alrededor de los botones (arriba, a los lados y abajo). */
   padding: calc(var(--nav-relleno-superior) + 6px) 6px 6px;
   padding-bottom: calc(6px + env(safe-area-inset-bottom));
@@ -174,7 +174,7 @@ html {
   background: var(--color-cuero);
   color: #fff;
   font-weight: 700;
-  box-shadow: 0 4px 12px rgb(156 74 31 / 35%);
+  box-shadow: 0 4px 12px rgb(47 107 79 / 35%);
 }
 
 @media (hover: hover) {
@@ -196,7 +196,7 @@ html {
 /* Barra lateral de escritorio (ancho natural ≥1024px o vista PC forzada por el admin). */
 
 html[data-escritorio] .nav-inferior {
-  box-shadow: 6px 0 20px rgb(43 33 27 / 18%);
+  box-shadow: 6px 0 20px rgb(43 42 39 / 18%);
 }
 
 html[data-escritorio] .nav-inferior__marca {
@@ -407,7 +407,7 @@ html[data-escritorio] .acceso .barra {
   font: inherit;
   font-size: var(--texto-secundario);
   font-weight: 600;
-  box-shadow: 0 2px 8px rgb(43 33 27 / 15%);
+  box-shadow: 0 2px 8px rgb(43 42 39 / 15%);
   cursor: pointer;
 }
 
@@ -430,15 +430,31 @@ html[data-escritorio] .nav-inferior ul {
 
 
 
-/* Contador de avisos sin leer en una pestaña (insignias.js): círculo rojo arriba a la derecha. */
-.nav-inferior__enlace {
+/* Avisos sin leer en la navegación (insignias.js): punto fijo y sin número para que no estorbe.
+   La cantidad vive en el DOM y se despliega al pasar el mouse o al enfocar con el teclado. */
+.nav-inferior__enlace,
+.nav-inferior__perfil,
+.barra__perfil {
   position: relative;
+}
+
+.nav-inferior__punto {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 20px);
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--color-error);
+  box-shadow: 0 0 0 2px var(--color-nav);
+  pointer-events: none;
+  transition: opacity 140ms ease, transform 140ms ease;
 }
 
 .nav-inferior__contador {
   position: absolute;
   top: 2px;
-  right: 6px;
+  right: calc(50% - 24px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -448,10 +464,53 @@ html[data-escritorio] .nav-inferior ul {
   border: 2px solid var(--color-nav);
   border-radius: 999px;
   background: var(--color-error);
-  color: #fff;
+  color: var(--color-sobre-color);
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.4);
+  transform-origin: 100% 0;
+  transition: opacity 140ms ease, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .nav-inferior__enlace:hover .nav-inferior__punto,
+  .nav-inferior__perfil:hover .nav-inferior__punto,
+  .barra__perfil:hover .nav-inferior__punto {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  .nav-inferior__enlace:hover .nav-inferior__contador,
+  .nav-inferior__perfil:hover .nav-inferior__contador,
+  .barra__perfil:hover .nav-inferior__contador {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Teclado: el mismo detalle al enfocar la pestaña (el punto deja su lugar a la cantidad). */
+.nav-inferior__enlace:focus-visible .nav-inferior__punto,
+.nav-inferior__perfil:focus-visible .nav-inferior__punto,
+.barra__perfil:focus-visible .nav-inferior__punto {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.nav-inferior__enlace:focus-visible .nav-inferior__contador,
+.nav-inferior__perfil:focus-visible .nav-inferior__contador,
+.barra__perfil:focus-visible .nav-inferior__contador {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-inferior__punto,
+  .nav-inferior__contador {
+    transition: none;
+  }
 }
 
 /* Botón de chat en la barra superior (acceso rápido): pegado a la derecha. */

@@ -1,6 +1,7 @@
 /* 07 · Mapa de talleres */
 .mapa .pantalla__cuerpo {
   position: relative;
+  min-width: 0;
   padding: 0;
 }
 
@@ -8,10 +9,18 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  max-width: var(--ancho-pantalla);
-  margin-left: var(--pantalla-margen-izquierdo);
-  margin-right: auto;
+  width: 100%;
+  height: 100%;
   background: var(--color-mapa-fondo);
+}
+
+/* Vista Android forzada por el admin en una ventana ancha: el mapa se queda en la columna del celular,
+   como el resto de la pantalla, en vez de estirarse a todo el ancho. */
+html[data-vista="movil"] .mapa__lienzo {
+  left: 50%;
+  width: var(--ancho-pantalla);
+  max-width: 100%;
+  transform: translateX(-50%);
 }
 
 .mapa__superior {
@@ -23,18 +32,37 @@
   padding: var(--espacio-3) var(--espacio-3) 0;
 }
 
+/* La pantalla del mapa también usa todo el ancho en el celular: el mapa llena la ventana y el buscador
+   crece hasta 720px centrado (en una ventana ancha no queda una columna de 480px con huecos). */
+html:not([data-escritorio], [data-vista="movil"]) .mapa {
+  max-width: none;
+  margin-left: 0;
+}
+
+/* En el celular el buscador y los chips flotan sobre el mapa, centrados y sin ancho fijo: crecen con la
+   ventana hasta 720px y dejan 16px a cada lado. La lámina de abajo usa el mismo tope. */
+html:not([data-escritorio]) .mapa__superior {
+  width: 100%;
+  max-width: min(720px, calc(100% - 2 * var(--espacio-3)));
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
 .mapa__superior .buscador input {
-  box-shadow: 0 2px 8px rgb(43 33 27 / 12%);
+  box-shadow: 0 2px 8px rgb(43 42 39 / 12%);
   padding-right: 48px;
 }
 
 .mapa__ubicar {
   position: fixed;
   z-index: 5;
-  /* Ancho variable de José (escritorio) y altura de la tarjeta nueva del mapa. */
-  right: max(var(--espacio-3), calc((100% - var(--ancho-pantalla)) / 2 + var(--espacio-3)));
+  right: var(--espacio-3);
   bottom: calc(var(--alto-nav) + 168px + env(safe-area-inset-bottom));
-  box-shadow: 0 2px 8px rgb(43 33 27 / 15%);
+  box-shadow: 0 2px 8px rgb(43 42 39 / 15%);
+}
+
+html[data-vista="movil"] .mapa__ubicar {
+  right: max(var(--espacio-3), calc((100% - var(--ancho-pantalla)) / 2 + var(--espacio-3)));
 }
 
 .mapa__tarjeta {
@@ -43,10 +71,17 @@
   left: 0;
   right: 0;
   bottom: calc(var(--alto-nav) + var(--espacio-3) + env(safe-area-inset-bottom));
-  max-width: var(--ancho-pantalla);
-  margin-left: var(--pantalla-margen-izquierdo);
+  max-width: 720px;
+  max-height: 40dvh;
+  margin-left: auto;
   margin-right: auto;
   padding: 0 var(--espacio-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-vista="movil"] .mapa__tarjeta {
+  max-width: var(--ancho-pantalla);
 }
 
 .mapa__tarjeta > .tarjeta,
@@ -55,7 +90,7 @@
 .mapa__tarjeta > .estado-cargando {
   background: var(--color-superficie);
   border-radius: var(--radio-tarjeta);
-  box-shadow: 0 4px 16px rgb(43 33 27 / 15%);
+  box-shadow: 0 4px 16px rgb(43 42 39 / 15%);
 }
 
 /* Conteo: pastilla blanca centrada sobre la tarjeta. */
@@ -85,15 +120,137 @@
 .mapa__superior .chip {
   padding-inline: 8px;
   border-color: transparent;
-  box-shadow: 0 2px 8px rgb(43 33 27 / 14%);
+  box-shadow: 0 2px 8px rgb(43 42 39 / 14%);
   font-weight: 600;
 }
 
 .mapa__superior .chip[aria-pressed="true"] {
-  box-shadow: 0 2px 8px rgb(122 74 42 / 35%);
+  box-shadow: 0 2px 8px rgb(47 107 79 / 35%);
 }
 
 .mapa__tarjeta .tarjeta-taller {
   border: 0;
   box-shadow: var(--sombra-2);
+}
+
+/* ── Filtros avanzados de Buscar ──
+   El panel y el fondo están fuera del flujo: abrirlos no desplaza el mapa ni la lista. La barra del
+   buscador conserva servicio, lugar y «Abierto ahora»; aquí viven calificación, precio y distancia. */
+
+.mapa .buscador__filtros[aria-expanded="true"] {
+  color: var(--color-espresso);
+}
+
+.mapa__fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  /* Un velo apenas perceptible: separa la hoja sin oscurecer el mapa. */
+  background: rgb(24 24 27 / 10%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease-out,
+    visibility 0s linear 150ms;
+}
+
+.mapa--filtros-abiertos .mapa__fondo {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 200ms ease-out;
+}
+
+/* Móvil: hoja inferior que sube desde abajo. */
+.mapa .mapa__filtros {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  width: auto;
+  max-width: none;
+  max-height: 85dvh;
+  overflow-y: auto;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 28px rgb(24 24 27 / 18%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(100%);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out,
+    visibility 0s linear 150ms;
+}
+
+.mapa--filtros-abiertos .mapa__filtros {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out;
+}
+
+.mapa__filtros-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+
+.mapa__filtros-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-subtitulo);
+  font-weight: 600;
+}
+
+.mapa__filtros-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+/* Escritorio: el panel sale pegado al borde derecho de la lista (el que ocupa el embudo) y se abre
+   sobre el mapa, así no tapa las fichas. `top`/`left` los calcula mapa.js antes de mostrarlo, para que
+   no asome en otra esquina. Si no cupiera a la derecha, se corre lo justo sin salir de la pantalla. */
+html[data-escritorio] .mapa .mapa__filtros {
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  width: 380px;
+  max-width: calc(100vw - 2 * var(--espacio-3));
+  max-height: 70dvh;
+  overflow-y: auto;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-2);
+  transform-origin: top left;
+  transform: scale(0.85) translateX(-8px);
+}
+
+/* Sin fondo oscuro en PC: el panel flota sobre la lista y el mapa sigue viéndose. */
+html[data-escritorio] .mapa__fondo {
+  display: none;
+}
+
+html[data-escritorio] .mapa--filtros-abiertos .mapa__filtros {
+  transform: scale(1) translateX(0);
+}
+
+/* Quien prefiera menos movimiento solo ve un fundido: sin escala ni desplazamiento. */
+@media (prefers-reduced-motion: reduce) {
+  .mapa__filtros,
+  .mapa--filtros-abiertos .mapa__filtros,
+  html[data-escritorio] .mapa .mapa__filtros,
+  html[data-escritorio] .mapa--filtros-abiertos .mapa__filtros {
+    transform: none !important;
+  }
 }

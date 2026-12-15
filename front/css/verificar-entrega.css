@@ -38,7 +38,7 @@
   gap: var(--espacio-2);
   width: 100%;
   margin: 0;
-  color: #bfb3a8;
+  color: #a8aea8;
   font-size: var(--texto-secundario);
 }
 
@@ -46,7 +46,7 @@
 .verificar__separador::after {
   content: "";
   flex: 1;
-  border-top: 1px solid #4a3d34;
+  border-top: 1px solid #343b37;
 }
 
 .verificar__formulario {
@@ -62,9 +62,9 @@
   width: 100%;
   max-width: 300px;
   height: 60px;
-  border: 1px solid #4a3d34;
+  border: 1px solid #343b37;
   border-radius: var(--radio);
-  background: #3a2e26;
+  background: #212623;
   color: var(--color-hueso);
   font-family: var(--fuente-titulo);
   font-size: 28px;
@@ -77,7 +77,7 @@
 .verificar__resultado {
   min-height: 1.5em;
   margin: 0;
-  color: #f2b8b5;
+  color: #ff9c8f;
 }
 
 .verificar__formulario .acciones {
@@ -102,5 +102,5 @@
 }
 
 .verificar .estado-error p {
-  color: #f2b8b5;
+  color: #ff9c8f;
 }

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://maps.googleapis.com https://*.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.ggpht.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://*.googleapis.com https://*.gstatic.com https://*.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <meta name="theme-color" content="#FFF4E6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#C2410C" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171A18" media="(prefers-color-scheme: dark)">
   <script src="front/js/antes-de-pintar.js"></script>
   <meta name="description" content="MiXanab: No lo tires, restáuralo. Talleres de talabartería y calzado en Mérida.">
   <title>MiXanab</title>
@@ -50,12 +50,12 @@
     /* Pantalla de carga: se pinta con el propio HTML, antes de descargar módulos o fuentes.
        Cubre también el regreso de Google, mientras se comprueba la sesión. */
     .carga {
-      --carga-fondo: #f3e6d3;
-      --carga-fondo-2: #e9d2b3;
-      --carga-tinta: #2a1710;
-      --carga-tenue: #6b5141;
-      --carga-marca: #b93a08;
-      --carga-brillo: rgb(226 130 80 / 50%);
+      --carga-fondo: #f8f6f1;
+      --carga-fondo-2: #f1eee7;
+      --carga-tinta: #2b2a27;
+      --carga-tenue: #726d66;
+      --carga-marca: #2f6b4f;
+      --carga-brillo: rgb(47 107 79 / 30%);
       position: fixed;
       inset: 0;
       z-index: 9999;
@@ -134,22 +134,22 @@
 
     @media (prefers-color-scheme: dark) {
       html:not([data-tema="claro"]) .carga {
-        --carga-fondo: #121214;
-        --carga-fondo-2: #1c1c22;
-        --carga-tinta: #f4f4f5;
-        --carga-tenue: #b4b4bd;
-        --carga-marca: #fb8a4a;
-        --carga-brillo: rgb(226 130 80 / 18%);
+        --carga-fondo: #171a18;
+        --carga-fondo-2: #1f2421;
+        --carga-tinta: #f3f5f2;
+        --carga-tenue: #a8aea8;
+        --carga-marca: #7ccfa8;
+        --carga-brillo: rgb(124 207 168 / 18%);
       }
     }
 
     html[data-tema="oscuro"] .carga {
-      --carga-fondo: #121214;
-      --carga-fondo-2: #1c1c22;
-      --carga-tinta: #f4f4f5;
-      --carga-tenue: #b4b4bd;
-      --carga-marca: #fb8a4a;
-      --carga-brillo: rgb(226 130 80 / 18%);
+      --carga-fondo: #171a18;
+      --carga-fondo-2: #1f2421;
+      --carga-tinta: #f3f5f2;
+      --carga-tenue: #a8aea8;
+      --carga-marca: #7ccfa8;
+      --carga-brillo: rgb(124 207 168 / 18%);
     }
   </style>
   <noscript><style>#carga { display: none; }</style></noscript>

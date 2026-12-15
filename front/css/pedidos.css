@@ -64,8 +64,8 @@
 }
 
 .pedido-tarjeta--listo {
-  border-color: rgb(46 125 79 / 35%);
-  box-shadow: 0 0 0 1px rgb(46 125 79 / 20%), var(--sombra-1);
+  border-color: rgb(60 138 90 / 35%);
+  box-shadow: 0 0 0 1px rgb(60 138 90 / 20%), var(--sombra-1);
 }
 
 .pedido-tarjeta .tarjeta__cuerpo {

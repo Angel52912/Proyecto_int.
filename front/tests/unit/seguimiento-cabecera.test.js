@@ -102,5 +102,5 @@ test("la vista del artesano mantiene su chat de encabezado hacia el cliente", as
 });
 
 test("en móvil la acción de escribir queda fija sobre la navegación inferior", () => {
-  expect(cssSeguimiento).toMatch(/@media \(max-width: 767px\)[\s\S]*?\.seguimiento__acciones\s*\{[^}]*position:\s*sticky[^}]*bottom:\s*calc\(var\(--alto-nav\)/s);
+  expect(cssSeguimiento).toMatch(/html:not\(\[data-escritorio\]\) \.seguimiento__acciones\s*\{[^}]*position:\s*sticky[^}]*bottom:\s*calc\(var\(--alto-nav\)/s);
 });

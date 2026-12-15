@@ -1081,7 +1081,7 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
 .rol-opcion:has(input:checked) {
   border: 2px solid var(--color-cuero);
   background: var(--color-superficie-suave);
-  box-shadow: 0 4px 14px rgb(122 74 42 / 18%);
+  box-shadow: 0 4px 14px rgb(47 107 79 / 18%);
 }
 
 .rol-opcion:has(input:checked) .rol-opcion__icono {
