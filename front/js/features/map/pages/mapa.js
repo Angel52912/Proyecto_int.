@@ -509,6 +509,11 @@ export async function renderMapa({ consulta }) {
     pintarLista();
     tarjeta.scrollTop = scrollTarjeta;
     lista.scrollTop = scrollLista;
+    // Reaplica tras el reflujo: al repintar la lámina algunos navegadores resetean el scroll.
+    requestAnimationFrame(() => {
+      tarjeta.scrollTop = scrollTarjeta;
+      lista.scrollTop = scrollLista;
+    });
   }
 
   /**
@@ -591,15 +596,23 @@ export async function renderMapa({ consulta }) {
   /** Ambas listas comparten hover y toque; en móvil la lámina se cierra al elegir otra ficha. */
   /** Ambas listas comparten hover y toque; conserva la posición de desplazamiento al repintar. */
   function pintarLista() {
+    const scrollTarjeta = tarjeta.scrollTop;
     const scrollLista = lista.scrollTop;
     const scrollMovil = listaMovil.scrollTop;
     const scrollDesplegable = desplegable.scrollTop;
     const eventos = { alPasar: resaltarPin, alTocar: alTocarFicha };
     lista.replaceChildren(...contenidoDeLista(eventos));
     listaMovil.replaceChildren(...contenidoDeLista(eventos));
+    tarjeta.scrollTop = scrollTarjeta;
     lista.scrollTop = scrollLista;
     listaMovil.scrollTop = scrollMovil;
     desplegable.scrollTop = scrollDesplegable;
+    requestAnimationFrame(() => {
+      tarjeta.scrollTop = scrollTarjeta;
+      lista.scrollTop = scrollLista;
+      listaMovil.scrollTop = scrollMovil;
+      desplegable.scrollTop = scrollDesplegable;
+    });
   }
 
   /** Descarta respuestas viejas cuando se escribe rápido (solo pinta la última búsqueda). */
