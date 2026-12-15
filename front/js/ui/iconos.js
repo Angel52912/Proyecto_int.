@@ -30,6 +30,8 @@ const TRAZOS = {
   calendario: ["M4 6h16v15H4z", "M4 10h16", "M8 3v4", "M16 3v4"],
   escudo: ["M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "M8.5 12l2.5 2.5 4.5-4.5"],
   navegar: ["M3 11l18-8-8 18-2-8z"],
+  // Compartir (nodos conectados): para compartir enlace/información.
+  compartir: [circulo(18, 5, 2), circulo(6, 12, 2), circulo(18, 19, 2), "M8 11l8-4.8", "M8 13l8 4.8"],
   mas: ["M12 5v14", "M5 12h14"],
   cerrar: ["M6 6l12 12", "M18 6 6 18"],
   ajustes: [circulo(12, 12, 3), "M12 2v3", "M12 19v3", "M2 12h3", "M19 12h3", "M4.9 4.9 7 7", "M17 17l2.1 2.1", "M4.9 19.1 7 17", "M17 7l2.1-2.1"],
