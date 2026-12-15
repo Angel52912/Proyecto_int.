@@ -89,11 +89,11 @@ export async function renderMapa({ consulta }) {
   /** @type {{ id: number, y: number, abierta: boolean, max: number, movido: boolean } | null} */
   let arrastre = null;
   let ultimoArrastre = 0;
-  /** La hoja completa no pasa del 40% del alto: la lista usa lo que dejan el asa, el conteo y la ficha. */
+  /** La hoja puede subir hasta cerca de la parte superior para ver varios talleres a la vez. */
   const topeArrastre = () => {
-    const alto = window.innerHeight * 0.4;
+    const alto = window.innerHeight * 0.82;
     const fijo = tarjeta.getBoundingClientRect().height - desplegable.getBoundingClientRect().height;
-    return Math.max(0, Math.min(alto - fijo, 340));
+    return Math.max(0, Math.min(alto - fijo, window.innerHeight - 180));
   };
 
   function cerrarLista() {
@@ -108,7 +108,8 @@ export async function renderMapa({ consulta }) {
 
   function abrirLista() {
     if (esEscritorio()) return;
-    const altoLista = topeArrastre();
+    const max = topeArrastre();
+    const altoLista = Math.min(max, Math.max(220, Math.round(window.innerHeight * 0.42)));
     listaAbierta = true;
     tarjeta.classList.add("mapa__tarjeta--abierta");
     tarjeta.classList.remove("mapa__tarjeta--arrastrando");
@@ -137,13 +138,32 @@ export async function renderMapa({ consulta }) {
     if (arrastre === null || evento.pointerId !== arrastre.id) return;
     const subida = arrastre.y - (evento.clientY ?? arrastre.y);
     const debeAbrir = arrastre.abierta ? subida > -36 : subida > 36;
-    if (!cancelado && arrastre.movido) ultimoArrastre = performance.now();
+    const movido = arrastre.movido;
+    const abiertaAntes = arrastre.abierta;
+    if (!cancelado && movido) ultimoArrastre = performance.now();
     window.removeEventListener("pointermove", seguirArrastre);
     window.removeEventListener("pointerup", soltarArrastre);
     window.removeEventListener("pointercancel", cancelarArrastre);
     arrastre = null;
-    if (debeAbrir) abrirLista();
-    else cerrarLista();
+    if (debeAbrir) {
+      if (movido && abiertaAntes) {
+        // Ya quedó a la altura que la persona eligió al arrastrar.
+        listaAbierta = true;
+        tarjeta.classList.add("mapa__tarjeta--abierta");
+        tarjeta.classList.remove("mapa__tarjeta--arrastrando");
+        const max = topeArrastre();
+        const actual = Math.max(120, Math.min(max, parseFloat(desplegable.style.maxHeight) || 0));
+        desplegable.style.maxHeight = `${actual.toFixed(1)}px`;
+        asa.setAttribute("aria-expanded", "true");
+        asa.setAttribute("aria-label", "Ocultar lista de talleres");
+        botonVerLista.setAttribute("aria-expanded", "true");
+        botonVerLista.textContent = "Ocultar lista";
+      } else {
+        abrirLista();
+      }
+    } else {
+      cerrarLista();
+    }
   }
   function soltarArrastre(evento) {
     terminarArrastre(evento);
