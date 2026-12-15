@@ -116,8 +116,8 @@ function crearAccionesRapidas(taller) {
           href: urlComoLlegar(taller.lat, taller.lng),
           target: "_blank",
           rel: "noopener noreferrer",
-          "aria-label": "Cómo llegar",
-          title: "Cómo llegar",
+          "aria-label": "Ver en Google",
+          title: "Ver en Google",
         },
       }, [icono("mapa", { tam: 20 })]),
     );
