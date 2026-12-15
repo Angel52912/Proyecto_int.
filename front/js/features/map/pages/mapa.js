@@ -91,9 +91,9 @@ export async function renderMapa({ consulta }) {
   let ultimoArrastre = 0;
   /** La hoja puede subir hasta cerca de la parte superior para ver varios talleres a la vez. */
   const topeArrastre = () => {
-    const alto = window.innerHeight * 0.82;
     const fijo = tarjeta.getBoundingClientRect().height - desplegable.getBoundingClientRect().height;
-    return Math.max(0, Math.min(alto - fijo, window.innerHeight - 180));
+    const maxTotal = window.innerHeight - 118;
+    return Math.max(0, maxTotal - fijo);
   };
 
   function cerrarLista() {

@@ -72,7 +72,7 @@ html[data-vista="movil"] .mapa__ubicar {
   right: 0;
   bottom: calc(var(--alto-nav) + var(--espacio-3) + env(safe-area-inset-bottom));
   max-width: 720px;
-  max-height: 40dvh;
+  max-height: calc(100dvh - var(--alto-nav) - 120px - env(safe-area-inset-bottom));
   margin-left: auto;
   margin-right: auto;
   padding: 0 var(--espacio-3);
