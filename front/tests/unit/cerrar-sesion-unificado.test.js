@@ -44,7 +44,7 @@ test("el botón compartido solo necesita el manejador de cierre", () => {
   expect(alCerrar).toHaveBeenCalledTimes(1);
 });
 
-/** Comprueba el bloque de ajustes compartido (tema en Apariencia + cierre en Sesión). */
+/** Comprueba el bloque de ajustes compartido (tema y cierre de sesión). */
 function revisarAjustes(pantalla, ids) {
   const apariencia = pantalla.querySelector(`#${ids.apariencia}`)?.closest(".perfil-seccion");
   const tema = apariencia?.querySelector(".perfil-fila-tema .selector-tema");
@@ -112,7 +112,7 @@ test("Mi taller usa el mismo estilo de ajustes que el cliente, sin cierre duplic
   const cuerpo = pantalla.querySelector(".pantalla__cuerpo");
   expect(cuerpo?.lastElementChild?.className).toBe("perfil__pie");
   expect(pantalla.querySelector(".acciones-perfil")).toBeNull();
-  const selector = revisarAjustes(/** @type {HTMLElement} */ (pantalla), { apariencia: "mi-taller-apariencia", sesion: "mi-taller-sesion" });
+  const selector = revisarAjustes(/** @type {HTMLElement} */ (pantalla), { apariencia: "mi-taller-ajustes", sesion: "mi-taller-ajustes" });
 
   // Acceso rápido en la cabecera (móvil) y fila en Sesión; sin botón de escritorio extra.
   expect(pantalla.querySelector(".perfil__salir-mini")?.getAttribute("aria-label")).toBe("Cerrar sesión");

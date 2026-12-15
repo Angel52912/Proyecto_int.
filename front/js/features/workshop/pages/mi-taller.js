@@ -67,12 +67,16 @@ export function textoATiempo(porcentaje) {
 }
 
 /**
+ * Dato compacto del rendimiento (valor arriba, etiqueta abajo).
  * @param {string} etiqueta
  * @param {string} valor
  * @param {string} [clase]
  */
 const crearCifra = (etiqueta, valor, clase = "") =>
-  crear("div", { clase: "tarjeta" }, [crear("p", { clase: "tarjeta__detalle", texto: etiqueta }), crear("p", { clase: `estadistica ${clase}`.trim(), texto: valor })]);
+  crear("div", { clase: "mi-taller__cifra" }, [
+    crear("p", { clase: `estadistica ${clase}`.trim(), texto: valor }),
+    crear("p", { clase: "mi-taller__cifra-etiqueta", texto: etiqueta }),
+  ]);
 
 /** @param {{ id: string, rating: number, tags: string[], comment: string | null, created_at: string }} resena */
 const crearResena = (resena) =>
@@ -119,6 +123,32 @@ function pintar({ taller, stats, resenas }) {
       ? crearInsignia("Visible en el mapa", "exito")
       : crearInsignia("Borrador: no visible", "neutra");
 
+  const resumenRendimiento =
+    total === 0
+      ? crear("div", { clase: "mi-taller__rendimiento-resumen" }, [
+          crear("span", { clase: "reputacion__icono", attrs: { "aria-hidden": "true" } }, [icono("estrella", { tam: 20 })]),
+          crear("div", {}, [
+            crear("p", { clase: "reputacion__titulo", texto: "Aún no tienes reseñas" }),
+            crear("p", { clase: "mi-taller__rendimiento-nota", texto: "Aparecen cuando un cliente califica un pedido entregado." }),
+          ]),
+        ])
+      : crear("div", { clase: "mi-taller__rendimiento-resumen" }, [
+          crear("div", { clase: "reputacion__promedio" }, [
+            crear("strong", { texto: promedio === null ? "–" : promedio.toFixed(1) }),
+            crearEstrellas(promedio),
+            crear("span", { clase: "texto-secundario", texto: total === 1 ? "1 reseña" : `${total} reseñas` }),
+          ]),
+          crear(
+            "ul",
+            { clase: "reputacion__barras", attrs: { "aria-label": "Reseñas por estrellas" } },
+            [5, 4, 3, 2, 1].map((n) => {
+              const barra = crear("span", { clase: "reputacion__relleno" });
+              barra.style.width = `${(distribucion[/** @type {1|2|3|4|5} */ (n)] / maximo) * 100}%`;
+              return crear("li", { attrs: { "aria-label": `${n} estrellas: ${distribucion[/** @type {1|2|3|4|5} */ (n)]}` } }, [crear("span", { texto: String(n), attrs: { "aria-hidden": "true" } }), crear("span", { clase: "reputacion__barra" }, [barra])]);
+            }),
+          ),
+        ]);
+
   return [
     crear("div", { clase: "tarjeta tarjeta--enlace mi-taller__perfil" }, [
       crear("div", { clase: "mi-taller__cabecera" }, [
@@ -136,37 +166,16 @@ function pintar({ taller, stats, resenas }) {
         ? crear("p", { clase: "mi-taller__descripcion", texto: taller.description })
         : enlace("/artesano/taller", { clase: "mi-taller__sin-descripcion", texto: "Agrega una breve descripción de tu taller" }),
     ]),
-    total === 0
-      ? crear("div", { clase: "tarjeta reputacion reputacion--vacia" }, [
-          crear("span", { clase: "reputacion__icono", attrs: { "aria-hidden": "true" } }, [icono("estrella", { tam: 22 })]),
-          crear("div", {}, [
-            crear("p", { clase: "reputacion__titulo", texto: "Aún no tienes reseñas" }),
-            crear("p", { clase: "tarjeta__detalle", texto: "Aparecen cuando un cliente califica un pedido entregado." }),
-          ]),
-        ])
-      : crear("div", { clase: "tarjeta reputacion" }, [
-          crear("div", { clase: "reputacion__promedio" }, [
-            crear("strong", { texto: promedio === null ? "–" : promedio.toFixed(1) }),
-            crearEstrellas(promedio),
-            crear("span", { clase: "texto-secundario", texto: total === 1 ? "1 reseña" : `${total} reseñas` }),
-          ]),
-          crear(
-            "ul",
-            { clase: "reputacion__barras", attrs: { "aria-label": "Reseñas por estrellas" } },
-            [5, 4, 3, 2, 1].map((n) => {
-              const barra = crear("span", { clase: "reputacion__relleno" });
-              barra.style.width = `${(distribucion[/** @type {1|2|3|4|5} */ (n)] / maximo) * 100}%`;
-              return crear("li", { attrs: { "aria-label": `${n} estrellas: ${distribucion[/** @type {1|2|3|4|5} */ (n)]}` } }, [crear("span", { texto: String(n), attrs: { "aria-hidden": "true" } }), crear("span", { clase: "reputacion__barra" }, [barra])]);
-            }),
-          ),
-        ]),
-    crear("div", { clase: "presupuesto__datos mi-taller__cifras" }, [
-      crearCifra("Pedidos entregados", String(stats.orders.delivered)),
-      crearCifra("A tiempo", textoATiempo(stats.orders.on_time_pct), "estadistica--exito"),
-      crearCifra("En proceso", String(stats.orders.in_progress)),
-      crearCifra("Listos para entregar", String(stats.orders.ready)),
+    crear("section", { clase: "tarjeta mi-taller__rendimiento", attrs: { "aria-labelledby": "mi-taller-rendimiento-titulo" } }, [
+      crear("h2", { clase: "mi-taller__rendimiento-titulo", texto: "Rendimiento", attrs: { id: "mi-taller-rendimiento-titulo" } }),
+      resumenRendimiento,
+      crear("div", { clase: "mi-taller__cifras", attrs: { "aria-label": "Indicadores del taller" } }, [
+        crearCifra("Pedidos entregados", String(stats.orders.delivered)),
+        crearCifra("A tiempo", textoATiempo(stats.orders.on_time_pct), "estadistica--exito"),
+        crearCifra("En proceso", String(stats.orders.in_progress)),
+        crearCifra("Listos para entregar", String(stats.orders.ready)),
+      ]),
     ]),
-    // Sin reseñas, la tarjeta de reputación ya lo dice: no se repite aquí.
     resenas.items.length === 0
       ? null
       : crear("section", { clase: "seccion mi-taller__resenas" }, [crear("h2", { clase: "seccion__titulo", texto: "Reseñas recientes" }), crearListaResenas(resenas.items)]),
@@ -187,10 +196,12 @@ export async function renderMiTaller() {
   );
 
   const ajustes = crear("div", { clase: "mi-taller__ajustes" }, [
-    crearGrupo("mi-taller-apariencia", "Apariencia", [
-      crear("div", { clase: "perfil-lista" }, [crear("div", { clase: "perfil-fila-tema" }, [crearSelectorTema()])]),
+    crearGrupo("mi-taller-ajustes", "Ajustes", [
+      crear("ul", { clase: "perfil-lista" }, [
+        crear("li", { clase: "perfil-fila-tema" }, [crearSelectorTema()]),
+        crear("li", {}, [salirFila]),
+      ]),
     ]),
-    crearGrupo("mi-taller-sesion", "Sesión", crear("ul", { clase: "perfil-lista" }, [crear("li", {}, [salirFila])])),
   ]);
 
   const pantalla = crearPantalla({ rol: "craftsman", activa: "perfil", clase: "mi-taller" }, [
