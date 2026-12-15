@@ -501,10 +501,14 @@ export async function renderMapa({ consulta }) {
 
   /** @param {any} taller */
   function pintarTarjeta(taller) {
+    const scrollTarjeta = tarjeta.scrollTop;
+    const scrollLista = lista.scrollTop;
     estado.seleccionado = taller.id;
     conteoTarjeta.textContent = resultados.length === 1 ? "1 taller cerca de ti" : `${resultados.length} talleres cerca de ti`;
     pintarContenidoTarjeta([borde, crearTarjetaTaller(taller)]);
     pintarLista();
+    tarjeta.scrollTop = scrollTarjeta;
+    lista.scrollTop = scrollLista;
   }
 
   /**
