@@ -212,11 +212,6 @@ export async function renderMiTaller() {
       // Mismo círculo y handler que el perfil del cliente; si no hay historial, vuelve al tablero.
       crearBotonVolver("/artesano/tablero", "mi-taller__volver"),
       crear("h1", { clase: "pantalla__titulo", texto: "Mi taller" }),
-      crear("button", {
-        clase: "boton-circular perfil__salir-mini",
-        attrs: { type: "button", "aria-label": "Cerrar sesión", title: "Cerrar sesión", "data-accion": "cerrar-sesion" },
-        on: { click: pedirCerrarSesion },
-      }, [icono("salir", { tam: 20 })]),
     ]),
     contenido,
     ajustes,

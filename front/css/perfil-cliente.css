@@ -1,7 +1,7 @@
 /* Mi perfil (Cliente): resumen de la cuenta a la izquierda y ajustes a la derecha en laptop.
-   En celular todo va en una columna y «Cerrar sesión» queda también como ícono en la cabecera. */
+   En celular todo va en una columna y «Cerrar sesión» vive en la lista de ajustes. */
 
-/* Título, Volver y acceso rápido a cerrar sesión en una misma fila. */
+/* Título y Volver en una misma fila. */
 .perfil-cliente__cabecera {
   display: flex;
   align-items: center;
@@ -25,16 +25,6 @@ html:not([data-escritorio]) .perfil-cliente__volver {
   position: relative;
   z-index: 11;
   display: inline-flex;
-}
-
-/* Acceso rápido en celular; en laptop el cierre vive en la tarjeta del resumen. */
-.perfil__salir-mini {
-  margin-left: auto;
-  color: var(--color-error);
-}
-
-html[data-escritorio] .perfil__salir-mini {
-  display: none;
 }
 
 /* Una columna en celular; dos en laptop. */

@@ -21,7 +21,8 @@ test("en PC el mapa mide la ventana y no crece con la lista", () => {
 
 test("la lista se desplaza por dentro y el mapa queda aparte", () => {
   const lateral = bloque("html[data-escritorio] .mapa__lateral {");
-  expect(lateral).toMatch(/overflow:\s*hidden/);
+  // El botón de abrir/cerrar queda fuera del panel: debe seguir visible cuando la lista está oculta.
+  expect(lateral).toMatch(/overflow:\s*visible/);
   expect(lateral).toMatch(/min-height:\s*0/);
 
   const lista = bloque("html[data-escritorio] .mapa__lista {");

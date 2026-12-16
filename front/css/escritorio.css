@@ -1,4 +1,4 @@
-/* Nuevo front en PC (1024px o más, `html[data-escritorio]`): barra lateral con nombres y dos paneles en las
+/* Nuevo front en PC (720px o más, `html[data-escritorio]`): barra lateral con nombres y dos paneles en las
    pantallas clave (Buscar, Chats y Seguimiento). Todo va bajo `html[data-escritorio]`: el celular no cambia. */
 
 /* ── Barra lateral: logo, nombres de las pestañas y el perfil abajo ── */
@@ -88,6 +88,61 @@ html[data-escritorio] :is(.barra__perfil, .inicio__avatar) {
   display: none;
 }
 
+/* Barra lateral compacta (720–1020px): solo iconos, para dejar más ancho al contenido y al mapa. */
+@media (min-width: 720px) and (max-width: 1020px) {
+  html[data-escritorio] {
+    --nav-ancho: 72px;
+  }
+
+  html[data-escritorio] .nav-inferior {
+    padding: var(--espacio-4) var(--espacio-2);
+  }
+
+  /* La marca es decorativa; en este ancho solo estorba. */
+  html[data-escritorio] .nav-inferior__marca {
+    display: none;
+  }
+
+  html[data-escritorio] .nav-inferior__enlace {
+    justify-content: center;
+    gap: 0;
+    min-height: 48px;
+    padding: 0;
+  }
+
+  html[data-escritorio] .nav-inferior__perfil {
+    justify-content: center;
+    gap: 0;
+    padding: 12px 0;
+  }
+
+  /* Oculto para los ojos, legible para lectores de pantalla (no se pierde el nombre de la pestaña). */
+  html[data-escritorio] .nav-inferior__enlace > span:not([class]),
+  html[data-escritorio] .nav-inferior__perfil > span:not([class]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  html[data-escritorio] .nav-inferior__punto {
+    top: 6px;
+    right: 5px;
+    margin-top: 0;
+  }
+
+  html[data-escritorio] .nav-inferior__contador {
+    top: 2px;
+    right: 2px;
+    margin-top: 0;
+  }
+}
+
 /* Efecto al pasar el ratón por tarjetas que llevan a otra pantalla. */
 html[data-escritorio] .tarjeta--enlace {
   transition: border-color var(--transicion), transform var(--transicion);
@@ -126,7 +181,7 @@ html[data-escritorio] .mapa > .pantalla__cuerpo {
   grid-column: 2;
   grid-row: 1;
   display: grid;
-  grid-template-columns: 400px minmax(0, 1fr);
+  grid-template-columns: minmax(280px, 400px) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 0;
   min-width: 0;
@@ -138,19 +193,35 @@ html[data-escritorio] .mapa > .pantalla__cuerpo {
   animation: none;
 }
 
+/* Panel lateral oculto: el mapa ocupa todo el ancho. */
+html[data-escritorio] .mapa.mapa--panel-oculto > .pantalla__cuerpo {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+html[data-escritorio] .mapa.mapa--panel-oculto .mapa__lateral {
+  border-right: 0;
+}
+
+html[data-escritorio] .mapa.mapa--panel-oculto .mapa__superior,
+html[data-escritorio] .mapa.mapa--panel-oculto .mapa__lista {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 html[data-escritorio] .mapa__lateral {
-  position: static;
+  position: relative;
   grid-column: 1;
   grid-row: 1;
-  width: 400px;
+  width: auto;
   min-width: 0;
   min-height: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   border-right: 1px solid var(--color-borde);
   background: var(--color-superficie);
+  z-index: 20;
 }
 
 html[data-escritorio] .mapa__superior {
@@ -466,7 +537,7 @@ html[data-escritorio] .solicitar__fotos {
 }
 
 /* Sin modo tableta: entre el celular y el PC se usa el celular (barra inferior y una columna).
-   El único corte de modo es `html[data-escritorio]`, que ui/escritorio.js activa a 1024px. */
+   El único corte de modo es `html[data-escritorio]`, que ui/escritorio.js activa a 720px. */
 
 /* ── PC: pantallas sin barra lateral (formularios, presupuesto, entrega…) ──
    El fondo cubre toda la ventana y el contenido se centra (antes quedaba una franja a la izquierda). :where() deja
@@ -605,4 +676,47 @@ html[data-escritorio] .pedidos > .barra {
 .pedidos__accion .boton-texto {
   font-size: 14px;
   text-decoration: none;
+}
+
+/* Botón del panel lateral del mapa (solo escritorio): abre o cierra la lista, sin arrastre. */
+.mapa__borde-lateral {
+  display: none;
+}
+
+html[data-escritorio] .mapa__borde-lateral {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 50%;
+  right: -14px;
+  width: 28px;
+  height: 32px;
+  transform: translateY(-50%);
+  z-index: 30;
+}
+
+html[data-escritorio] .mapa__asa-lateral {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra-1);
+  cursor: pointer;
+}
+
+html[data-escritorio] .mapa__asa-lateral:hover {
+  background: var(--color-cuero-suave);
+  border-color: var(--color-cuero);
+}
+
+html[data-escritorio] .mapa__asa-lateral:focus-visible {
+  outline: none;
+  box-shadow: var(--anillo-foco);
 }

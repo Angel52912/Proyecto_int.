@@ -196,7 +196,7 @@ html {
   display: none;
 }
 
-/* Barra lateral de escritorio (ancho natural ≥1024px o vista PC forzada por el admin). */
+/* Barra lateral de escritorio (ancho natural ≥720px o vista PC forzada por el admin). */
 
 html[data-escritorio] .nav-inferior {
   box-shadow: 6px 0 20px rgb(43 42 39 / 18%);

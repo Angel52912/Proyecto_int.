@@ -1,12 +1,12 @@
-// Marca <html data-escritorio> cuando la app se ve en modo PC: pantalla de 1024px o más (salvo que el
+// Marca <html data-escritorio> cuando la app se ve en modo PC: pantalla de 720px o más (salvo que el
 // admin fuerce la vista Android) o vista PC forzada. Así cada regla de escritorio se escribe una sola vez
 // en el CSS (`html[data-escritorio] …`) en lugar de repetirla para el @media y para la vista forzada.
 
-export const CONSULTA_ESCRITORIO = "(min-width: 1024px)";
+export const CONSULTA_ESCRITORIO = "(min-width: 720px)";
 
 /**
  * @param {string | undefined} vista valor de `<html data-vista>` ("pc", "movil" o sin valor)
- * @param {boolean} anchoDeEscritorio si la ventana mide 1024px o más
+ * @param {boolean} anchoDeEscritorio si la ventana mide 720px o más
  * @returns {boolean}
  */
 export function esEscritorio(vista, anchoDeEscritorio) {

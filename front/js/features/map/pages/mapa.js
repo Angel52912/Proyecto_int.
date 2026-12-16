@@ -89,11 +89,11 @@ export async function renderMapa({ consulta }) {
   /** @type {{ id: number, y: number, abierta: boolean, max: number, movido: boolean } | null} */
   let arrastre = null;
   let ultimoArrastre = 0;
-  /** La hoja completa no pasa del 40% del alto: la lista usa lo que dejan el asa, el conteo y la ficha. */
+  /** La hoja puede subir hasta cerca de la parte superior para ver varios talleres a la vez. */
   const topeArrastre = () => {
-    const alto = window.innerHeight * 0.4;
     const fijo = tarjeta.getBoundingClientRect().height - desplegable.getBoundingClientRect().height;
-    return Math.max(0, Math.min(alto - fijo, 340));
+    const maxTotal = window.innerHeight - 118;
+    return Math.max(0, maxTotal - fijo);
   };
 
   function cerrarLista() {
@@ -108,7 +108,8 @@ export async function renderMapa({ consulta }) {
 
   function abrirLista() {
     if (esEscritorio()) return;
-    const altoLista = topeArrastre();
+    const max = topeArrastre();
+    const altoLista = Math.min(max, Math.max(220, Math.round(window.innerHeight * 0.42)));
     listaAbierta = true;
     tarjeta.classList.add("mapa__tarjeta--abierta");
     tarjeta.classList.remove("mapa__tarjeta--arrastrando");
@@ -137,13 +138,32 @@ export async function renderMapa({ consulta }) {
     if (arrastre === null || evento.pointerId !== arrastre.id) return;
     const subida = arrastre.y - (evento.clientY ?? arrastre.y);
     const debeAbrir = arrastre.abierta ? subida > -36 : subida > 36;
-    if (!cancelado && arrastre.movido) ultimoArrastre = performance.now();
+    const movido = arrastre.movido;
+    const abiertaAntes = arrastre.abierta;
+    if (!cancelado && movido) ultimoArrastre = performance.now();
     window.removeEventListener("pointermove", seguirArrastre);
     window.removeEventListener("pointerup", soltarArrastre);
     window.removeEventListener("pointercancel", cancelarArrastre);
     arrastre = null;
-    if (debeAbrir) abrirLista();
-    else cerrarLista();
+    if (debeAbrir) {
+      if (movido && abiertaAntes) {
+        // Ya quedó a la altura que la persona eligió al arrastrar.
+        listaAbierta = true;
+        tarjeta.classList.add("mapa__tarjeta--abierta");
+        tarjeta.classList.remove("mapa__tarjeta--arrastrando");
+        const max = topeArrastre();
+        const actual = Math.max(120, Math.min(max, parseFloat(desplegable.style.maxHeight) || 0));
+        desplegable.style.maxHeight = `${actual.toFixed(1)}px`;
+        asa.setAttribute("aria-expanded", "true");
+        asa.setAttribute("aria-label", "Ocultar lista de talleres");
+        botonVerLista.setAttribute("aria-expanded", "true");
+        botonVerLista.textContent = "Ocultar lista";
+      } else {
+        abrirLista();
+      }
+    } else {
+      cerrarLista();
+    }
   }
   function soltarArrastre(evento) {
     terminarArrastre(evento);
@@ -172,9 +192,17 @@ export async function renderMapa({ consulta }) {
   }, true);
 
   /** Repinta la lámina conservando el borde, el asa y el panel desplegable. */
+  /** Repinta la lámina conservando el borde, el asa y el panel desplegable. */
   function pintarContenidoTarjeta(hijos, conLista = true) {
     if (!conLista) cerrarLista();
+    const scrollTarjeta = tarjeta.scrollTop;
     tarjeta.replaceChildren(...(conLista ? [borde, ...hijos, desplegable] : hijos));
+    if (conLista) {
+      tarjeta.scrollTop = scrollTarjeta;
+      requestAnimationFrame(() => {
+        tarjeta.scrollTop = scrollTarjeta;
+      });
+    }
   }
   alSalir(() => {
     window.removeEventListener("pointermove", seguirArrastre);
@@ -476,12 +504,19 @@ export async function renderMapa({ consulta }) {
     return { arriba: Math.max(0, Math.round(arriba)), abajo: Math.max(0, Math.round(Math.min(abajo, alto / 2))) };
   }
 
+  /** Marca el taller elegido en las listas sin reconstruirlas (conserva el scroll). */
+  function marcarSeleccionado() {
+    for (const nodo of [...lista.querySelectorAll(".mapa__fila"), ...listaMovil.querySelectorAll(".mapa__fila")]) {
+      nodo.classList.toggle("mapa__fila--elegida", nodo.getAttribute("data-taller-id") === estado.seleccionado);
+    }
+  }
+
   /** @param {any} taller */
   function pintarTarjeta(taller) {
     estado.seleccionado = taller.id;
     conteoTarjeta.textContent = resultados.length === 1 ? "1 taller cerca de ti" : `${resultados.length} talleres cerca de ti`;
     pintarContenidoTarjeta([borde, crearTarjetaTaller(taller)]);
-    pintarLista();
+    marcarSeleccionado();
   }
 
   /**
@@ -526,26 +561,27 @@ export async function renderMapa({ consulta }) {
   // Salir de la lista (aunque sea hacia el mapa) devuelve la marca al taller elegido, sin mover la vista.
   lista.addEventListener("mouseleave", restaurarPin);
 
-  /** Ficha de la lista (PC) que corresponde al taller, para llevarla a la vista. */
-  function filaDe(id) {
-    return [...lista.querySelectorAll(".mapa__fila")].find((fila) => fila.getAttribute("data-taller-id") === id) ?? null;
-  }
-
   /**
-   * Elige un taller y centra el mapa en él, sin abrir su perfil: es el primer toque de una ficha o de un pin.
+   * Elige un taller y centra el mapa en ?l, sin abrir su perfil.
+   * La actualizaci?n de la tarjeta es opcional para no mover la l?mina/lista cuando la selecci?n
+   * viene desde la propia lista (procesos independientes).
    * @param {any} taller
+   * @param {{ actualizarTarjeta?: boolean }} [opciones]
    */
-  function elegir(taller) {
-    if (!esEscritorio()) cerrarLista();
-    pintarTarjeta(taller);
+  function elegir(taller, { actualizarTarjeta = true } = {}) {
+    estado.seleccionado = taller.id;
+    if (actualizarTarjeta) {
+      pintarTarjeta(taller);
+    } else {
+      // Solo marca la selecci?n en la lista; no toca la estructura DOM de la l?mina para conservar el scroll.
+      marcarSeleccionado();
+    }
     if (mapa) {
-      // Solo se repintan los pines para marcar el elegido; la vista no salta, solo se desliza hacia él.
+      // Solo se repintan los pines para marcar el elegido; la vista no salta, solo se desliza hacia ?l.
       capa?.remove();
       capa = pintarPines(mapa, resultados, { ubicacion: estado.ubicacion, alElegir: alTocarPin, seleccionado: taller.id, ajustar: false });
       mapa.panTo([taller.lat, taller.lng]);
     }
-    // El pin también lleva a la ficha: en PC se desplaza la lista hasta el taller elegido.
-    filaDe(taller.id)?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   }
 
   /** Toque en un pin: si ya estaba elegido abre su perfil; si no, lo elige y muestra su ficha. */
@@ -559,20 +595,35 @@ export async function renderMapa({ consulta }) {
 
   /**
    * Toque en una ficha: el primero la elige y centra el mapa; si ya estaba elegida, el enlace abre su perfil.
+   * No repinta la tarjeta/l?mina para que la lista no pierda su posici?n en m?vil.
    * @param {any} taller
    * @param {MouseEvent} evento
    */
   function alTocarFicha(taller, evento) {
     if (estado.seleccionado === taller.id) return;
     evento.preventDefault();
-    elegir(taller);
+    elegir(taller, { actualizarTarjeta: false });
   }
 
-  /** Ambas listas comparten hover y toque; en móvil la lámina se cierra al elegir otra ficha. */
+  /** Ambas listas comparten hover y toque; conserva la posici?n de desplazamiento al repintar. */
   function pintarLista() {
+    const scrollTarjeta = tarjeta.scrollTop;
+    const scrollLista = lista.scrollTop;
+    const scrollMovil = listaMovil.scrollTop;
+    const scrollDesplegable = desplegable.scrollTop;
     const eventos = { alPasar: resaltarPin, alTocar: alTocarFicha };
     lista.replaceChildren(...contenidoDeLista(eventos));
     listaMovil.replaceChildren(...contenidoDeLista(eventos));
+    tarjeta.scrollTop = scrollTarjeta;
+    lista.scrollTop = scrollLista;
+    listaMovil.scrollTop = scrollMovil;
+    desplegable.scrollTop = scrollDesplegable;
+    requestAnimationFrame(() => {
+      tarjeta.scrollTop = scrollTarjeta;
+      lista.scrollTop = scrollLista;
+      listaMovil.scrollTop = scrollMovil;
+      desplegable.scrollTop = scrollDesplegable;
+    });
   }
 
   /** Descarta respuestas viejas cuando se escribe rápido (solo pinta la última búsqueda). */
@@ -613,6 +664,7 @@ export async function renderMapa({ consulta }) {
     }
     // Primero la tarjeta, para medir cuánto tapa antes de encuadrar los pines.
     const elegido = resultados.find((t) => t.id === estado.seleccionado) ?? resultados[0];
+    pintarLista();
     pintarTarjeta(elegido);
     if (mapa) capa = pintarPines(mapa, resultados, { ubicacion: estado.ubicacion, alElegir: alTocarPin, seleccionado: elegido.id, margen: margenDelMapa() });
   }
@@ -627,13 +679,40 @@ export async function renderMapa({ consulta }) {
     ]),
   ]);
 
+  /** Ajusta el mapa cuando cambia el estado del panel lateral. */
+  const ajustarMapa = () => requestAnimationFrame(() => mapa?.invalidateSize?.());
+
+  /** @type {HTMLElement | null} */
+  let raizMapa = null;
+  // Un solo botón, ya existente: abre o cierra la lista; el ancho fijo lo decide el CSS.
+  const asaLateral = /** @type {HTMLButtonElement} */ (
+    crear("button", { clase: "mapa__asa-lateral", attrs: { type: "button", "aria-label": "Ocultar lista de talleres", title: "Ocultar lista" } }, [icono("atras", { tam: 16 })])
+  );
+  const bordeLateral = crear("div", { clase: "mapa__borde-lateral" }, [asaLateral]);
+  const lateral = crear("div", { clase: "mapa__lateral" }, [superior, lista, bordeLateral]);
+
+  function actualizarBotonLateral() {
+    const oculto = raizMapa?.classList.contains("mapa--panel-oculto") ?? false;
+    asaLateral.replaceChildren(icono(oculto ? "adelante" : "atras", { tam: 16 }));
+    asaLateral.setAttribute("aria-label", oculto ? "Mostrar lista de talleres" : "Ocultar lista de talleres");
+    asaLateral.setAttribute("title", oculto ? "Mostrar lista" : "Ocultar lista");
+  }
+
+  asaLateral.addEventListener("click", () => {
+    if (!esEscritorio() || !raizMapa) return;
+    raizMapa.classList.toggle("mapa--panel-oculto");
+    actualizarBotonLateral();
+    ajustarMapa();
+  });
+
   const pantalla = crearPantalla({ rol: "client", activa: "mapa", clase: "mapa" }, [
     crear("h1", { clase: "oculto-visual", texto: "Mapa de talleres" }),
     mapaContenedor,
-    crear("div", { clase: "mapa__lateral" }, [superior, lista]),
+    lateral,
     botonUbicacion,
     tarjeta,
   ]);
+  raizMapa = pantalla;
   // El fondo y el panel se cuelgan de la pantalla (no del cuerpo, que conserva un transform de animación).
   pantalla.append(fondo, panel);
   alSalir(() => {
