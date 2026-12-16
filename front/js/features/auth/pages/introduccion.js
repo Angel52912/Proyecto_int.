@@ -2,6 +2,7 @@
 // un testimonio y los tres pasos. Solo enlaza a la pantalla de acceso existente; no tiene formularios.
 import { USAR_API_SIMULADA } from "../../../../../apis/config.js";
 import { alSalir } from "../../../ui/ciclo.js";
+import { ocultarCarga } from "../../../ui/carga.js";
 import { crearCostura } from "../../../ui/costura.js";
 import { crear, enlace, ir } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
@@ -395,5 +396,6 @@ export function renderIntroduccion() {
   ]);
 
   animarApariciones(pantalla);
+  ocultarCarga();
   return pantalla;
 }
