@@ -8,7 +8,6 @@ import { folio } from "../../chat/pages/chat.js";
 import { formatearFecha, formatearHora } from "../../../lib/fechas.js";
 import { formatearMxn } from "../../../lib/money.js";
 import { alSalir } from "../../../ui/ciclo.js";
-import { crearCostura } from "../../../ui/costura.js";
 import { crear, enlace } from "../../../ui/dom.js";
 import { cargarEn } from "../../../ui/estados.js";
 import { crearFoto } from "../../../ui/foto.js";
@@ -134,8 +133,7 @@ function pintarSeguimiento({ pedido, avances, solicitud, taller, presupuesto }) 
 export async function renderSeguimiento({ params }) {
   const contenido = crear("div", { clase: "seguimiento__contenido" });
   const pantalla = crearPantalla({ rol: "client", activa: "pedidos", titulo: `Pedido ${folio(params.orderId)}`, volver: "/pedidos", clase: "seguimiento" }, [contenido]);
-  // Mismo motivo de costura que el acceso, para que las pantallas se sientan del mismo producto.
-  pantalla.prepend(crearCostura("escritorio"), crearCostura("movil"));
+
 
   const cargar = () =>
     cargarEn(
