@@ -181,7 +181,7 @@ html[data-escritorio] .mapa > .pantalla__cuerpo {
   grid-column: 2;
   grid-row: 1;
   display: grid;
-  grid-template-columns: var(--mapa-lateral-ancho, minmax(280px, 400px)) minmax(0, 1fr);
+  grid-template-columns: minmax(280px, 400px) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 0;
   min-width: 0;
@@ -204,17 +204,6 @@ html[data-escritorio] .mapa.mapa--panel-oculto .mapa__lateral {
 
 html[data-escritorio] .mapa.mapa--panel-oculto .mapa__superior,
 html[data-escritorio] .mapa.mapa--panel-oculto .mapa__lista {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-/* Panel lateral ampliado: la lista ocupa todo y el mapa se oculta. */
-html[data-escritorio] .mapa.mapa--panel-ampliado > .pantalla__cuerpo {
-  grid-template-columns: minmax(0, 1fr) 0px;
-}
-
-html[data-escritorio] .mapa.mapa--panel-ampliado .mapa__lienzo,
-html[data-escritorio] .mapa.mapa--panel-ampliado .mapa__ubicar {
   visibility: hidden;
   pointer-events: none;
 }
@@ -689,7 +678,7 @@ html[data-escritorio] .pedidos > .barra {
   text-decoration: none;
 }
 
-/* Asa horizontal para ajustar el panel lateral del mapa (solo escritorio). */
+/* Botón del panel lateral del mapa (solo escritorio): abre o cierra la lista, sin arrastre. */
 .mapa__borde-lateral {
   display: none;
 }
@@ -699,28 +688,30 @@ html[data-escritorio] .mapa__borde-lateral {
   align-items: center;
   justify-content: center;
   position: absolute;
-  top: 0;
-  right: -10px;
-  width: 20px;
-  height: 100%;
-  cursor: col-resize;
+  top: 50%;
+  right: -14px;
+  width: 28px;
+  height: 32px;
+  transform: translateY(-50%);
   z-index: 30;
-  touch-action: none;
 }
 
 html[data-escritorio] .mapa__asa-lateral {
-  width: 6px;
-  height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 1px solid var(--color-borde);
   border-radius: 999px;
-  background: var(--color-superficie-alt);
+  background: var(--color-superficie);
+  color: var(--color-texto);
   box-shadow: var(--sombra-1);
-  cursor: col-resize;
+  cursor: pointer;
 }
 
-html[data-escritorio] .mapa__borde-lateral:hover .mapa__asa-lateral,
-html[data-escritorio] .mapa--lateral-arrastrando .mapa__asa-lateral {
+html[data-escritorio] .mapa__asa-lateral:hover {
   background: var(--color-cuero-suave);
   border-color: var(--color-cuero);
 }
@@ -728,14 +719,4 @@ html[data-escritorio] .mapa--lateral-arrastrando .mapa__asa-lateral {
 html[data-escritorio] .mapa__asa-lateral:focus-visible {
   outline: none;
   box-shadow: var(--anillo-foco);
-}
-
-html[data-escritorio] .mapa--lateral-arrastrando,
-html[data-escritorio] .mapa--lateral-arrastrando * {
-  cursor: col-resize !important;
-  user-select: none;
-}
-
-html[data-escritorio] .mapa.mapa--panel-oculto .mapa__borde-lateral {
-  right: -10px;
 }

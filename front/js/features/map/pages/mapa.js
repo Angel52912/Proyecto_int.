@@ -679,99 +679,30 @@ export async function renderMapa({ consulta }) {
     ]),
   ]);
 
-  /** Ajusta el mapa cuando cambia el tamaño del panel lateral. */
+  /** Ajusta el mapa cuando cambia el estado del panel lateral. */
   const ajustarMapa = () => requestAnimationFrame(() => mapa?.invalidateSize?.());
 
   /** @type {HTMLElement | null} */
   let raizMapa = null;
+  // Un solo botón, ya existente: abre o cierra la lista; el ancho fijo lo decide el CSS.
   const asaLateral = /** @type {HTMLButtonElement} */ (
-    crear("button", {
-      clase: "mapa__asa-lateral",
-      attrs: { type: "button", "aria-label": "Ajustar panel de talleres", title: "Arrastra para ajustar el panel" },
-    })
+    crear("button", { clase: "mapa__asa-lateral", attrs: { type: "button", "aria-label": "Ocultar lista de talleres", title: "Ocultar lista" } }, [icono("atras", { tam: 16 })])
   );
   const bordeLateral = crear("div", { clase: "mapa__borde-lateral" }, [asaLateral]);
   const lateral = crear("div", { clase: "mapa__lateral" }, [superior, lista, bordeLateral]);
 
-  /** @type {{ id: number, x: number, ancho: number, movido: boolean } | null} */
-  let arrastreLateral = null;
-  let ultimoArrastreLateral = 0;
-
-  const limitesLateral = () => {
-    const ancho = raizMapa?.querySelector(".pantalla__cuerpo")?.clientWidth ?? window.innerWidth;
-    return { min: 0, max: Math.max(280, Math.round(ancho * 0.72)), normal: 400 };
-  };
-
-  /** @param {number} ancho */
-  function aplicarAnchoLateral(ancho) {
-    if (!raizMapa) return;
-    const { min, max } = limitesLateral();
-    const siguiente = Math.max(min, Math.min(max, ancho));
-    raizMapa.style.setProperty("--mapa-lateral-ancho", `${Math.round(siguiente)}px`);
-    raizMapa.classList.toggle("mapa--panel-oculto", siguiente < 120);
-    raizMapa.classList.toggle("mapa--panel-ampliado", siguiente > max - 40);
+  function actualizarBotonLateral() {
+    const oculto = raizMapa?.classList.contains("mapa--panel-oculto") ?? false;
+    asaLateral.replaceChildren(icono(oculto ? "adelante" : "atras", { tam: 16 }));
+    asaLateral.setAttribute("aria-label", oculto ? "Mostrar lista de talleres" : "Ocultar lista de talleres");
+    asaLateral.setAttribute("title", oculto ? "Mostrar lista" : "Ocultar lista");
   }
 
-  function seguirArrastreLateral(evento) {
-    if (arrastreLateral === null || evento.pointerId !== arrastreLateral.id) return;
-    const delta = evento.clientX - arrastreLateral.x;
-    if (Math.abs(delta) > 4) arrastreLateral.movido = true;
-    aplicarAnchoLateral(arrastreLateral.ancho + delta);
-  }
-
-  function terminarArrastreLateral(evento) {
-    if (arrastreLateral === null || evento.pointerId !== arrastreLateral.id) return;
-    const { min, max, normal } = limitesLateral();
-    const delta = (evento.clientX ?? arrastreLateral.x) - arrastreLateral.x;
-    const anchoActual = parseFloat(raizMapa?.style.getPropertyValue("--mapa-lateral-ancho") || "") || arrastreLateral.ancho + delta;
-    if (arrastreLateral.movido) ultimoArrastreLateral = performance.now();
-    window.removeEventListener("pointermove", seguirArrastreLateral);
-    window.removeEventListener("pointerup", terminarArrastreLateral);
-    window.removeEventListener("pointercancel", terminarArrastreLateral);
-    raizMapa?.classList.remove("mapa--lateral-arrastrando");
-    arrastreLateral = null;
-
-    // Ajuste suave: cerca de bordes se encaja a oculto, normal o ampliado.
-    let destino = anchoActual;
-    if (anchoActual < 140) destino = min;
-    else if (Math.abs(anchoActual - normal) < 28) destino = normal;
-    else if (anchoActual > max - 56) destino = max;
-    aplicarAnchoLateral(destino);
-    ajustarMapa();
-  }
-
-  bordeLateral.addEventListener("pointerdown", (evento) => {
-    if (!esEscritorio() || (evento.pointerType === "mouse" && evento.button !== 0)) return;
-    ultimoArrastreLateral = 0;
-    const ancho = lateral.getBoundingClientRect().width;
-    arrastreLateral = { id: evento.pointerId, x: evento.clientX, ancho, movido: false };
-    raizMapa?.classList.remove("mapa--panel-ampliado", "mapa--panel-oculto");
-    raizMapa?.classList.add("mapa--lateral-arrastrando");
-    raizMapa?.style.setProperty("--mapa-lateral-ancho", `${Math.round(ancho)}px`);
-    window.addEventListener("pointermove", seguirArrastreLateral);
-    window.addEventListener("pointerup", terminarArrastreLateral);
-    window.addEventListener("pointercancel", terminarArrastreLateral);
-  });
-
-  // Toque sin arrastre: alterna entre normal y oculto.
-  bordeLateral.addEventListener("click", (evento) => {
-    if (performance.now() - ultimoArrastreLateral <= 250) {
-      evento.preventDefault();
-      evento.stopPropagation();
-      ultimoArrastreLateral = 0;
-      return;
-    }
+  asaLateral.addEventListener("click", () => {
     if (!esEscritorio() || !raizMapa) return;
-    const oculto = raizMapa.classList.contains("mapa--panel-oculto");
-    raizMapa.classList.remove("mapa--panel-ampliado");
-    aplicarAnchoLateral(oculto ? limitesLateral().normal : 0);
+    raizMapa.classList.toggle("mapa--panel-oculto");
+    actualizarBotonLateral();
     ajustarMapa();
-  });
-
-  alSalir(() => {
-    window.removeEventListener("pointermove", seguirArrastreLateral);
-    window.removeEventListener("pointerup", terminarArrastreLateral);
-    window.removeEventListener("pointercancel", terminarArrastreLateral);
   });
 
   const pantalla = crearPantalla({ rol: "client", activa: "mapa", clase: "mapa" }, [
