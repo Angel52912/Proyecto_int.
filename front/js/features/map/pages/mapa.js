@@ -197,7 +197,12 @@ export async function renderMapa({ consulta }) {
     if (!conLista) cerrarLista();
     const scrollTarjeta = tarjeta.scrollTop;
     tarjeta.replaceChildren(...(conLista ? [borde, ...hijos, desplegable] : hijos));
-    tarjeta.scrollTop = scrollTarjeta;
+    if (conLista) {
+      tarjeta.scrollTop = scrollTarjeta;
+      requestAnimationFrame(() => {
+        tarjeta.scrollTop = scrollTarjeta;
+      });
+    }
   }
   alSalir(() => {
     window.removeEventListener("pointermove", seguirArrastre);
@@ -499,21 +504,19 @@ export async function renderMapa({ consulta }) {
     return { arriba: Math.max(0, Math.round(arriba)), abajo: Math.max(0, Math.round(Math.min(abajo, alto / 2))) };
   }
 
+  /** Marca el taller elegido en las listas sin reconstruirlas (conserva el scroll). */
+  function marcarSeleccionado() {
+    for (const nodo of [...lista.querySelectorAll(".mapa__fila"), ...listaMovil.querySelectorAll(".mapa__fila")]) {
+      nodo.classList.toggle("mapa__fila--elegida", nodo.getAttribute("data-taller-id") === estado.seleccionado);
+    }
+  }
+
   /** @param {any} taller */
   function pintarTarjeta(taller) {
-    const scrollTarjeta = tarjeta.scrollTop;
-    const scrollLista = lista.scrollTop;
     estado.seleccionado = taller.id;
     conteoTarjeta.textContent = resultados.length === 1 ? "1 taller cerca de ti" : `${resultados.length} talleres cerca de ti`;
     pintarContenidoTarjeta([borde, crearTarjetaTaller(taller)]);
-    pintarLista();
-    tarjeta.scrollTop = scrollTarjeta;
-    lista.scrollTop = scrollLista;
-    // Reaplica tras el reflujo: al repintar la lámina algunos navegadores resetean el scroll.
-    requestAnimationFrame(() => {
-      tarjeta.scrollTop = scrollTarjeta;
-      lista.scrollTop = scrollLista;
-    });
+    marcarSeleccionado();
   }
 
   /**
@@ -653,6 +656,7 @@ export async function renderMapa({ consulta }) {
     }
     // Primero la tarjeta, para medir cuánto tapa antes de encuadrar los pines.
     const elegido = resultados.find((t) => t.id === estado.seleccionado) ?? resultados[0];
+    pintarLista();
     pintarTarjeta(elegido);
     if (mapa) capa = pintarPines(mapa, resultados, { ubicacion: estado.ubicacion, alElegir: alTocarPin, seleccionado: elegido.id, margen: margenDelMapa() });
   }
