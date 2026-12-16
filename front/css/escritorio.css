@@ -88,6 +88,61 @@ html[data-escritorio] :is(.barra__perfil, .inicio__avatar) {
   display: none;
 }
 
+/* Barra lateral compacta (720–1020px): solo iconos, para dejar más ancho al contenido y al mapa. */
+@media (min-width: 720px) and (max-width: 1020px) {
+  html[data-escritorio] {
+    --nav-ancho: 72px;
+  }
+
+  html[data-escritorio] .nav-inferior {
+    padding: var(--espacio-4) var(--espacio-2);
+  }
+
+  /* La marca es decorativa; en este ancho solo estorba. */
+  html[data-escritorio] .nav-inferior__marca {
+    display: none;
+  }
+
+  html[data-escritorio] .nav-inferior__enlace {
+    justify-content: center;
+    gap: 0;
+    min-height: 48px;
+    padding: 0;
+  }
+
+  html[data-escritorio] .nav-inferior__perfil {
+    justify-content: center;
+    gap: 0;
+    padding: 12px 0;
+  }
+
+  /* Oculto para los ojos, legible para lectores de pantalla (no se pierde el nombre de la pestaña). */
+  html[data-escritorio] .nav-inferior__enlace > span:not([class]),
+  html[data-escritorio] .nav-inferior__perfil > span:not([class]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  html[data-escritorio] .nav-inferior__punto {
+    top: 6px;
+    right: 5px;
+    margin-top: 0;
+  }
+
+  html[data-escritorio] .nav-inferior__contador {
+    top: 2px;
+    right: 2px;
+    margin-top: 0;
+  }
+}
+
 /* Efecto al pasar el ratón por tarjetas que llevan a otra pantalla. */
 html[data-escritorio] .tarjeta--enlace {
   transition: border-color var(--transicion), transform var(--transicion);
@@ -493,7 +548,7 @@ html[data-escritorio] .solicitar__fotos {
 }
 
 /* Sin modo tableta: entre el celular y el PC se usa el celular (barra inferior y una columna).
-   El único corte de modo es `html[data-escritorio]`, que ui/escritorio.js activa a 1024px. */
+   El único corte de modo es `html[data-escritorio]`, que ui/escritorio.js activa a 720px. */
 
 /* ── PC: pantallas sin barra lateral (formularios, presupuesto, entrega…) ──
    El fondo cubre toda la ventana y el contenido se centra (antes quedaba una franja a la izquierda). :where() deja
