@@ -83,13 +83,12 @@ test("el cliente reparte el tema y el cierre sin perder ningún acceso", async (
   expect(tema?.querySelector('[role="radiogroup"]')?.getAttribute("aria-labelledby")).toBe("selector-tema-titulo");
   expect([.../** @type {HTMLElement} */ (tema).querySelectorAll('[role="radio"]')].map((opcion) => opcion.textContent)).toEqual(["Automático", "Claro", "Oscuro"]);
 
-  // Cierre en la fila de «Sesión» (celular) y acceso rápido en la cabecera.
+  // Cierre en la fila de «Sesión»; el acceso rápido de la cabecera ya no se duplica.
   const fila = pantalla.querySelector(".perfil__sesion .perfil__fila-salir");
   expect(fila?.textContent).toBe("Cerrar sesión");
   expect(fila?.getAttribute("type")).toBe("button");
-  const mini = pantalla.querySelector(".perfil__salir-mini");
-  expect(mini?.getAttribute("aria-label")).toBe("Cerrar sesión");
-  expect(mini?.getAttribute("type")).toBe("button");
+  expect(pantalla.querySelector(".perfil__salir-mini")).toBeNull();
+  expect(pantalla.querySelectorAll('[data-accion="cerrar-sesion"]').length).toBe(1);
 });
 
 test("Mi taller usa el mismo estilo de ajustes que el cliente, sin cierre duplicado fuera de sus accesos", async () => {
@@ -114,9 +113,9 @@ test("Mi taller usa el mismo estilo de ajustes que el cliente, sin cierre duplic
   expect(pantalla.querySelector(".acciones-perfil")).toBeNull();
   const selector = revisarAjustes(/** @type {HTMLElement} */ (pantalla), { apariencia: "mi-taller-ajustes", sesion: "mi-taller-ajustes" });
 
-  // Acceso rápido en la cabecera (móvil) y fila en Sesión; sin botón de escritorio extra.
-  expect(pantalla.querySelector(".perfil__salir-mini")?.getAttribute("aria-label")).toBe("Cerrar sesión");
-  expect(pantalla.querySelectorAll('[data-accion="cerrar-sesion"]').length).toBe(2);
+  // Solo la fila en Ajustes: ni acceso rápido en la cabecera ni botón de escritorio extra.
+  expect(pantalla.querySelector(".perfil__salir-mini")).toBeNull();
+  expect(pantalla.querySelectorAll('[data-accion="cerrar-sesion"]').length).toBe(1);
   expect(pantalla.querySelector(".btn-logout.perfil__salir")).toBeNull();
 
   authMock.reiniciarSimulacion();

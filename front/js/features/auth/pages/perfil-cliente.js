@@ -136,12 +136,6 @@ export async function renderPerfilCliente() {
       // Mismo componente que Mi taller: history.back() con #/principal de respaldo.
       crearBotonVolver("/principal", "perfil-cliente__volver"),
       crear("h1", { clase: "pantalla__titulo", texto: "Mi perfil" }),
-      // Acceso rápido en celular, siempre visible sobre el contenido.
-      crear("button", {
-        clase: "boton-circular perfil__salir-mini",
-        attrs: { type: "button", "aria-label": "Cerrar sesión", title: "Cerrar sesión", "data-accion": "cerrar-sesion" },
-        on: { click: pedirCerrarSesion },
-      }, [icono("salir", { tam: 20 })]),
     ]),
     contenido,
   ]);
