@@ -562,18 +562,26 @@ export async function renderMapa({ consulta }) {
   lista.addEventListener("mouseleave", restaurarPin);
 
   /**
-   * Elige un taller y centra el mapa en él, sin abrir su perfil: es el primer toque de una ficha o de un pin.
+   * Elige un taller y centra el mapa en ?l, sin abrir su perfil.
+   * La actualizaci?n de la tarjeta es opcional para no mover la l?mina/lista cuando la selecci?n
+   * viene desde la propia lista (procesos independientes).
    * @param {any} taller
+   * @param {{ actualizarTarjeta?: boolean }} [opciones]
    */
-  function elegir(taller) {
-    pintarTarjeta(taller);
+  function elegir(taller, { actualizarTarjeta = true } = {}) {
+    estado.seleccionado = taller.id;
+    if (actualizarTarjeta) {
+      pintarTarjeta(taller);
+    } else {
+      // Solo marca la selecci?n en la lista; no toca la estructura DOM de la l?mina para conservar el scroll.
+      marcarSeleccionado();
+    }
     if (mapa) {
-      // Solo se repintan los pines para marcar el elegido; la vista no salta, solo se desliza hacia él.
+      // Solo se repintan los pines para marcar el elegido; la vista no salta, solo se desliza hacia ?l.
       capa?.remove();
       capa = pintarPines(mapa, resultados, { ubicacion: estado.ubicacion, alElegir: alTocarPin, seleccionado: taller.id, ajustar: false });
       mapa.panTo([taller.lat, taller.lng]);
     }
-    // Se conserva la posición de la lista/lámina que la persona ya tenía.
   }
 
   /** Toque en un pin: si ya estaba elegido abre su perfil; si no, lo elige y muestra su ficha. */
@@ -587,17 +595,17 @@ export async function renderMapa({ consulta }) {
 
   /**
    * Toque en una ficha: el primero la elige y centra el mapa; si ya estaba elegida, el enlace abre su perfil.
+   * No repinta la tarjeta/l?mina para que la lista no pierda su posici?n en m?vil.
    * @param {any} taller
    * @param {MouseEvent} evento
    */
   function alTocarFicha(taller, evento) {
     if (estado.seleccionado === taller.id) return;
     evento.preventDefault();
-    elegir(taller);
+    elegir(taller, { actualizarTarjeta: false });
   }
 
-  /** Ambas listas comparten hover y toque; en móvil la lámina se cierra al elegir otra ficha. */
-  /** Ambas listas comparten hover y toque; conserva la posición de desplazamiento al repintar. */
+  /** Ambas listas comparten hover y toque; conserva la posici?n de desplazamiento al repintar. */
   function pintarLista() {
     const scrollTarjeta = tarjeta.scrollTop;
     const scrollLista = lista.scrollTop;
