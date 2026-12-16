@@ -428,6 +428,10 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
   text-decoration: none;
 }
 
+.acceso--bienvenida .acceso__foot-intro {
+  margin-top: 8px;
+}
+
 /* Regreso al inicio del acceso desde un paso del registro. */
 .acceso--bienvenida .acceso__volver {
   align-self: flex-start;

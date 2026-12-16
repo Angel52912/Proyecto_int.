@@ -347,6 +347,9 @@ function crearFormularioCorreo(google, aviso, { alEnviar }) {
           "¿Primera vez aquí? ",
           enlace("/acceso/crear", { clase: "acceso__registro-enlace", texto: "Crea tu cuenta" }),
         ]),
+        crear("p", { clase: "foot acceso__foot-intro" }, [
+          enlace("/", { texto: "Conoce cómo funciona MiXanab" }),
+        ]),
       ],
     )
   );
