@@ -240,7 +240,7 @@ describe("estado del flujo", () => {
   test("la bienvenida ofrece Google, correo y registro", () => {
     const pantalla = /** @type {HTMLElement} */ (renderBienvenida());
     const textos = [...pantalla.querySelectorAll("a, button")].map((n) => n.textContent);
-    expect(textos).toEqual(["Continuar con Google", "Continuar", "Crea tu cuenta"]);
+    expect(textos).toEqual(["Continuar con Google", "Continuar", "Crea tu cuenta", "Conoce cómo funciona MiXanab"]);
     expect(pantalla.querySelector(".acceso__ticket")).not.toBeNull();
     expect(pantalla.querySelector('input[type="email"]')).not.toBeNull();
   });
