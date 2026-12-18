@@ -659,6 +659,34 @@ function crearAudiencia() {
   ]);
 }
 
+const CAPACIDADES = Object.freeze([
+  "Perfil del taller",
+  "Mapa de Mérida",
+  "Catálogo con precios base",
+  "Solicitudes con fotos",
+  "Presupuestos con fecha",
+  "Chat directo",
+  "Seguimiento por fases",
+  "Avisos",
+  "Calificaciones",
+  "Pago al recoger",
+  "Tema claro y oscuro",
+  "Funciona en tu celular",
+]);
+
+/** Sección S4: capacidades en chips no interactivos. */
+function crearChips() {
+  return crear("section", { clase: "intro-seccion intro-chips", attrs: { "aria-labelledby": "intro-chips-titulo" } }, [
+    crear("div", { clase: "intro-contenedor" }, [
+      crear("p", { clase: "intro-hero__eyebrow intro-revelar", texto: "Sin salir de la app" }),
+      crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-chips-titulo" }, texto: "Todo en un solo lugar" }),
+      crear("ul", { clase: "intro-chips__lista intro-revelar" }, CAPACIDADES.map((texto) =>
+        crear("li", { clase: "intro-chip", texto }),
+      )),
+    ]),
+  ]);
+}
+
 /** Cierre con la llamada a la acción final y el pie de página. */
 function crearCierre() {
   return crear("section", { clase: "intro-cierre", attrs: { "aria-labelledby": "intro-cierre-titulo" } }, [
@@ -726,6 +754,7 @@ export function renderIntroduccion() {
     crearLoQuePasaHoy(),
     crearQueTeDamos(),
     crearAudiencia(),
+    crearChips(),
     crearTestimonio(),
     crearComoTrabajar(),
     crearCierre(),

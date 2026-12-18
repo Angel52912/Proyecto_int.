@@ -819,6 +819,33 @@ html:has(.pantalla.intro) {
   }
 }
 
+/* ── Todo en un solo lugar ── */
+.intro-chips__lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 8%, var(--paper));
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
 /* ── Una app, dos lados ── */
 .intro-audiencia__ancla {
   display: block;

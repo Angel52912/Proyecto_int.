@@ -130,6 +130,28 @@ describe("introducción pública", () => {
     );
   });
 
+  test("muestra capacidades reales en chips no interactivos", () => {
+    const nodo = pantalla();
+    const chips = [...nodo.querySelectorAll(".intro-chip")];
+    expect(chips.map((chip) => chip.textContent)).toEqual([
+      "Perfil del taller",
+      "Mapa de Mérida",
+      "Catálogo con precios base",
+      "Solicitudes con fotos",
+      "Presupuestos con fecha",
+      "Chat directo",
+      "Seguimiento por fases",
+      "Avisos",
+      "Calificaciones",
+      "Pago al recoger",
+      "Tema claro y oscuro",
+      "Funciona en tu celular",
+    ]);
+    expect(nodo.textContent).toContain("Todo en un solo lugar");
+    expect(nodo.textContent).not.toContain("WhatsApp");
+    for (const chip of chips) expect(chip.tagName).toBe("LI");
+  });
+
   test("muestra pestañas de audiencia con capturas y teclado completo", () => {
     const nodo = pantalla();
     const texto = nodo.textContent ?? "";
