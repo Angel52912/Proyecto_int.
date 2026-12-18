@@ -712,6 +712,67 @@ html:has(.pantalla.intro) {
   margin-top: 24px;
 }
 
+/* ── Preguntas frecuentes ── */
+.intro-faq__lista {
+  display: grid;
+  gap: 10px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.intro-faq__item {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.intro-faq__pregunta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 12px 18px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+
+.intro-faq__pregunta::-webkit-details-marker {
+  display: none;
+}
+
+.intro-faq__pregunta:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+
+.intro-faq__chevron {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-right: 2px solid var(--brand);
+  border-bottom: 2px solid var(--brand);
+  transform: rotate(45deg);
+  transition: transform 0.16s ease;
+}
+
+.intro-faq__item[open] .intro-faq__chevron {
+  transform: rotate(-135deg);
+}
+
+.intro-faq__respuesta {
+  margin: 0;
+  padding: 0 18px 18px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
 /* ── Cierre y pie ── */
 .intro-cierre {
   position: relative;

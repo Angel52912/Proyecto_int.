@@ -144,6 +144,7 @@ describe("introducción pública", () => {
       ".intro-porque",
       ".intro-testimonio",
       "#como-funciona",
+      "#preguntas",
       ".intro-cierre",
     ];
     const elementos = selectores.map((selector) => {
@@ -155,6 +156,38 @@ describe("introducción pública", () => {
       expect(elementos[i - 1].compareDocumentPosition(elementos[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
     expect(nodo.querySelectorAll("h1")).toHaveLength(1);
+  });
+
+  test("FAQ nativa con seis preguntas verificadas y sin precio", () => {
+    const nodo = pantalla();
+    const seccion = /** @type {HTMLElement} */ (nodo.querySelector("#preguntas"));
+    expect(seccion).not.toBeNull();
+    expect(seccion.querySelector("h2")?.textContent).toBe("Preguntas frecuentes");
+
+    const items = [...nodo.querySelectorAll(".intro-faq__item")];
+    expect(items.map((item) => item.tagName)).toEqual(Array(6).fill("DETAILS"));
+    expect(items.map((item) => item.querySelector("summary")?.textContent?.trim())).toEqual([
+      "¿Necesito saber de tecnología?",
+      "¿Funciona en mi celular?",
+      "¿Cómo me pagan?",
+      "¿Cómo sé si un taller es de confianza?",
+      "¿Funciona fuera de Mérida?",
+      "¿Puedo cambiar de rol después?",
+    ]);
+    for (const item of items) {
+      expect(item.getAttribute("name")).toBe("faq");
+      expect(item.querySelector("summary .intro-faq__chevron")).not.toBeNull();
+      expect(item.querySelector(".intro-faq__respuesta")?.textContent).toBeTruthy();
+    }
+
+    const texto = nodo.textContent ?? "";
+    expect(texto).toContain("No. MiXanab está hecho para celulares sencillos y poco internet. Si ya usas WhatsApp, puedes usar MiXanab.");
+    expect(texto).toContain("Sí. Es una app web que se adapta al celular y a la computadora, y no necesitas descargarla de una tienda.");
+    expect(texto).toContain("El cliente paga al recoger su pedido, directamente en el taller.");
+    expect(texto).toContain("Cada taller muestra calificación, fotos y servicios, y puedes seguir tu pedido por fases, con una foto en cada cambio.");
+    expect(texto).toContain("Por ahora MiXanab opera en Mérida, Yucatán.");
+    expect(texto).toContain("Al crear tu cuenta eliges si eres cliente o artesano, y ese rol no se puede cambiar después.");
+    expect(texto).not.toContain("¿Cuánto cuesta?");
   });
 
   test("muestra capacidades reales en chips no interactivos", () => {
@@ -175,8 +208,10 @@ describe("introducción pública", () => {
       "Funciona en tu celular",
     ]);
     expect(nodo.textContent).toContain("Todo en un solo lugar");
-    expect(nodo.textContent).not.toContain("WhatsApp");
-    for (const chip of chips) expect(chip.tagName).toBe("LI");
+    for (const chip of chips) {
+      expect(chip.tagName).toBe("LI");
+      expect(chip.textContent).not.toContain("WhatsApp");
+    }
   });
 
   test("muestra pestañas de audiencia con capturas y teclado completo", () => {

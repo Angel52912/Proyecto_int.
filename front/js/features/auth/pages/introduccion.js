@@ -653,6 +653,52 @@ function crearChips() {
   ]);
 }
 
+const PREGUNTAS = Object.freeze([
+  {
+    pregunta: "¿Necesito saber de tecnología?",
+    respuesta: "No. MiXanab está hecho para celulares sencillos y poco internet. Si ya usas WhatsApp, puedes usar MiXanab.",
+  },
+  {
+    pregunta: "¿Funciona en mi celular?",
+    respuesta: "Sí. Es una app web que se adapta al celular y a la computadora, y no necesitas descargarla de una tienda.",
+  },
+  {
+    pregunta: "¿Cómo me pagan?",
+    respuesta: "El cliente paga al recoger su pedido, directamente en el taller.",
+  },
+  {
+    pregunta: "¿Cómo sé si un taller es de confianza?",
+    respuesta: "Cada taller muestra calificación, fotos y servicios, y puedes seguir tu pedido por fases, con una foto en cada cambio.",
+  },
+  {
+    pregunta: "¿Funciona fuera de Mérida?",
+    respuesta: "Por ahora MiXanab opera en Mérida, Yucatán.",
+  },
+  {
+    pregunta: "¿Puedo cambiar de rol después?",
+    respuesta: "Al crear tu cuenta eliges si eres cliente o artesano, y ese rol no se puede cambiar después.",
+  },
+]);
+
+/** Sección S8: preguntas frecuentes con acordeón nativo. */
+function crearPreguntas() {
+  return crear("section", { clase: "intro-seccion intro-faq", attrs: { id: "preguntas", "aria-labelledby": "intro-faq-titulo" } }, [
+    crear("div", { clase: "intro-contenedor" }, [
+      crear("p", { clase: "intro-hero__eyebrow intro-revelar", texto: "Antes de empezar" }),
+      crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-faq-titulo" }, texto: "Preguntas frecuentes" }),
+      crear("div", { clase: "intro-faq__lista intro-revelar" }, PREGUNTAS.map(({ pregunta, respuesta }) =>
+        crear("details", { clase: "intro-faq__item", attrs: { name: "faq" } }, [
+          crear("summary", { clase: "intro-faq__pregunta" }, [
+            crear("span", { texto: pregunta }),
+            crear("span", { clase: "intro-faq__chevron", attrs: { "aria-hidden": "true" } }),
+          ]),
+          crear("p", { clase: "intro-faq__respuesta", texto: respuesta }),
+        ]),
+      )),
+    ]),
+  ]);
+}
+
 /** Cierre con la llamada a la acción final y el pie de página. */
 function crearCierre() {
   return crear("section", { clase: "intro-cierre", attrs: { "aria-labelledby": "intro-cierre-titulo" } }, [
@@ -723,6 +769,7 @@ export function renderIntroduccion() {
     crearPorQue(),
     crearTestimonio(),
     crearComoTrabajar(),
+    crearPreguntas(),
     crearCierre(),
   ]);
 
