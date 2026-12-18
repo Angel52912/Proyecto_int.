@@ -128,6 +128,7 @@ describe("introducción pública", () => {
     expect(texto).toContain("Atiende solicitudes por fases. El cliente paga al recoger.");
     expect([...nodo.querySelectorAll(".intro-pasos__cta a")].map((elemento) => elemento.textContent)).toEqual(["Registrar mi taller"]);
 
+    expect(texto).toContain("Tu oficio tiene clientes. Ayúdalos a encontrarte.");
     expect(texto).toContain("No lo tires, restáuralo.");
     expect(nodo.querySelector(".intro-hero__lead")?.textContent).toBe(
       "MiXanab pone su taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesita su celular.",
@@ -188,6 +189,46 @@ describe("introducción pública", () => {
     expect(texto).toContain("Por ahora MiXanab opera en Mérida, Yucatán.");
     expect(texto).toContain("Al crear tu cuenta eliges si eres cliente o artesano, y ese rol no se puede cambiar después.");
     expect(texto).not.toContain("¿Cuánto cuesta?");
+  });
+
+  test("cierre en talón con dos botones y pie sin datos pendientes", () => {
+    const nodo = pantalla();
+    const cierre = /** @type {HTMLElement} */ (nodo.querySelector(".intro-cierre"));
+    expect(cierre.querySelector("h2")?.textContent).toBe("Tu oficio tiene clientes. Ayúdalos a encontrarte.");
+    expect(cierre.querySelector(".intro-cierre__talon")).not.toBeNull();
+    expect(cierre.querySelector(".intro-cierre__ojal")).not.toBeNull();
+    expect([...cierre.querySelectorAll(".intro-cierre__acciones a")].map((enlace) => enlace.textContent)).toEqual([
+      "Registrar mi taller",
+      "Busco un taller",
+    ]);
+
+    const pie = /** @type {HTMLElement} */ (nodo.querySelector(".intro-pie"));
+    expect(pie.querySelector(".marca")?.textContent).toContain("MiXanab");
+    expect(pie.textContent).toContain("No lo tires, restáuralo.");
+    expect([...pie.querySelectorAll(".intro-pie__columna")].map((columna) => columna.querySelector("h3")?.textContent)).toEqual([
+      "Producto",
+      "Cuenta y legal",
+    ]);
+    const columnas = [...pie.querySelectorAll(".intro-pie__columna")];
+    expect([...columnas[0].querySelectorAll("a")].map((enlace) => enlace.textContent)).toEqual([
+      "Para talleres",
+      "Para clientes",
+      "Cómo funciona",
+      "Preguntas",
+    ]);
+    expect([...columnas[0].querySelectorAll("a")].map((enlace) => enlace.getAttribute("href"))).toEqual([
+      "#para-talleres",
+      "#para-clientes",
+      "#como-funciona",
+      "#preguntas",
+    ]);
+    expect([...columnas[1].querySelectorAll("a")].map((enlace) => enlace.textContent)).toEqual(["Crear cuenta"]);
+    expect(pie.textContent).toContain("© 2026 MiXanab · Mérida, Yuc.");
+    expect(pie.textContent).not.toContain("Iniciar sesión");
+    expect(pie.textContent).not.toContain("Términos y condiciones");
+    expect(pie.textContent).not.toContain("Aviso de privacidad");
+    expect(pie.textContent).not.toContain("¿Dudas?");
+    expect(pie.textContent).not.toContain("WhatsApp");
   });
 
   test("muestra capacidades reales en chips no interactivos", () => {

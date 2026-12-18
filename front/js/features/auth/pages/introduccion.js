@@ -699,17 +699,39 @@ function crearPreguntas() {
   ]);
 }
 
-/** Cierre con la llamada a la acción final y el pie de página. */
+/** Sección S9 (talón con dos botones) y S10 (pie por columnas). */
 function crearCierre() {
   return crear("section", { clase: "intro-cierre", attrs: { "aria-labelledby": "intro-cierre-titulo" } }, [
-    crear("div", { clase: "intro-contenedor intro-cierre__interior" }, [
-      crear("h2", { clase: "intro-cierre__titulo", attrs: { id: "intro-cierre-titulo" }, texto: "Su oficio tiene clientes. Ayúdelos a encontrarlo." }),
-      enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
+    crear("div", { clase: "intro-contenedor intro-cierre__zona" }, [
+      crear("div", { clase: "intro-cierre__talon intro-revelar" }, [
+        crear("span", { clase: "intro-cierre__ojal", attrs: { "aria-hidden": "true" } }),
+        crear("h2", { clase: "intro-cierre__titulo", attrs: { id: "intro-cierre-titulo" }, texto: "Tu oficio tiene clientes. Ayúdalos a encontrarte." }),
+        crear("div", { clase: "intro-cierre__acciones" }, [
+          enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
+          enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--secundario", texto: "Busco un taller" }),
+        ]),
+      ]),
     ]),
     crear("footer", { clase: "intro-pie" }, [
       crear("div", { clase: "intro-contenedor intro-pie__interior" }, [
-        crear("div", { clase: "intro-pie__marca" }, [crearMarca()]),
-        crear("p", { clase: "intro-pie__frase", texto: "No lo tires, restáuralo." }),
+        crear("div", { clase: "intro-pie__marca" }, [
+          crearMarca(),
+          crear("p", { clase: "intro-pie__frase", texto: "No lo tires, restáuralo." }),
+        ]),
+        crear("nav", { clase: "intro-pie__columna", attrs: { "aria-label": "Producto" } }, [
+          crear("h3", { clase: "intro-pie__titulo", texto: "Producto" }),
+          crear("a", { clase: "intro-pie__enlace", attrs: { href: "#para-talleres" }, texto: "Para talleres" }),
+          crear("a", { clase: "intro-pie__enlace", attrs: { href: "#para-clientes" }, texto: "Para clientes" }),
+          crear("a", { clase: "intro-pie__enlace", attrs: { href: "#como-funciona" }, texto: "Cómo funciona" }),
+          crear("a", { clase: "intro-pie__enlace", attrs: { href: "#preguntas" }, texto: "Preguntas" }),
+        ]),
+        crear("nav", { clase: "intro-pie__columna", attrs: { "aria-label": "Cuenta y legal" } }, [
+          crear("h3", { clase: "intro-pie__titulo", texto: "Cuenta y legal" }),
+          enlace(RUTA_CREAR, { clase: "intro-pie__enlace", texto: "Crear cuenta" }),
+        ]),
+      ]),
+      crear("div", { clase: "intro-contenedor" }, [
+        crear("p", { clase: "intro-pie__legal", texto: "© 2026 MiXanab · Mérida, Yuc." }),
       ]),
     ]),
   ]);
