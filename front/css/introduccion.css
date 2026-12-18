@@ -819,6 +819,128 @@ html:has(.pantalla.intro) {
   }
 }
 
+/* ── Una app, dos lados ── */
+.intro-audiencia__ancla {
+  display: block;
+  height: 0;
+}
+
+.intro-audiencia__tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 28px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+
+.intro-audiencia__tab {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.intro-audiencia__tab--activa {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.intro-audiencia__tab:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.intro-audiencia__fila {
+  display: grid;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.intro-audiencia__copia {
+  order: 2;
+}
+
+.intro-audiencia__visual {
+  order: 1;
+}
+
+.intro-audiencia__titulo {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-size: clamp(24px, 4.6vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.intro-audiencia__texto {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.intro-audiencia__cta {
+  margin-top: 8px;
+}
+
+.intro-audiencia__marcador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 360px;
+  min-height: 340px;
+  margin: 0 auto;
+  padding: 24px;
+  border: 1px dashed color-mix(in srgb, var(--brand) 40%, var(--line));
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--brand) 10%, var(--paper));
+  color: var(--muted);
+  text-align: center;
+}
+
+.intro-audiencia__marcador-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+  color: var(--brand);
+}
+
+.intro-audiencia__marcador-nombre {
+  margin: 6px 0 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.intro-audiencia__marcador-nota {
+  margin: 0;
+  font-size: 12px;
+}
+
 /* ── Muestra visual de la app ── */
 .intro-muestra__lead {
   max-width: 62ch;
@@ -1442,6 +1564,24 @@ html:has(.pantalla.intro) {
 
   .intro-hero__mini {
     display: block;
+  }
+
+  .intro-audiencia__fila {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+    gap: 32px;
+  }
+
+  .intro-audiencia__copia,
+  .intro-audiencia__visual {
+    order: initial;
+  }
+
+  .intro-audiencia__fila--inversa .intro-audiencia__copia {
+    order: 2;
+  }
+
+  .intro-audiencia__fila--inversa .intro-audiencia__visual {
+    order: 1;
   }
 }
 

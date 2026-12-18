@@ -486,40 +486,175 @@ function crearVistaFases() {
   ]);
 }
 
-/** Sección visual: capturas animadas de la app para cliente y taller. */
-function crearMuestra() {
-  return crear("section", { clase: "intro-seccion intro-muestra", attrs: { "aria-labelledby": "intro-muestra-titulo" } }, [
-    crear("div", { clase: "intro-contenedor" }, [
-      crear("p", { clase: "intro-hero__eyebrow intro-revelar", texto: "Así se ve en la app" }),
-      crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-muestra-titulo" }, texto: "Lo que ya existe, funcionando para cada quien" }),
-      crear("p", {
-        clase: "intro-muestra__lead intro-revelar",
-        texto: "MiXanab no se queda en promesas: estos son los módulos reales que usa el cliente para encontrar y dar seguimiento, y el taller para organizar su trabajo.",
-      }),
-      crear("div", { clase: "intro-muestra__grid" }, [
-        crear("div", { clase: "intro-muestra__bloque" }, [
-          crear("div", { clase: "intro-muestra__texto intro-revelar" }, [
-            crear("p", { clase: "intro-muestra__rol", texto: "Para quien busca reparar" }),
-            crear("h3", { clase: "intro-muestra__subtitulo", texto: "Encuentra un taller y sigue tu pedido sin perderte" }),
-            crear("ul", { clase: "intro-muestra__puntos" }, [
-              crear("li", {}, [icono("mapa", { tam: 16 }), crear("span", { texto: "Mapa con talleres cercanos, horarios y calificación." })]),
-              crear("li", {}, [icono("chat", { tam: 16 }), crear("span", { texto: "Chat directo con el taller y el folio de tu solicitud a la mano." })]),
-            ]),
-          ]),
-          crearMockup("Vista del cliente", crearVistaMapa(), crearVistaChat(), "Mapa", "Chat"),
-        ]),
-        crear("div", { clase: "intro-muestra__bloque intro-muestra__bloque--inverso" }, [
-          crear("div", { clase: "intro-muestra__texto intro-revelar" }, [
-            crear("p", { clase: "intro-muestra__rol", texto: "Para el taller" }),
-            crear("h3", { clase: "intro-muestra__subtitulo", texto: "Controla tus pedidos y muestra el avance real" }),
-            crear("ul", { clase: "intro-muestra__puntos" }, [
-              crear("li", {}, [icono("tablero", { tam: 16 }), crear("span", { texto: "Tablero con solicitudes nuevas, en proceso y listas para entregar." })]),
-              crear("li", {}, [icono("pedidos", { tam: 16 }), crear("span", { texto: "Cada trabajo avanza por etapas con registro claro para el cliente." })]),
-            ]),
-          ]),
-          crearMockup("Vista del taller", crearVistaTablero(), crearVistaFases(), "Tablero", "Etapas"),
-        ]),
+/**
+ * Crea una fila de función (texto + visual) para la sección de audiencia.
+ * @param {string} titulo
+ * @param {string} texto
+ * @param {HTMLElement} visual
+ * @param {boolean} invertida
+ */
+function crearFilaAudiencia(titulo, texto, visual, invertida) {
+  return crear("article", { clase: `intro-audiencia__fila${invertida ? " intro-audiencia__fila--inversa" : ""} intro-revelar` }, [
+    crear("div", { clase: "intro-audiencia__copia" }, [
+      crear("h3", { clase: "intro-audiencia__titulo", texto: titulo }),
+      crear("p", { clase: "intro-audiencia__texto", texto }),
+    ]),
+    crear("div", { clase: "intro-audiencia__visual" }, [visual]),
+  ]);
+}
+
+/** Panel con filas para un público. */
+function crearPanelAudiencia({ id, etiquetaId, pestañaId, filas, botonTexto, botonRuta, oculto }) {
+  return crear(
+    "section",
+    {
+      clase: "intro-audiencia__panel",
+      attrs: {
+        role: "tabpanel",
+        id,
+        "aria-labelledby": pestañaId,
+        ...(oculto ? { hidden: "" } : {}),
+      },
+    },
+    [
+      crear("h3", { clase: "oculto-visual", attrs: { id: etiquetaId }, texto: etiquetaId === "intro-tab-talleres-label" ? "Para talleres" : "Para clientes" }),
+      ...filas,
+      crear("div", { clase: "intro-audiencia__cta" }, [
+        enlace(botonRuta, { clase: "intro-boton intro-boton--principal", texto: botonTexto }),
       ]),
+    ],
+  );
+}
+
+/** Sección S3: selector de audiencia con filas alternadas. */
+function crearAudiencia() {
+  const tabTalleres = crear("button", {
+    clase: "intro-audiencia__tab intro-audiencia__tab--activa",
+    attrs: { role: "tab", id: "tab-talleres", "aria-selected": "true", "aria-controls": "panel-talleres", type: "button", tabindex: "0" },
+    texto: "Para talleres",
+  });
+  const tabClientes = crear("button", {
+    clase: "intro-audiencia__tab",
+    attrs: { role: "tab", id: "tab-clientes", "aria-selected": "false", "aria-controls": "panel-clientes", type: "button", tabindex: "-1" },
+    texto: "Para clientes",
+  });
+
+  const filasTalleres = [
+    crearFilaAudiencia(
+      "Sal en el mapa, donde la gente ya busca.",
+      "Tu taller con dirección, horario, fotos, servicios y precio desde. Los clientes de Mérida te encuentran por colonia, por tipo de servicio o porque estás abierto ahora.",
+      crearMockup("Mapa de talleres", crearVistaMapa(), crearVistaTablero(), "Mapa", "Tablero"),
+      false,
+    ),
+    crearFilaAudiencia(
+      "Recibe solicitudes con fotos y cotiza desde el celular.",
+      "El cliente cuenta qué le pasó a su calzado y sube fotos. Tú respondes con presupuesto y fecha de entrega, y conversan en el chat de la app.",
+      crearMockup("Chat y presupuesto", crearVistaChat(), crearVistaFases(), "Chat", "Etapas"),
+      true,
+    ),
+    crearFilaAudiencia(
+      "Lleva cada pedido por fases.",
+      "Inspección, desinfección o pretratamiento, limpieza o reparación, y secado o detallado. Subes una foto en cada cambio de fase y tu cliente ve el avance.",
+      crearMockup("Seguimiento por fases", crearVistaFases(), crearVistaTablero(), "Etapas", "Tablero"),
+      false,
+    ),
+  ];
+
+  const filasClientes = [
+    crearFilaAudiencia(
+      "Encuentra un taller cerca de ti.",
+      "Mira talleres de calzado y talabartería en el mapa de Mérida, con calificación, distancia, precio desde y si están abiertos.",
+      crearMockup("Mapa de Mérida", crearVistaMapa(), crearVistaChat(), "Mapa", "Chat"),
+      false,
+    ),
+    crearFilaAudiencia(
+      "Pide tu cotización con fotos.",
+      "Cuenta qué necesita tu calzado, adjunta fotos y recibe un presupuesto con monto y fecha antes de decidir. Pagas al recoger.",
+      crearMockup("Solicitud y chat", crearVistaChat(), crearVistaMapa(), "Chat", "Mapa"),
+      true,
+    ),
+    crearFilaAudiencia(
+      "Sigue tu pedido paso a paso.",
+      "Ve en qué fase va tu reparación y recibe una foto en cada cambio.",
+      crearMockup("Seguimiento del pedido", crearVistaFases(), crearVistaChat(), "Etapas", "Chat"),
+      false,
+    ),
+  ];
+
+  const panelTalleres = crearPanelAudiencia({
+    id: "panel-talleres",
+    etiquetaId: "intro-tab-talleres-label",
+    pestañaId: "tab-talleres",
+    filas: filasTalleres,
+    botonTexto: "Registrar mi taller",
+    botonRuta: RUTA_CREAR,
+    oculto: false,
+  });
+  // Progressive enhancement: JS will hide inactive panel.
+  const panelClientes = crearPanelAudiencia({
+    id: "panel-clientes",
+    etiquetaId: "intro-tab-clientes-label",
+    pestañaId: "tab-clientes",
+    filas: filasClientes,
+    botonTexto: "Busco un taller",
+    botonRuta: RUTA_CREAR,
+    oculto: false,
+  });
+
+  const tabs = [tabTalleres, tabClientes];
+  const paneles = [panelTalleres, panelClientes];
+
+  /** @param {number} indice */
+  const activar = (indice) => {
+    tabs.forEach((tab, i) => {
+      const activa = i === indice;
+      tab.setAttribute("aria-selected", activa ? "true" : "false");
+      tab.setAttribute("tabindex", activa ? "0" : "-1");
+      tab.classList.toggle("intro-audiencia__tab--activa", activa);
+      paneles[i].toggleAttribute("hidden", !activa);
+    });
+  };
+
+  // Activate first tab by default (JS present).
+  activar(0);
+
+  tabs.forEach((tab, indice) => {
+    tab.addEventListener("click", () => activar(indice));
+    tab.addEventListener("keydown", (evento) => {
+      const { key } = evento;
+      let siguiente = indice;
+      if (key === "ArrowRight" || key === "ArrowDown") siguiente = (indice + 1) % tabs.length;
+      else if (key === "ArrowLeft" || key === "ArrowUp") siguiente = (indice - 1 + tabs.length) % tabs.length;
+      else if (key === "Home") siguiente = 0;
+      else if (key === "End") siguiente = tabs.length - 1;
+      else return;
+      evento.preventDefault();
+      activar(siguiente);
+      tabs[siguiente].focus();
+    });
+  });
+
+  // Anchor support: #para-talleres / #para-clientes opens tab.
+  const aplicarHash = () => {
+    const hash = window.location.hash;
+    if (hash === "#para-talleres") { activar(0); document.getElementById("para-talleres")?.scrollIntoView?.({ block: "start" }); }
+    if (hash === "#para-clientes") { activar(1); document.getElementById("para-clientes")?.scrollIntoView?.({ block: "start" }); }
+  };
+  window.addEventListener("hashchange", aplicarHash);
+  alSalir(() => window.removeEventListener("hashchange", aplicarHash));
+  // Apply on load (after render).
+  setTimeout(aplicarHash, 0);
+
+  return crear("section", { clase: "intro-seccion intro-audiencia", attrs: { id: "audiencia", "aria-labelledby": "intro-audiencia-titulo" } }, [
+    crear("div", { clase: "intro-contenedor" }, [
+      crear("p", { clase: "intro-hero__eyebrow intro-revelar", texto: "Cómo funciona" }),
+      crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-audiencia-titulo" }, texto: "Una app, dos lados" }),
+      crear("p", { clase: "intro-muestra__lead intro-revelar", texto: "Talleres y clientes en el mismo lugar." }),
+      crear("span", { attrs: { id: "para-talleres" }, clase: "intro-audiencia__ancla" }),
+      crear("span", { attrs: { id: "para-clientes" }, clase: "intro-audiencia__ancla" }),
+      crear("div", { clase: "intro-audiencia__tabs", attrs: { role: "tablist", "aria-label": "Elige tu perfil" } }, [tabTalleres, tabClientes]),
+      panelTalleres,
+      panelClientes,
     ]),
   ]);
 }
@@ -590,7 +725,7 @@ export function renderIntroduccion() {
     crearHero(),
     crearLoQuePasaHoy(),
     crearQueTeDamos(),
-    crearMuestra(),
+    crearAudiencia(),
     crearTestimonio(),
     crearComoTrabajar(),
     crearCierre(),

@@ -130,27 +130,51 @@ describe("introducción pública", () => {
     );
   });
 
-  test("muestra capturas animadas de la app para cliente y taller", () => {
+  test("muestra pestañas de audiencia con capturas y teclado completo", () => {
     const nodo = pantalla();
     const texto = nodo.textContent ?? "";
-    expect(texto).toContain("Así se ve en la app");
-    expect(texto).toContain("Lo que ya existe, funcionando para cada quien");
-    expect(texto).toContain("Para quien busca reparar");
-    expect(texto).toContain("Para el taller");
-    expect(texto).toContain("Mapa");
-    expect(texto).toContain("Chat");
-    expect(texto).toContain("Tablero");
-    expect(texto).toContain("Etapas");
+    expect(texto).toContain("Cómo funciona");
+    expect(texto).toContain("Una app, dos lados");
+    expect(texto).toContain("Talleres y clientes en el mismo lugar.");
 
-    const mockups = [...nodo.querySelectorAll(".intro-mockup")];
-    expect(mockups).toHaveLength(2);
-    expect(nodo.querySelector(".intro-cap--mapa")).not.toBeNull();
-    expect(nodo.querySelector(".intro-cap--chat")).not.toBeNull();
-    expect(nodo.querySelector(".intro-cap--tablero")).not.toBeNull();
-    expect(nodo.querySelector(".intro-cap--fases")).not.toBeNull();
-    expect(texto).toContain("Talabartería El Centro");
-    expect(texto).toContain("Solicitud #6914");
-    expect(texto).toContain("Actualizar fase");
+    const tablist = /** @type {HTMLElement} */ (nodo.querySelector('[role="tablist"]'));
+    expect(tablist.getAttribute("aria-label")).toBe("Elige tu perfil");
+    const tabs = [...nodo.querySelectorAll('[role="tab"]')];
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["Para talleres", "Para clientes"]);
+    expect(tabs[0].getAttribute("aria-selected")).toBe("true");
+    expect(tabs[1].getAttribute("aria-selected")).toBe("false");
+    expect(tabs[0].getAttribute("tabindex")).toBe("0");
+    expect(tabs[1].getAttribute("tabindex")).toBe("-1");
+
+    const paneles = [...nodo.querySelectorAll('[role="tabpanel"]')];
+    expect(paneles.map((panel) => panel.id)).toEqual(["panel-talleres", "panel-clientes"]);
+    expect(paneles[1].hasAttribute("hidden")).toBe(true);
+
+    // 3 filas por audiencia y visual en cada una.
+    expect(nodo.querySelectorAll("#panel-talleres .intro-audiencia__fila")).toHaveLength(3);
+    expect(nodo.querySelectorAll("#panel-clientes .intro-audiencia__fila")).toHaveLength(3);
+    expect(nodo.querySelectorAll(".intro-mockup").length).toBeGreaterThanOrEqual(6);
+    expect(texto).toContain("Sal en el mapa, donde la gente ya busca.");
+    expect(texto).toContain("Recibe solicitudes con fotos y cotiza desde el celular.");
+    expect(texto).toContain("Lleva cada pedido por fases.");
+    expect(texto).toContain("Encuentra un taller cerca de ti.");
+    expect(texto).toContain("Pide tu cotización con fotos.");
+    expect(texto).toContain("Sigue tu pedido paso a paso.");
+
+    // Teclado: derecha activa la otra pestaña; Home vuelve a la primera.
+    tabs[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(tabs[1].getAttribute("aria-selected")).toBe("true");
+    expect(paneles[0].hasAttribute("hidden")).toBe(true);
+    expect(paneles[1].hasAttribute("hidden")).toBe(false);
+    tabs[1].dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    expect(tabs[0].getAttribute("aria-selected")).toBe("true");
+    expect(paneles[0].hasAttribute("hidden")).toBe(false);
+
+    // Ancla #para-clientes abre la pestaña correspondiente.
+    window.location.hash = "#para-clientes";
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    expect(tabs[1].getAttribute("aria-selected")).toBe("true");
+    window.location.hash = "";
   });
 
   test("las secciones vuelven a animarse al salir y regresar", () => {
