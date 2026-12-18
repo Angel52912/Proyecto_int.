@@ -18,22 +18,20 @@ const FASES = Object.freeze([1, 2, 3, 4].map((numero) => ({ numero, nombre: NOMB
 
 const ESTADISTICAS = Object.freeze([
   {
-    cifra: "92%",
-    texto: "prefiere reparar antes que desechar. La demanda existe; el reto es la visibilidad.",
+    cifra: "80 %",
+    texto: "de los jóvenes busca primero en internet cuando algo se les rompe.",
   },
   {
-    cifra: "80%",
-    texto:
-      "de los jóvenes busca primero en internet cuando algo se rompe. Si su taller no aparece ahí, para ellos no existe.",
+    cifra: "70 %",
+    texto: "se rinde y compra nuevo si no encuentra un taller cerca.",
   },
   {
-    cifra: "70%",
-    texto: "desiste y compra algo nuevo si no encuentra un taller cerca. Ese cliente ya estaba listo para reparar.",
+    cifra: "92 %",
+    texto: "prefiere reparar antes que tirar. La demanda ya existe.",
   },
   {
-    cifra: "45%",
-    texto:
-      "es la caída de los ingresos netos de los talleres tradicionales en la última década. El oficio sigue vivo: los clientes dejaron de encontrarlos.",
+    cifra: "45 %",
+    texto: "es lo que han caído hasta los ingresos netos de talleres tradicionales en la última década.",
   },
 ]);
 
@@ -238,14 +236,14 @@ function crearHero() {
   ]);
 }
 
-/** Sección "Lo que pasa hoy": cuatro tarjetas con las cifras y la fuente. */
+/** Franja de cifras: problema de visibilidad con datos del informe. */
 function crearLoQuePasaHoy() {
   return crear(
     "section",
-    { clase: "intro-seccion", attrs: { "aria-labelledby": "intro-hoy-titulo" } },
+    { clase: "intro-seccion intro-cifras", attrs: { "aria-labelledby": "intro-hoy-titulo" } },
     [
       crear("div", { clase: "intro-contenedor" }, [
-        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-hoy-titulo" }, texto: "Sus clientes sí lo buscan. Pero no lo encuentran." }),
+        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-hoy-titulo" }, texto: "Tus clientes sí te buscan. Pero no te encuentran." }),
         crear(
           "ul",
           { clase: "intro-estadisticas" },
@@ -258,12 +256,7 @@ function crearLoQuePasaHoy() {
         ),
         crear("p", {
           clase: "intro-fuente intro-revelar",
-          texto: "Investigación en Mérida y datos de la ENDUTIH: el 65% de los comercios de servicios no utiliza herramientas digitales.",
-        }),
-        crear("p", {
-          clase: "intro-cierre-texto intro-revelar",
-          texto:
-            "En Mérida, nueve de cada diez talleres no tienen presencia en internet. Quien busca en línea rara vez llega a uno de ellos.",
+          texto: "Fuente: investigación del equipo MiXanab en Mérida; el 65 % de los comercios de servicios no usa herramientas digitales (ENDUTIH).",
         }),
       ]),
     ],

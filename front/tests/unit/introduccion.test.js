@@ -87,22 +87,18 @@ describe("introducción pública", () => {
   test("incluye las cifras, los servicios, el testimonio, los pasos y el cierre", () => {
     const nodo = pantalla();
     const texto = nodo.textContent ?? "";
-    expect(texto).toContain("Sus clientes sí lo buscan. Pero no lo encuentran.");
-    for (const cifra of ["80%", "70%", "92%", "45%"]) expect(texto).toContain(cifra);
+    expect(texto).toContain("Tus clientes sí te buscan. Pero no te encuentran.");
+    for (const cifra of ["80 %", "70 %", "92 %", "45 %"]) expect(texto).toContain(cifra);
     expect([...nodo.querySelectorAll(".intro-estadistica__cifra")].map((elemento) => elemento.textContent)).toEqual([
-      "92%",
-      "80%",
-      "70%",
-      "45%",
+      "80 %",
+      "70 %",
+      "92 %",
+      "45 %",
     ]);
-    expect(texto).toContain("Si su taller no aparece ahí, para ellos no existe.");
-    expect(texto).toContain("Ese cliente ya estaba listo para reparar.");
-    expect(texto).toContain("La demanda existe; el reto es la visibilidad.");
-    expect(texto).toContain("El oficio sigue vivo: los clientes dejaron de encontrarlos.");
-    expect(texto).toContain("Investigación en Mérida y datos de la ENDUTIH");
-    expect(texto).toContain(
-      "En Mérida, nueve de cada diez talleres no tienen presencia en internet. Quien busca en línea rara vez llega a uno de ellos.",
-    );
+    expect(texto).toContain("de los jóvenes busca primero en internet cuando algo se les rompe.");
+    expect(texto).toContain("se rinde y compra nuevo si no encuentra un taller cerca.");
+    expect(texto).toContain("prefiere reparar antes que tirar. La demanda ya existe.");
+    expect(texto).toContain("Fuente: investigación del equipo MiXanab en Mérida; el 65 % de los comercios de servicios no usa herramientas digitales (ENDUTIH).");
     expect(texto).toContain("Todo lo necesario para que lo encuentren y el trabajo llegue a su taller");
     expect([...nodo.querySelectorAll(".intro-servicio__titulo")].map((elemento) => elemento.textContent)).toEqual([
       "Presencia en el mapa",

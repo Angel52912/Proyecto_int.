@@ -547,6 +547,11 @@ html:has(.pantalla.intro) {
   line-height: 1.1;
 }
 
+.intro-cifras {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
 .intro-estadisticas {
   display: grid;
   grid-template-columns: 1fr;
@@ -558,9 +563,9 @@ html:has(.pantalla.intro) {
 
 .intro-estadistica {
   padding: 18px;
-  border: 1.5px dashed color-mix(in srgb, var(--stitch) 55%, transparent);
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  background: var(--paper);
 }
 
 .intro-estadistica__cifra {
@@ -1491,11 +1496,6 @@ html:has(.pantalla.intro) {
     padding: 0 32px;
   }
 
-  .intro-estadisticas {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .intro-servicios,
   .intro-pasos {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1538,6 +1538,16 @@ html:has(.pantalla.intro) {
 
   .intro-cierre__interior .intro-boton {
     flex: none;
+  }
+}
+
+@media (min-width: 1021px) {
+  .intro-estadisticas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .intro-servicios {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
