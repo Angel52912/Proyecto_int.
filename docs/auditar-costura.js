@@ -6,7 +6,7 @@
   const svgs = [...document.querySelectorAll(selector)].filter((svg) => svg.getClientRects().length > 0);
   if (svgs.length === 0) return console.warn("No encontré", selector);
 
-  const textos = [...document.querySelectorAll("h1,h2,h3,h4,p,label,a,.logo")]
+  const textos = [...document.querySelectorAll("h1,h2,h3,h4,p,label,a,summary,.logo")]
     .filter((el) => el.getClientRects().length > 0)
     .map((el) => ({ el, r: el.getBoundingClientRect() }))
     .filter(({ r }) => r.width > 0 && r.height > 0);

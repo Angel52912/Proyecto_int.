@@ -354,4 +354,23 @@ describe("introducción pública", () => {
     expect(revelables.length).toBeGreaterThan(0);
     expect(revelables.every((elemento) => elemento.classList.contains("intro-revelado"))).toBe(true);
   });
+
+  test("anclas y referencias aria apuntan a ids existentes y únicos", () => {
+    const nodo = pantalla();
+    const ids = [...nodo.querySelectorAll("[id]")].map((elemento) => elemento.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    const destinos = [...nodo.querySelectorAll('a[href^="#"]')]
+      .map((enlace) => enlace.getAttribute("href") ?? "")
+      .filter((href) => href.startsWith("#") && !href.startsWith("#/"))
+      .map((href) => href.slice(1));
+    expect(destinos.length).toBeGreaterThan(0);
+    for (const destino of destinos) expect(nodo.querySelector(`#${destino}`)).not.toBeNull();
+
+    const referencias = [...nodo.querySelectorAll("[aria-labelledby], [aria-controls]")].flatMap((elemento) => [
+      ...(elemento.getAttribute("aria-labelledby")?.split(/\s+/) ?? []),
+      ...(elemento.getAttribute("aria-controls")?.split(/\s+/) ?? []),
+    ]);
+    for (const referencia of referencias.filter(Boolean)) expect(nodo.querySelector(`#${referencia}`)).not.toBeNull();
+  });
 });

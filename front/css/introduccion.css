@@ -159,8 +159,7 @@ html:has(.pantalla.intro) {
 }
 
 .intro__boton:focus-visible,
-.intro-boton:focus-visible,
-.intro-hero__enlace:focus-visible {
+.intro-boton:focus-visible {
   outline: 3px solid var(--brand);
   outline-offset: 3px;
 }
@@ -522,12 +521,6 @@ html:has(.pantalla.intro) {
   position: relative;
   z-index: 1;
   padding: 56px 0;
-}
-
-.intro-seccion--alterna {
-  border-top: 1px dashed color-mix(in srgb, var(--stitch) 40%, transparent);
-  border-bottom: 1px dashed color-mix(in srgb, var(--stitch) 40%, transparent);
-  background: color-mix(in srgb, var(--paper) 45%, transparent);
 }
 
 .intro-contenedor {
@@ -1053,47 +1046,6 @@ html:has(.pantalla.intro) {
   margin-top: 8px;
 }
 
-.intro-audiencia__marcador {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  max-width: 360px;
-  min-height: 340px;
-  margin: 0 auto;
-  padding: 24px;
-  border: 1px dashed color-mix(in srgb, var(--brand) 40%, var(--line));
-  border-radius: 28px;
-  background: color-mix(in srgb, var(--brand) 10%, var(--paper));
-  color: var(--muted);
-  text-align: center;
-}
-
-.intro-audiencia__marcador-icono {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--brand) 14%, transparent);
-  color: var(--brand);
-}
-
-.intro-audiencia__marcador-nombre {
-  margin: 6px 0 0;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.intro-audiencia__marcador-nota {
-  margin: 0;
-  font-size: 12px;
-}
-
 /* ── Muestra visual de la app ── */
 .intro-muestra__lead {
   max-width: 62ch;
@@ -1101,64 +1053,6 @@ html:has(.pantalla.intro) {
   color: var(--muted);
   font-size: 16px;
   line-height: 1.6;
-}
-
-.intro-muestra__grid {
-  display: grid;
-  gap: 28px;
-}
-
-.intro-muestra__bloque {
-  display: grid;
-  gap: 20px;
-  align-items: center;
-  padding: 22px;
-  border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--paper) 72%, transparent);
-}
-
-.intro-muestra__rol {
-  margin: 0 0 8px;
-  color: var(--brand);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-.intro-muestra__subtitulo {
-  margin: 0;
-  color: var(--ink);
-  font-family: "Fraunces", Georgia, "Times New Roman", serif;
-  font-size: clamp(24px, 4.8vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
-}
-
-.intro-muestra__puntos {
-  display: grid;
-  gap: 12px;
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.intro-muestra__puntos li {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.55;
-}
-
-.intro-muestra__puntos .icono {
-  margin-top: 2px;
-  color: var(--brand);
 }
 
 /* Marco tipo celular */
@@ -1700,9 +1594,6 @@ html:has(.pantalla.intro) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .intro-muestra__bloque {
-    padding: 28px;
-  }
 }
 
 @media (min-width: 720px) {
@@ -1796,20 +1687,6 @@ html:has(.pantalla.intro) {
   .intro-muestra__lead {
     font-size: 17px;
     margin-bottom: 34px;
-  }
-
-  .intro-muestra__bloque {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
-    gap: 32px;
-    padding: 32px;
-  }
-
-  .intro-muestra__bloque--inverso .intro-muestra__texto {
-    order: 2;
-  }
-
-  .intro-muestra__bloque--inverso .intro-mockup {
-    order: 1;
   }
 
   .intro-testimonio {
