@@ -179,11 +179,17 @@ function crearTarjetaPedido() {
   return tarjeta;
 }
 
-/** Barra superior fija: marca a la izquierda y los dos accesos a la derecha. */
+/** Barra superior fija: marca, anclas de sección y accesos. */
 function crearBarra() {
   return crear("header", { clase: "intro__barra" }, [
     crear("div", { clase: "intro__barra-interior" }, [
       crear("div", { clase: "intro__marca" }, [crearMarca()]),
+      crear("nav", { clase: "intro__anclas", attrs: { "aria-label": "Secciones de la página" } }, [
+        crear("a", { clase: "intro__ancla", attrs: { href: "#para-talleres" }, texto: "Para talleres" }),
+        crear("a", { clase: "intro__ancla", attrs: { href: "#para-clientes" }, texto: "Para clientes" }),
+        crear("a", { clase: "intro__ancla", attrs: { href: "#como-funciona" }, texto: "Cómo funciona" }),
+        crear("a", { clase: "intro__ancla", attrs: { href: "#preguntas" }, texto: "Preguntas" }),
+      ]),
       crear(
         "nav",
         { clase: "intro__acciones", attrs: { "aria-label": "Acceso a MiXanab" } },
@@ -304,7 +310,7 @@ function crearTestimonio() {
 function crearComoTrabajar() {
   return crear(
     "section",
-    { clase: "intro-seccion", attrs: { "aria-labelledby": "intro-pasos-titulo" } },
+    { clase: "intro-seccion", attrs: { id: "como-funciona", "aria-labelledby": "intro-pasos-titulo" } },
     [
       crear("div", { clase: "intro-contenedor" }, [
         crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-pasos-titulo" }, texto: "Tres pasos y su taller ya está visible" }),

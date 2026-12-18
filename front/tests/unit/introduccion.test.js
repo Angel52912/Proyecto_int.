@@ -26,9 +26,13 @@ describe("introducción pública", () => {
     expect(barra).not.toBeNull();
     expect(barra.querySelector(".marca")?.textContent).toContain("MiXanab");
 
-    const enlaces = [...barra.querySelectorAll("a")];
-    expect(enlaces.map((enlace) => enlace.textContent)).toEqual(["Iniciar sesión", "Crear cuenta"]);
-    expect(enlaces.map((enlace) => enlace.getAttribute("href"))).toEqual(["#/acceso", "#/acceso/crear"]);
+    const accesos = [...barra.querySelectorAll(".intro__acciones a")];
+    expect(accesos.map((enlace) => enlace.textContent)).toEqual(["Iniciar sesión", "Crear cuenta"]);
+    expect(accesos.map((enlace) => enlace.getAttribute("href"))).toEqual(["#/acceso", "#/acceso/crear"]);
+
+    const anclas = [...barra.querySelectorAll(".intro__anclas a")];
+    expect(anclas.map((enlace) => enlace.textContent)).toEqual(["Para talleres", "Para clientes", "Cómo funciona", "Preguntas"]);
+    expect(anclas.map((enlace) => enlace.getAttribute("href"))).toEqual(["#para-talleres", "#para-clientes", "#como-funciona", "#preguntas"]);
 
     // Un único punto de "Iniciar sesión": el de la barra.
     expect(nodo.textContent.match(/Iniciar sesión/g)).toHaveLength(1);
@@ -48,8 +52,11 @@ describe("introducción pública", () => {
 
     const cliente = [...nodo.querySelectorAll("a")].find((enlace) => enlace.textContent?.includes("Crea tu cuenta de cliente"));
     expect(cliente?.getAttribute("href")).toBe("#/acceso/crear");
-    // Cada llamada lleva a su pantalla: iniciar sesión a la bienvenida y el resto al registro.
-    expect([...nodo.querySelectorAll("a")].every((enlace) => enlace.getAttribute("href") === "#/acceso/crear" || enlace.getAttribute("href") === "#/acceso")).toBe(true);
+    // Cada llamada de acceso lleva a su pantalla; las anclas internas apuntan a secciones de la misma página.
+    expect([...nodo.querySelectorAll("a")].every((enlace) => {
+      const href = enlace.getAttribute("href") ?? "";
+      return href === "#/acceso/crear" || href === "#/acceso" || href.startsWith("#para-") || href === "#como-funciona" || href === "#preguntas";
+    })).toBe(true);
   });
 
   test("la tarjeta del pedido es decorativa y queda en la Fase 2 (sin animación en jsdom)", () => {

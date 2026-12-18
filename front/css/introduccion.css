@@ -59,6 +59,16 @@ html[data-escritorio] .pantalla.intro {
 }
 
 /* ── Barra superior fija ── */
+html:has(.pantalla.intro) {
+  scroll-padding-top: 72px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.pantalla.intro) {
+    scroll-behavior: smooth;
+  }
+}
+
 .intro__barra {
   position: sticky;
   top: 0;
@@ -82,6 +92,33 @@ html[data-escritorio] .pantalla.intro {
 
 .intro__marca .marca {
   font-size: 24px;
+}
+
+.intro__anclas {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.intro__ancla {
+  padding: 10px 8px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.intro__ancla:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.intro__ancla:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
 }
 
 .intro__acciones {
@@ -1307,6 +1344,12 @@ html[data-escritorio] .pantalla.intro {
 
   .intro-muestra__bloque {
     padding: 28px;
+  }
+}
+
+@media (min-width: 720px) {
+  .intro__anclas {
+    display: flex;
   }
 }
 
