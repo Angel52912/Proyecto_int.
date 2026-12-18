@@ -593,7 +593,8 @@ html:has(.pantalla.intro) {
   line-height: 1.5;
 }
 
-.intro-servicios {
+/* ── Por qué MiXanab ── */
+.intro-porque__lista {
   display: grid;
   grid-template-columns: 1fr;
   gap: 14px;
@@ -602,49 +603,27 @@ html:has(.pantalla.intro) {
   list-style: none;
 }
 
-.intro-servicio {
+.intro-porque__tarjeta {
   padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--sh) 18%, transparent);
 }
 
-.intro-servicio__icono {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 12px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--brand) 12%, transparent);
-  color: var(--brand);
-}
-
-.intro-servicio__titulo {
-  margin: 0 0 6px;
+.intro-porque__titulo {
+  margin: 0 0 8px;
   color: var(--ink);
-  font-size: 16.5px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
 }
 
-.intro-servicio__texto {
+.intro-porque__texto {
   margin: 0;
   color: var(--muted);
   font-size: 14.5px;
-  line-height: 1.5;
-}
-
-.intro-cierre-texto {
-  margin: 26px 0 0;
-  padding-top: 18px;
-  border-top: 1px dashed color-mix(in srgb, var(--stitch) 45%, transparent);
-  color: var(--ink);
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 /* ── Testimonio ── */
@@ -725,6 +704,12 @@ html:has(.pantalla.intro) {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
+}
+
+.intro-pasos__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
 }
 
 /* ── Cierre y pie ── */
@@ -1570,13 +1555,8 @@ html:has(.pantalla.intro) {
   }
 
   .intro-estadisticas,
-  .intro-servicios,
   .intro-pasos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .intro-servicios {
-    gap: 16px;
   }
 
   .intro-muestra__bloque {
@@ -1713,7 +1693,7 @@ html:has(.pantalla.intro) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .intro-servicios {
+  .intro-porque__lista {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

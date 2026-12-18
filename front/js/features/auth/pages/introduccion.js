@@ -35,61 +35,21 @@ const ESTADISTICAS = Object.freeze([
   },
 ]);
 
-const SERVICIOS = Object.freeze([
-  {
-    icono: "mapa",
-    titulo: "Presencia en el mapa",
-    texto:
-      "Su taller, con dirección, horario, fotografías y servicios, en el mapa donde los clientes ya buscan. Su ubicación deja de ser una limitación.",
-  },
-  {
-    icono: "camara",
-    titulo: "Cotización desde el celular",
-    texto:
-      "El cliente le envía fotografías del daño desde su casa y usted responde con el presupuesto. No necesita acudir al taller solo para preguntar el precio.",
-  },
-  {
-    icono: "pedidos",
-    titulo: "Catálogo con precios base",
-    texto:
-      "Sus servicios y precios base, siempre a la vista. El cliente llega sabiendo qué ofrece y cuánto cuesta; usted los actualiza cuando lo desee.",
-  },
-  {
-    icono: "chat",
-    titulo: "Chat directo en la app",
-    texto:
-      "El cliente le escribe desde la app con el folio de su solicitud ya cargado: usted conoce el caso antes de responder.",
-  },
-  {
-    icono: "tablero",
-    titulo: "Control por fases",
-    texto:
-      "Sus trabajos, ordenados por fase: solicitudes, en proceso y listos para entregar. Todo registrado en un solo lugar, sin depender de la libreta ni de la memoria.",
-  },
-  {
-    icono: "estrella",
-    titulo: "Reputación y confianza",
-    texto:
-      "Reseñas y fotografías de sus trabajos. El cliente nuevo aún no lo conoce: su trabajo y su reputación lo presentan antes de que llegue.",
-  },
-]);
-
 const PASOS = Object.freeze([
   {
     numero: 1,
-    titulo: "Cree su cuenta",
-    detalle:
-      "Regístrese como taller en minutos, desde su celular. Únicamente se requieren sus datos y una fotografía de su identificación.",
+    titulo: "Crea tu cuenta",
+    detalle: 'Elige "Soy artesano" y verifica tu correo.',
   },
   {
     numero: 2,
-    titulo: "Arme su taller",
-    detalle: "Registre sus servicios, sus precios base y sus fotografías. Su taller queda listo para que lo encuentren.",
+    titulo: "Arma tu taller",
+    detalle: "Nombre, fotos, horario y precio desde.",
   },
   {
     numero: 3,
-    titulo: "Reciba y entregue",
-    detalle: "Reciba solicitudes, responda con su presupuesto y entregue el trabajo. El pago se realiza al recoger.",
+    titulo: "Recibe y entrega",
+    detalle: "Atiende solicitudes por fases. El cliente paga al recoger.",
   },
 ]);
 
@@ -263,32 +223,35 @@ function crearLoQuePasaHoy() {
   );
 }
 
-/** Sección "Qué te damos": seis tarjetas con lo que recibe el taller. */
-function crearQueTeDamos() {
-  return crear(
-    "section",
-    { clase: "intro-seccion intro-seccion--alterna", attrs: { "aria-labelledby": "intro-damos-titulo" } },
-    [
-      crear("div", { clase: "intro-contenedor" }, [
-        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-damos-titulo" }, texto: "Todo lo necesario para que lo encuentren y el trabajo llegue a su taller" }),
-        crear(
-          "ul",
-          { clase: "intro-servicios" },
-          SERVICIOS.map(({ icono: nombre, titulo, texto }) =>
-            crear("li", { clase: "intro-servicio intro-revelar" }, [
-              crear("span", { clase: "intro-servicio__icono" }, [icono(nombre, { tam: 22 })]),
-              crear("h3", { clase: "intro-servicio__titulo", texto: titulo }),
-              crear("p", { clase: "intro-servicio__texto", texto }),
-            ]),
-          ),
-        ),
-        crear("p", {
-          clase: "intro-cierre-texto intro-revelar",
-          texto: "Funciona en celulares sencillos y con poco internet. Usted se encarga del oficio; de la tecnología, nos encargamos nosotros.",
-        }),
-      ]),
-    ],
-  );
+/** Sección S5: por qué MiXanab (contenido conservado). */
+function crearPorQue() {
+  const tarjetas = [
+    {
+      titulo: "Para tu taller",
+      texto: "Visibilidad más allá de los clientes de tu calle, tu información en un solo lugar y la posibilidad de competir con grandes franquicias.",
+    },
+    {
+      titulo: "Para tus clientes",
+      texto: "Encuentran tu taller y piden su servicio desde el celular, como ya están acostumbrados a hacerlo.",
+    },
+    {
+      titulo: "Si nada cambia",
+      texto: "Cada taller que cierra se lleva conocimientos de generaciones. MiXanab moderniza el oficio y lo mantiene vivo.",
+    },
+  ];
+
+  return crear("section", { clase: "intro-seccion intro-porque", attrs: { "aria-labelledby": "intro-porque-titulo" } }, [
+    crear("div", { clase: "intro-contenedor" }, [
+      crear("p", { clase: "intro-hero__eyebrow intro-revelar", texto: "El oficio sigue vivo" }),
+      crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-porque-titulo" }, texto: "Tu oficio no se acaba. Solo necesita que lo encuentren." }),
+      crear("ul", { clase: "intro-porque__lista" }, tarjetas.map(({ titulo, texto }) =>
+        crear("li", { clase: "intro-porque__tarjeta intro-revelar" }, [
+          crear("h3", { clase: "intro-porque__titulo", texto: titulo }),
+          crear("p", { clase: "intro-porque__texto", texto }),
+        ]),
+      )),
+    ]),
+  ]);
 }
 
 /** Testimonio: la frase de un reparador entrevistado. */
@@ -317,7 +280,7 @@ function crearComoTrabajar() {
     { clase: "intro-seccion", attrs: { id: "como-funciona", "aria-labelledby": "intro-pasos-titulo" } },
     [
       crear("div", { clase: "intro-contenedor" }, [
-        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-pasos-titulo" }, texto: "Tres pasos y su taller ya está visible" }),
+        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-pasos-titulo" }, texto: "Tres pasos y tu taller ya está visible" }),
         crear(
           "ol",
           { clase: "intro-pasos" },
@@ -329,6 +292,9 @@ function crearComoTrabajar() {
             ]),
           ),
         ),
+        crear("div", { clase: "intro-pasos__cta" }, [
+          enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
+        ]),
       ]),
     ],
   );
@@ -752,9 +718,9 @@ export function renderIntroduccion() {
     crearBarra(),
     crearHero(),
     crearLoQuePasaHoy(),
-    crearQueTeDamos(),
     crearAudiencia(),
     crearChips(),
+    crearPorQue(),
     crearTestimonio(),
     crearComoTrabajar(),
     crearCierre(),

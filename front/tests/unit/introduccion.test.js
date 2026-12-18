@@ -84,7 +84,7 @@ describe("introducción pública", () => {
     expect(tarjeta.querySelector(".intro-tarjeta__pie")?.textContent).toBe("El taller sube una foto en cada cambio de fase.");
   });
 
-  test("incluye las cifras, los servicios, el testimonio, los pasos y el cierre", () => {
+  test("incluye las cifras, por qué, testimonio, pasos y cierre", () => {
     const nodo = pantalla();
     const texto = nodo.textContent ?? "";
     expect(texto).toContain("Tus clientes sí te buscan. Pero no te encuentran.");
@@ -99,35 +99,62 @@ describe("introducción pública", () => {
     expect(texto).toContain("se rinde y compra nuevo si no encuentra un taller cerca.");
     expect(texto).toContain("prefiere reparar antes que tirar. La demanda ya existe.");
     expect(texto).toContain("Fuente: investigación del equipo MiXanab en Mérida; el 65 % de los comercios de servicios no usa herramientas digitales (ENDUTIH).");
-    expect(texto).toContain("Todo lo necesario para que lo encuentren y el trabajo llegue a su taller");
-    expect([...nodo.querySelectorAll(".intro-servicio__titulo")].map((elemento) => elemento.textContent)).toEqual([
-      "Presencia en el mapa",
-      "Cotización desde el celular",
-      "Catálogo con precios base",
-      "Chat directo en la app",
-      "Control por fases",
-      "Reputación y confianza",
+
+    // Las seis tarjetas planas desaparecen; su contenido pasa a las filas y los chips.
+    expect(nodo.querySelector(".intro-servicio")).toBeNull();
+    expect(texto).not.toContain("Todo lo necesario para que lo encuentren y el trabajo llegue a su taller");
+    expect(texto).not.toContain("Funciona en celulares sencillos y con poco internet. Usted se encarga del oficio");
+
+    expect(texto).toContain("Tu oficio no se acaba. Solo necesita que lo encuentren.");
+    expect([...nodo.querySelectorAll(".intro-porque__titulo")].map((elemento) => elemento.textContent)).toEqual([
+      "Para tu taller",
+      "Para tus clientes",
+      "Si nada cambia",
     ]);
-    expect(texto).toContain("Chat directo en la app");
-    expect(texto).not.toContain("WhatsApp");
-    expect(texto).toContain(
-      "Funciona en celulares sencillos y con poco internet. Usted se encarga del oficio; de la tecnología, nos encargamos nosotros.",
-    );
+    expect(texto).toContain("Visibilidad más allá de los clientes de tu calle");
+    expect(texto).toContain("Cada taller que cierra se lleva conocimientos de generaciones.");
+
     expect(texto).toContain("«Si usted estuviera en internet, tendría fila de gente aquí afuera.»");
-    expect(texto).toContain("Tres pasos y su taller ya está visible");
+    expect(texto).toContain("Lo que le dicen los clientes jóvenes a un reparador que entrevistamos.");
+
+    expect(texto).toContain("Tres pasos y tu taller ya está visible");
     expect([...nodo.querySelectorAll(".intro-paso__titulo")].map((elemento) => elemento.textContent)).toEqual([
-      "Cree su cuenta",
-      "Arme su taller",
-      "Reciba y entregue",
+      "Crea tu cuenta",
+      "Arma tu taller",
+      "Recibe y entrega",
     ]);
-    expect(texto).toContain("Únicamente se requieren sus datos y una fotografía de su identificación.");
-    expect(texto).toContain("Su taller queda listo para que lo encuentren.");
-    expect(texto).toContain("Reciba solicitudes, responda con su presupuesto y entregue el trabajo. El pago se realiza al recoger.");
-    expect(texto).toContain("Su oficio tiene clientes. Ayúdelos a encontrarlo.");
+    expect(texto).toContain('Elige "Soy artesano" y verifica tu correo.');
+    expect(texto).toContain("Nombre, fotos, horario y precio desde.");
+    expect(texto).toContain("Atiende solicitudes por fases. El cliente paga al recoger.");
+    expect([...nodo.querySelectorAll(".intro-pasos__cta a")].map((elemento) => elemento.textContent)).toEqual(["Registrar mi taller"]);
+
     expect(texto).toContain("No lo tires, restáuralo.");
     expect(nodo.querySelector(".intro-hero__lead")?.textContent).toBe(
       "MiXanab pone su taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesita su celular.",
     );
+  });
+
+  test("las secciones principales siguen el orden de la sección 5", () => {
+    const nodo = pantalla();
+    const selectores = [
+      ".intro-hero",
+      ".intro-cifras",
+      ".intro-audiencia",
+      ".intro-chips",
+      ".intro-porque",
+      ".intro-testimonio",
+      "#como-funciona",
+      ".intro-cierre",
+    ];
+    const elementos = selectores.map((selector) => {
+      const elemento = nodo.querySelector(selector);
+      expect(elemento).not.toBeNull();
+      return /** @type {HTMLElement} */ (elemento);
+    });
+    for (let i = 1; i < elementos.length; i += 1) {
+      expect(elementos[i - 1].compareDocumentPosition(elementos[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(nodo.querySelectorAll("h1")).toHaveLength(1);
   });
 
   test("muestra capacidades reales en chips no interactivos", () => {
