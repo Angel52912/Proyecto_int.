@@ -213,8 +213,8 @@ html:has(.pantalla.intro) {
 .intro-hero__acciones {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
+  align-items: stretch;
+  gap: 12px;
   margin-top: 26px;
 }
 
@@ -234,7 +234,8 @@ html:has(.pantalla.intro) {
   -webkit-tap-highlight-color: transparent;
   transition:
     filter 0.16s ease,
-    transform 0.16s ease;
+    transform 0.16s ease,
+    background-color 0.16s ease;
 }
 
 .intro-boton--principal {
@@ -244,24 +245,101 @@ html:has(.pantalla.intro) {
   box-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 26%, transparent);
 }
 
+.intro-boton--secundario {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  color: var(--ink);
+}
+
 .intro-boton:active {
   transform: translateY(1px);
 }
 
-.intro-hero__enlace {
-  padding-bottom: 2px;
-  border-bottom: 1px solid color-mix(in srgb, var(--brand) 45%, transparent);
-  color: var(--brand);
-  font-size: 14.5px;
+.intro-hero__micro {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.intro-hero__prueba {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  color: var(--ink);
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.45;
-  text-decoration: none;
+}
+
+.intro-hero__prueba-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+  color: var(--brand);
 }
 
 /* ── Tarjeta del pedido (hero) ── */
 .intro-hero__tarjeta {
+  position: relative;
   display: flex;
   justify-content: center;
+}
+
+.intro-hero__mini {
+  display: none;
+  position: absolute;
+  left: -8px;
+  bottom: 24px;
+  z-index: 2;
+  width: min(220px, 46vw);
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--sombra-2);
+}
+
+.intro-hero__mini-etiqueta {
+  margin: 0 0 4px;
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.intro-hero__mini-titulo {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.intro-hero__mini-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  margin-top: 10px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .intro-tarjeta {
@@ -1309,6 +1387,14 @@ html:has(.pantalla.intro) {
 }
 
 /* ── Tabletas y escritorio ── */
+@media (min-width: 400px) {
+  .intro-hero__acciones {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
+
 @media (min-width: 640px) {
   .intro__barra {
     padding-right: 18px;
@@ -1326,9 +1412,6 @@ html:has(.pantalla.intro) {
   }
 
   .intro-hero__acciones {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
     gap: 14px 22px;
   }
 
@@ -1350,6 +1433,10 @@ html:has(.pantalla.intro) {
 @media (min-width: 720px) {
   .intro__anclas {
     display: flex;
+  }
+
+  .intro-hero__mini {
+    display: block;
   }
 }
 
@@ -1465,8 +1552,9 @@ html:has(.pantalla.intro) {
     filter: brightness(1.08);
   }
 
-  .intro-hero__enlace:hover {
-    border-bottom-color: var(--brand);
+  .intro-boton--secundario:hover {
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
+    border-color: var(--color-borde-fuerte);
   }
 }
 

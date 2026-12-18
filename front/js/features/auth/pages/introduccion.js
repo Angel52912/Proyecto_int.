@@ -202,6 +202,15 @@ function crearBarra() {
   ]);
 }
 
+/** Mini tarjeta decorativa del hero (estática). */
+function crearMiniTarjetaHero() {
+  return crear("div", { clase: "intro-hero__mini intro-revelado", attrs: { "aria-hidden": "true" } }, [
+    crear("p", { clase: "intro-hero__mini-etiqueta", texto: "Nueva solicitud" }),
+    crear("p", { clase: "intro-hero__mini-titulo", texto: "Botas de cuero · 3 fotos" }),
+    crear("span", { clase: "intro-hero__mini-boton", texto: "Responder" }),
+  ]);
+}
+
 /** Hero: texto persuasivo y tarjeta del pedido. */
 function crearHero() {
   const titulo = crear("h1", { clase: "intro-hero__titulo", attrs: { id: "intro-titulo" } });
@@ -217,13 +226,15 @@ function crearHero() {
       }),
       crear("div", { clase: "intro-hero__acciones" }, [
         enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
-        enlace(RUTA_CREAR, {
-          clase: "intro-hero__enlace",
-          texto: "¿Vienes a reparar algo? Crea tu cuenta de cliente",
-        }),
+        enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--secundario", texto: "Busco un taller" }),
+      ]),
+      crear("p", { clase: "intro-hero__micro", texto: "Entra con tu correo o con tu cuenta de Google." }),
+      crear("p", { clase: "intro-hero__prueba" }, [
+        crear("span", { clase: "intro-hero__prueba-icono", attrs: { "aria-hidden": "true" } }, [icono("check", { tam: 14 })]),
+        crear("span", { texto: "92 % de los clientes prefiere reparar antes que tirar" }),
       ]),
     ]),
-    crear("div", { clase: "intro-hero__tarjeta" }, [crearTarjetaPedido()]),
+    crear("div", { clase: "intro-hero__tarjeta" }, [crearTarjetaPedido(), crearMiniTarjetaHero()]),
   ]);
 }
 

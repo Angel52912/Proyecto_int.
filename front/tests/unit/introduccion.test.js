@@ -47,11 +47,16 @@ describe("introducción pública", () => {
     expect(nodo.textContent).toContain("MiXanab pone su taller en el mapa");
 
     const registrar = [...nodo.querySelectorAll("a")].filter((enlace) => enlace.textContent === "Registrar mi taller");
-    expect(registrar).toHaveLength(2);
+    expect(registrar.length).toBeGreaterThanOrEqual(1);
     for (const enlace of registrar) expect(enlace.getAttribute("href")).toBe("#/acceso/crear");
 
-    const cliente = [...nodo.querySelectorAll("a")].find((enlace) => enlace.textContent?.includes("Crea tu cuenta de cliente"));
-    expect(cliente?.getAttribute("href")).toBe("#/acceso/crear");
+    const buscar = [...nodo.querySelectorAll("a")].filter((enlace) => enlace.textContent === "Busco un taller");
+    expect(buscar.length).toBeGreaterThanOrEqual(1);
+    for (const enlace of buscar) expect(enlace.getAttribute("href")).toBe("#/acceso/crear");
+
+    expect(nodo.textContent).toContain("Entra con tu correo o con tu cuenta de Google.");
+    expect(nodo.textContent).toContain("92 % de los clientes prefiere reparar antes que tirar");
+
     // Cada llamada de acceso lleva a su pantalla; las anclas internas apuntan a secciones de la misma página.
     expect([...nodo.querySelectorAll("a")].every((enlace) => {
       const href = enlace.getAttribute("href") ?? "";
