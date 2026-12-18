@@ -122,6 +122,29 @@ describe("introducción pública", () => {
     );
   });
 
+  test("muestra capturas animadas de la app para cliente y taller", () => {
+    const nodo = pantalla();
+    const texto = nodo.textContent ?? "";
+    expect(texto).toContain("Así se ve en la app");
+    expect(texto).toContain("Lo que ya existe, funcionando para cada quien");
+    expect(texto).toContain("Para quien busca reparar");
+    expect(texto).toContain("Para el taller");
+    expect(texto).toContain("Mapa");
+    expect(texto).toContain("Chat");
+    expect(texto).toContain("Tablero");
+    expect(texto).toContain("Etapas");
+
+    const mockups = [...nodo.querySelectorAll(".intro-mockup")];
+    expect(mockups).toHaveLength(2);
+    expect(nodo.querySelector(".intro-cap--mapa")).not.toBeNull();
+    expect(nodo.querySelector(".intro-cap--chat")).not.toBeNull();
+    expect(nodo.querySelector(".intro-cap--tablero")).not.toBeNull();
+    expect(nodo.querySelector(".intro-cap--fases")).not.toBeNull();
+    expect(texto).toContain("Talabartería El Centro");
+    expect(texto).toContain("Solicitud #6914");
+    expect(texto).toContain("Actualizar fase");
+  });
+
   test("las secciones vuelven a animarse al salir y regresar", () => {
     const teniaObservador = "IntersectionObserver" in window;
     const original = window.IntersectionObserver;
