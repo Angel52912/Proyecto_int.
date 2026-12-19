@@ -301,153 +301,29 @@ function crearComoTrabajar() {
 }
 
 /**
- * Pantalla animada dentro de un marco de celular. Dos capas se alternan con CSS;
- * la primera queda visible por defecto para que, con `prefers-reduced-motion`, siga leyéndose.
+ * Captura real de la app en modo laptop, integrada en una fila de audiencia.
  * @param {string} etiqueta Nombre visible de la captura.
- * @param {HTMLElement} capaA Primera vista.
- * @param {HTMLElement} capaB Segunda vista.
- * @param {string} nombreA Nombre de la primera vista.
- * @param {string} nombreB Nombre de la segunda vista.
+ * @param {string} archivo Nombre del WebP en `front/assets/intro/`.
+ * @param {string} alt Descripción accesible de la vista.
  */
-function crearMockup(etiqueta, capaA, capaB, nombreA, nombreB) {
-  return crear("figure", { clase: "intro-mockup intro-revelar" }, [
-    crear("figcaption", { clase: "intro-mockup__etiqueta" }, [
-      crear("span", { clase: "intro-mockup__punto", attrs: { "aria-hidden": "true" } }),
+function crearCaptura(etiqueta, archivo, alt) {
+  return crear("figure", { clase: "intro-captura intro-revelar" }, [
+    crear("figcaption", { clase: "intro-captura__etiqueta" }, [
+      crear("span", { clase: "intro-captura__punto", attrs: { "aria-hidden": "true" } }),
       crear("span", { texto: etiqueta }),
     ]),
-    crear("div", { clase: "intro-mockup__marco", attrs: { "aria-hidden": "true" } }, [
-      crear("div", { clase: "intro-mockup__barra" }, [
-        crear("span", { clase: "intro-mockup__camara" }),
-        crear("span", { clase: "intro-mockup__pastilla intro-mockup__pastilla--a", texto: nombreA }),
-        crear("span", { clase: "intro-mockup__pastilla intro-mockup__pastilla--b", texto: nombreB }),
-      ]),
-      crear("div", { clase: "intro-mockup__pantalla" }, [
-        crear("div", { clase: "intro-mockup__capa intro-mockup__capa--a" }, [capaA]),
-        crear("div", { clase: "intro-mockup__capa intro-mockup__capa--b" }, [capaB]),
-      ]),
-    ]),
-  ]);
-}
-
-/** Vista de mapa para la captura del cliente. */
-function crearVistaMapa() {
-  return crear("div", { clase: "intro-cap intro-cap--mapa" }, [
-    crear("div", { clase: "intro-cap__buscador" }, [
-      icono("buscar", { tam: 14 }),
-      crear("span", { texto: "Buscar taller cercano" }),
-    ]),
-    crear("div", { clase: "intro-cap__mapa" }, [
-      crear("span", { clase: "intro-cap__pin", attrs: { style: "left:22%;top:28%" } }, [icono("ubicacion", { tam: 14 })]),
-      crear("span", { clase: "intro-cap__pin", attrs: { style: "left:68%;top:22%" } }, [icono("ubicacion", { tam: 14 })]),
-      crear("span", { clase: "intro-cap__pin intro-cap__pin--activo", attrs: { style: "left:48%;top:52%" } }, [icono("ubicacion", { tam: 14 })]),
-      crear("span", { clase: "intro-cap__pin", attrs: { style: "left:74%;top:64%" } }, [icono("ubicacion", { tam: 14 })]),
-      crear("div", { clase: "intro-cap__tarjeta" }, [
-        crear("div", { clase: "intro-cap__tarjeta-top" }, [
-          crear("span", { clase: "intro-cap__avatar" }, [icono("tienda", { tam: 14 })]),
-          crear("div", { clase: "intro-cap__tarjeta-info" }, [
-            crear("p", { clase: "intro-cap__nombre", texto: "Talabartería El Centro" }),
-            crear("p", { clase: "intro-cap__meta" }, [
-              icono("estrella", { tam: 11 }),
-              crear("span", { texto: "4.8 · 1.2 km · Abierto" }),
-            ]),
-          ]),
-        ]),
-        crear("span", { clase: "intro-cap__boton", texto: "Ver taller" }),
-      ]),
-    ]),
-  ]);
-}
-
-/** Vista de chat para la captura del cliente. */
-function crearVistaChat() {
-  return crear("div", { clase: "intro-cap intro-cap--chat" }, [
-    crear("div", { clase: "intro-cap__chat-cabecera" }, [
-      crear("span", { clase: "intro-cap__avatar intro-cap__avatar--chico" }, [icono("tienda", { tam: 12 })]),
-      crear("div", {}, [
-        crear("p", { clase: "intro-cap__nombre", texto: "Talabartería El Centro" }),
-        crear("p", { clase: "intro-cap__meta", texto: "Solicitud #6914 · Botas de cuero" }),
-      ]),
-    ]),
-    crear("div", { clase: "intro-cap__burbujas" }, [
-      crear("p", { clase: "intro-cap__burbuja intro-cap__burbuja--otro", texto: "Buen día. Vi las fotos, sí puedo reparar el talón." }),
-      crear("p", { clase: "intro-cap__burbuja intro-cap__burbuja--mio", texto: "¿Cuánto sería y para cuándo?" }),
-      crear("p", { clase: "intro-cap__burbuja intro-cap__burbuja--otro", texto: "Queda en $280. Te aviso por fases cuando avance." }),
-    ]),
-    crear("div", { clase: "intro-cap__componer" }, [
-      crear("span", { clase: "intro-cap__entrada", texto: "Escribe un mensaje..." }),
-      crear("span", { clase: "intro-cap__enviar" }, [icono("enviar", { tam: 14 })]),
-    ]),
-  ]);
-}
-
-/** Vista de tablero/gestión para la captura del taller. */
-function crearVistaTablero() {
-  return crear("div", { clase: "intro-cap intro-cap--tablero" }, [
-    crear("div", { clase: "intro-cap__resumen" }, [
-      crear("div", { clase: "intro-cap__dato" }, [
-        crear("span", { clase: "intro-cap__dato-num", texto: "3" }),
-        crear("span", { clase: "intro-cap__dato-txt", texto: "Nuevas" }),
-      ]),
-      crear("div", { clase: "intro-cap__dato" }, [
-        crear("span", { clase: "intro-cap__dato-num", texto: "5" }),
-        crear("span", { clase: "intro-cap__dato-txt", texto: "En proceso" }),
-      ]),
-      crear("div", { clase: "intro-cap__dato" }, [
-        crear("span", { clase: "intro-cap__dato-num", texto: "2" }),
-        crear("span", { clase: "intro-cap__dato-txt", texto: "Listas" }),
-      ]),
-    ]),
-    crear("div", { clase: "intro-cap__lista" }, [
-      crear("div", { clase: "intro-cap__pedido" }, [
-        crear("div", { clase: "intro-cap__pedido-info" }, [
-          crear("p", { clase: "intro-cap__nombre", texto: "#6914 · Botas de cuero" }),
-          crear("p", { clase: "intro-cap__meta", texto: "María G. · Hace 20 min" }),
-        ]),
-        crear("span", { clase: "intro-cap__estado intro-cap__estado--nuevo", texto: "Nueva" }),
-      ]),
-      crear("div", { clase: "intro-cap__pedido" }, [
-        crear("div", { clase: "intro-cap__pedido-info" }, [
-          crear("p", { clase: "intro-cap__nombre", texto: "#6912 · Cinturón" }),
-          crear("p", { clase: "intro-cap__meta", texto: "Carlos R. · Fase 2 de 4" }),
-        ]),
-        crear("span", { clase: "intro-cap__estado", texto: "En proceso" }),
-      ]),
-      crear("div", { clase: "intro-cap__pedido" }, [
-        crear("div", { clase: "intro-cap__pedido-info" }, [
-          crear("p", { clase: "intro-cap__nombre", texto: "#6908 · Bolso" }),
-          crear("p", { clase: "intro-cap__meta", texto: "Lucía M. · Lista para recoger" }),
-        ]),
-        crear("span", { clase: "intro-cap__estado intro-cap__estado--listo", texto: "Lista" }),
-      ]),
-    ]),
-  ]);
-}
-
-/** Vista de etapas/fases para la captura del taller. */
-function crearVistaFases() {
-  const fases = [
-    { numero: 1, nombre: "Inspección", estado: "hecha" },
-    { numero: 2, nombre: "Desinfección / pretratamiento", estado: "hecha" },
-    { numero: 3, nombre: "Limpieza / reparación", estado: "actual" },
-    { numero: 4, nombre: "Secado / detallado", estado: "" },
-  ];
-  return crear("div", { clase: "intro-cap intro-cap--fases" }, [
-    crear("div", { clase: "intro-cap__fase-cabecera" }, [
-      crear("p", { clase: "intro-cap__etiqueta", texto: "PEDIDO #6914" }),
-      crear("p", { clase: "intro-cap__nombre intro-cap__nombre--grande", texto: "Botas de cuero" }),
-      crear("p", { clase: "intro-cap__meta", texto: "Cada avance queda registrado con foto." }),
-    ]),
-    crear("ol", { clase: "intro-cap__pasos" }, fases.map(({ numero, nombre, estado }) =>
-      crear("li", { clase: `intro-cap__paso${estado ? ` intro-cap__paso--${estado}` : ""}` }, [
-        crear("span", { clase: "intro-cap__paso-marca" }, [
-          estado === "hecha" ? icono("check", { tam: 12 }) : crear("span", { texto: String(numero) }),
-        ]),
-        crear("span", { clase: "intro-cap__paso-nombre", texto: nombre }),
-        estado === "actual" ? crear("span", { clase: "intro-cap__paso-estado", texto: "En curso" }) : null,
-      ]),
-    )),
-    crear("div", { clase: "intro-cap__accion" }, [
-      crear("span", { clase: "intro-cap__boton intro-cap__boton--ancho", texto: "Actualizar fase" }),
+    crear("div", { clase: "intro-captura__marco" }, [
+      crear("img", {
+        clase: "intro-captura__imagen",
+        attrs: {
+          src: `front/assets/intro/${archivo}.webp`,
+          alt,
+          width: 1440,
+          height: 900,
+          loading: "lazy",
+          decoding: "async",
+        },
+      }),
     ]),
   ]);
 }
@@ -509,19 +385,31 @@ function crearAudiencia() {
     crearFilaAudiencia(
       "Sal en el mapa, donde la gente ya busca.",
       "Tu taller con dirección, horario, fotos, servicios y precio desde. Los clientes de Mérida te encuentran por colonia, por tipo de servicio o porque estás abierto ahora.",
-      crearMockup("Mapa de talleres", crearVistaMapa(), crearVistaTablero(), "Mapa", "Tablero"),
+      crearCaptura(
+        "Mapa de talleres",
+        "mapa-pc",
+        "Vista de Mapa de talleres de MiXanab en escritorio, con el mapa de Mérida y el listado de talleres.",
+      ),
       false,
     ),
     crearFilaAudiencia(
       "Recibe solicitudes con fotos y cotiza desde el celular.",
       "El cliente cuenta qué le pasó a su calzado y sube fotos. Tú respondes con presupuesto y fecha de entrega, y conversan en el chat de la app.",
-      crearMockup("Chat y presupuesto", crearVistaChat(), crearVistaFases(), "Chat", "Etapas"),
+      crearCaptura(
+        "Chat y presupuesto",
+        "chat-presupuesto-pc",
+        "Vista de Chats de MiXanab en escritorio con el presupuesto enviado por Calzado El Buen Paso.",
+      ),
       true,
     ),
     crearFilaAudiencia(
       "Lleva cada pedido por fases.",
       "Inspección, desinfección o pretratamiento, limpieza o reparación, y secado o detallado. Subes una foto en cada cambio de fase y tu cliente ve el avance.",
-      crearMockup("Seguimiento por fases", crearVistaFases(), crearVistaTablero(), "Etapas", "Tablero"),
+      crearCaptura(
+        "Seguimiento por fases",
+        "seguimiento-pc",
+        "Vista de seguimiento del pedido 0401 en fase 2 de 4, con el avance registrado por el taller.",
+      ),
       false,
     ),
   ];
@@ -530,19 +418,31 @@ function crearAudiencia() {
     crearFilaAudiencia(
       "Encuentra un taller cerca de ti.",
       "Mira talleres de calzado y talabartería en el mapa de Mérida, con calificación, distancia, precio desde y si están abiertos.",
-      crearMockup("Mapa de Mérida", crearVistaMapa(), crearVistaChat(), "Mapa", "Chat"),
+      crearCaptura(
+        "Mapa de Mérida",
+        "mapa-pc",
+        "Vista de Mapa de talleres de MiXanab en escritorio, con talleres en Mérida y sus datos.",
+      ),
       false,
     ),
     crearFilaAudiencia(
       "Pide tu cotización con fotos.",
       "Cuenta qué necesita tu calzado, adjunta fotos y recibe un presupuesto con monto y fecha antes de decidir. Pagas al recoger.",
-      crearMockup("Solicitud y chat", crearVistaChat(), crearVistaMapa(), "Chat", "Mapa"),
+      crearCaptura(
+        "Chat y presupuesto",
+        "chat-presupuesto-pc",
+        "Vista de Chats de MiXanab en escritorio con la conversación y el presupuesto enviado.",
+      ),
       true,
     ),
     crearFilaAudiencia(
       "Sigue tu pedido paso a paso.",
       "Ve en qué fase va tu reparación y recibe una foto en cada cambio.",
-      crearMockup("Seguimiento del pedido", crearVistaFases(), crearVistaChat(), "Etapas", "Chat"),
+      crearCaptura(
+        "Seguimiento del pedido",
+        "seguimiento-pc",
+        "Vista de seguimiento del pedido en escritorio, con las cuatro fases y la fase actual.",
+      ),
       false,
     ),
   ];

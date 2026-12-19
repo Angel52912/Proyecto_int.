@@ -65,9 +65,11 @@ Orden final verificado en una prueba de posiciones relativas: barra → S1 hero 
 - Rutas legales: no existen, así que no hay enlaces a Términos ni Aviso de privacidad.
 - Instalar como app (PWA): fuera de alcance.
 
-## 4. Marcadores de posición
+## 4. Capturas integradas
 
-No hay elementos `<img>` ni marcadores visibles de «Captura pendiente»: `front/assets/intro/` no existe y las filas usan los marcos animados ya construidos en el commit `fbbc5cb` (mapa, chat/presupuesto, etapas y tablero), que son elementos del DOM y no capturas reales. Esto debe avisarse antes de publicar: faltan las tres capturas del Anexo A y su conversión a WebP (800 y 1600 px de ancho, la pequeña ≤ 150 KB), con `<img>` con `width`, `height`, `loading="lazy"`, `decoding="async"` y `alt` descriptivo.
+Las filas de S3 usan capturas reales de la app en vista de escritorio (1440×900), tomadas con el modo simulado local y guardadas como WebP en `front/assets/intro/` (`mapa-pc.webp`, `chat-presupuesto-pc.webp`, `seguimiento-pc.webp`). Se integran con `<img>` con `width`, `height`, `loading="lazy"`, `decoding="async"` y `alt` descriptivo.
+
+Nota: son capturas de la interfaz con datos de ejemplo/simulados (no datos reales de producción). Antes de publicar conviene reemplazarlas por capturas del entorno real si se quiere mostrar contenido real.
 
 ## 5. Excepciones y decisiones
 
@@ -95,6 +97,6 @@ No se hizo comprobación visual: lo siguiente queda pendiente de prueba en panta
 
 - Definir precio o modelo de cobro para talleres antes de publicar cualquier pregunta al respecto.
 - Entregar WhatsApp y correo de contacto, o confirmar que no se publicarán.
-- Entregar las capturas `mapa`, `chat-presupuesto` y `seguimiento` del Anexo A.
+- Revisar si las capturas de escritorio (datos simulados) deben sustituirse por capturas del entorno real antes de publicar.
 - Confirmar que las cifras del informe siguen vigentes.
 - Crear las rutas de Términos y Aviso de privacidad si se quieren enlazar desde el pie.

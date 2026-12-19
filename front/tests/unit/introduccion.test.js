@@ -278,7 +278,16 @@ describe("introducción pública", () => {
     // 3 filas por audiencia y visual en cada una.
     expect(nodo.querySelectorAll("#panel-talleres .intro-audiencia__fila")).toHaveLength(3);
     expect(nodo.querySelectorAll("#panel-clientes .intro-audiencia__fila")).toHaveLength(3);
-    expect(nodo.querySelectorAll(".intro-mockup").length).toBeGreaterThanOrEqual(6);
+    const capturas = [...nodo.querySelectorAll(".intro-captura__imagen")];
+    expect(capturas).toHaveLength(6);
+    for (const img of capturas) {
+      expect(img.getAttribute("loading")).toBe("lazy");
+      expect(img.getAttribute("decoding")).toBe("async");
+      expect(img.getAttribute("width")).toBe("1440");
+      expect(img.getAttribute("height")).toBe("900");
+      expect(img.getAttribute("alt")).not.toBe("");
+      expect(img.getAttribute("src")).toMatch(/^front\/assets\/intro\/.+\.webp$/);
+    }
     expect(texto).toContain("Sal en el mapa, donde la gente ya busca.");
     expect(texto).toContain("Recibe solicitudes con fotos y cotiza desde el celular.");
     expect(texto).toContain("Lleva cada pedido por fases.");
