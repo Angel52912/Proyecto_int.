@@ -1,5 +1,5 @@
 /* eslint-disable no-undef -- se pega en la consola del navegador, no se ejecuta en la app. */
-// Auditoría de la costura decorativa (docs/MIXANAB_AJUSTES_VISUALES_Y_VALIDACIONES.md, fase 4).
+// Auditoría de la costura decorativa: revisa cada trazo visible contra el texto con 16 px de margen.
 // Pega este archivo completo en la consola del navegador en Acceso (#/acceso) e Introducción (#/).
 // No se carga en producción. Revisa cada trazo visible de `.costura` contra el texto en pantalla.
 (function auditarCostura(selector = ".costura", margen = 16) {
