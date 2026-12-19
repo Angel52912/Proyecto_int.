@@ -64,8 +64,29 @@ async function resolverPortadaInicial() {
   }
 }
 
+const ANCLAS_INTRO = new Set(["para-talleres", "para-clientes", "como-funciona", "preguntas"]);
+
+/**
+ * El router usa `#/ruta`; un hash de ancla suelto intentaría pintar una ruta inexistente.
+ * Se guarda el destino y se normaliza a `#/` antes de arrancar para que la introducción
+ * pueda desplazarse al abrirla con `#para-talleres`, `#preguntas`, etc.
+ */
+function normalizarAnclasIntro() {
+  const hash = window.location.hash;
+  if (hash === "" || hash.startsWith("#/")) return;
+  const id = hash.slice(1);
+  if (!ANCLAS_INTRO.has(id)) return;
+  try {
+    sessionStorage.setItem("mixanab:ancla-intro", id);
+  } catch {
+    // Sin sessionStorage se pierde el desplazamiento, pero la página carga igual.
+  }
+  window.history.replaceState(null, "", "#/");
+}
+
 /** @param {HTMLElement} contenedor */
 async function arrancar(contenedor) {
+  normalizarAnclasIntro();
   await resolverPortadaInicial();
   crearRouter({ rutas, contenedor, obtenerSesion: sesionActual }).iniciar();
 }

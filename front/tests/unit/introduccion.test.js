@@ -304,11 +304,15 @@ describe("introducción pública", () => {
     expect(tabs[0].getAttribute("aria-selected")).toBe("true");
     expect(paneles[0].hasAttribute("hidden")).toBe(false);
 
-    // Ancla #para-clientes abre la pestaña correspondiente.
-    window.location.hash = "#para-clientes";
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    // El enlace de la barra abre la pestaña sin pelear con el router por el hash.
+    const anclaClientes = /** @type {HTMLAnchorElement} */ (
+      [...nodo.querySelectorAll(".intro__ancla")].find((a) => a.textContent === "Para clientes")
+    );
+    const clic = new MouseEvent("click", { bubbles: true, cancelable: true });
+    anclaClientes.dispatchEvent(clic);
+    expect(clic.defaultPrevented).toBe(true);
     expect(tabs[1].getAttribute("aria-selected")).toBe("true");
-    window.location.hash = "";
+    expect(paneles[1].hasAttribute("hidden")).toBe(false);
   });
 
   test("las secciones vuelven a animarse al salir y regresar", () => {

@@ -137,16 +137,37 @@ function crearTarjetaPedido() {
   return tarjeta;
 }
 
+/**
+ * Enlace interno de la introducción. El router usa el hash para rutas (`#/...`),
+ * así que estos enlaces no cambian el hash: avisan a la sección y la página se desplaza.
+ * @param {string} id
+ * @param {string} texto
+ * @param {string} clase
+ */
+function enlaceAncla(id, texto, clase) {
+  return crear("a", {
+    clase,
+    attrs: { href: `#${id}` },
+    texto,
+    on: {
+      click: (evento) => {
+        evento.preventDefault();
+        window.dispatchEvent(new CustomEvent("mixanab:ancla", { detail: { id } }));
+      },
+    },
+  });
+}
+
 /** Barra superior fija: marca, anclas de sección y accesos. */
 function crearBarra() {
   return crear("header", { clase: "intro__barra" }, [
     crear("div", { clase: "intro__barra-interior" }, [
       crear("div", { clase: "intro__marca" }, [crearMarca()]),
       crear("nav", { clase: "intro__anclas", attrs: { "aria-label": "Secciones de la página" } }, [
-        crear("a", { clase: "intro__ancla", attrs: { href: "#para-talleres" }, texto: "Para talleres" }),
-        crear("a", { clase: "intro__ancla", attrs: { href: "#para-clientes" }, texto: "Para clientes" }),
-        crear("a", { clase: "intro__ancla", attrs: { href: "#como-funciona" }, texto: "Cómo funciona" }),
-        crear("a", { clase: "intro__ancla", attrs: { href: "#preguntas" }, texto: "Preguntas" }),
+        enlaceAncla("para-talleres", "Para talleres", "intro__ancla"),
+        enlaceAncla("para-clientes", "Para clientes", "intro__ancla"),
+        enlaceAncla("como-funciona", "Cómo funciona", "intro__ancla"),
+        enlaceAncla("preguntas", "Preguntas", "intro__ancla"),
       ]),
       crear(
         "nav",
@@ -504,16 +525,14 @@ function crearAudiencia() {
     });
   });
 
-  // Anchor support: #para-talleres / #para-clientes opens tab.
-  const aplicarHash = () => {
-    const hash = window.location.hash;
-    if (hash === "#para-talleres") { activar(0); document.getElementById("para-talleres")?.scrollIntoView?.({ block: "start" }); }
-    if (hash === "#para-clientes") { activar(1); document.getElementById("para-clientes")?.scrollIntoView?.({ block: "start" }); }
+  // Los enlaces internos avisan con un evento para no pelear con el router por el hash.
+  const aplicarAncla = (/** @type {CustomEvent} */ evento) => {
+    const id = evento.detail?.id;
+    if (id === "para-talleres") activar(0);
+    if (id === "para-clientes") activar(1);
   };
-  window.addEventListener("hashchange", aplicarHash);
-  alSalir(() => window.removeEventListener("hashchange", aplicarHash));
-  // Apply on load (after render).
-  setTimeout(aplicarHash, 0);
+  window.addEventListener("mixanab:ancla", aplicarAncla);
+  alSalir(() => window.removeEventListener("mixanab:ancla", aplicarAncla));
 
   return crear("section", { clase: "intro-seccion intro-audiencia", attrs: { id: "audiencia", "aria-labelledby": "intro-audiencia-titulo" } }, [
     crear("div", { clase: "intro-contenedor" }, [
@@ -624,10 +643,10 @@ function crearCierre() {
         ]),
         crear("nav", { clase: "intro-pie__columna", attrs: { "aria-label": "Producto" } }, [
           crear("h3", { clase: "intro-pie__titulo", texto: "Producto" }),
-          crear("a", { clase: "intro-pie__enlace", attrs: { href: "#para-talleres" }, texto: "Para talleres" }),
-          crear("a", { clase: "intro-pie__enlace", attrs: { href: "#para-clientes" }, texto: "Para clientes" }),
-          crear("a", { clase: "intro-pie__enlace", attrs: { href: "#como-funciona" }, texto: "Cómo funciona" }),
-          crear("a", { clase: "intro-pie__enlace", attrs: { href: "#preguntas" }, texto: "Preguntas" }),
+          enlaceAncla("para-talleres", "Para talleres", "intro-pie__enlace"),
+          enlaceAncla("para-clientes", "Para clientes", "intro-pie__enlace"),
+          enlaceAncla("como-funciona", "Cómo funciona", "intro-pie__enlace"),
+          enlaceAncla("preguntas", "Preguntas", "intro-pie__enlace"),
         ]),
         crear("nav", { clase: "intro-pie__columna", attrs: { "aria-label": "Cuenta y legal" } }, [
           crear("h3", { clase: "intro-pie__titulo", texto: "Cuenta y legal" }),
@@ -699,7 +718,26 @@ export function renderIntroduccion() {
     crearCierre(),
   ]);
 
+  const desplazarAncla = (/** @type {CustomEvent} */ evento) => {
+    const id = evento.detail?.id;
+    if (typeof id === "string") document.getElementById(id)?.scrollIntoView?.({ block: "start" });
+  };
+  window.addEventListener("mixanab:ancla", desplazarAncla);
+  alSalir(() => window.removeEventListener("mixanab:ancla", desplazarAncla));
+
   animarApariciones(pantalla);
   ocultarCarga();
+
+  // Si se abrió la página con `#para-talleres` u otra ancla, el arranque guardó el id y limpió el hash.
+  try {
+    const anclaInicial = sessionStorage.getItem("mixanab:ancla-intro");
+    if (anclaInicial !== null) {
+      sessionStorage.removeItem("mixanab:ancla-intro");
+      setTimeout(() => window.dispatchEvent(new CustomEvent("mixanab:ancla", { detail: { id: anclaInicial } })), 0);
+    }
+  } catch {
+    // Sin acceso a sessionStorage la página sigue funcionando.
+  }
+
   return pantalla;
 }
