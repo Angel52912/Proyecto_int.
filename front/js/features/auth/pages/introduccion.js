@@ -169,30 +169,34 @@ function crearMiniTarjetaHero() {
   ]);
 }
 
-/** Hero: texto persuasivo y tarjeta del pedido. */
+/** Hero: titular centrado y un bloque único con texto, accesos y tarjeta. */
 function crearHero() {
   const titulo = crear("h1", { clase: "intro-hero__titulo", attrs: { id: "intro-titulo" } });
   titulo.append("Que lo encuentren los clientes que hoy ", crear("em", { texto: "pasan de largo." }));
 
   return crear("section", { clase: "intro-hero", attrs: { "aria-labelledby": "intro-titulo" } }, [
-    crear("div", { clase: "intro-hero__texto" }, [
+    crear("div", { clase: "intro-hero__cabecera" }, [
       crear("p", { clase: "intro-hero__eyebrow", texto: "Para talabarteros y talleres de calzado · Mérida" }),
       titulo,
-      crear("p", {
-        clase: "intro-hero__lead",
-        texto: "MiXanab pone su taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesita su celular.",
-      }),
-      crear("div", { clase: "intro-hero__acciones" }, [
-        enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
-        enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--secundario", texto: "Busco un taller" }),
-      ]),
-      crear("p", { clase: "intro-hero__micro", texto: "Entra con tu correo o con tu cuenta de Google." }),
-      crear("p", { clase: "intro-hero__prueba" }, [
-        crear("span", { clase: "intro-hero__prueba-icono", attrs: { "aria-hidden": "true" } }, [icono("check", { tam: 14 })]),
-        crear("span", { texto: "92 % de los clientes prefiere reparar antes que tirar" }),
-      ]),
     ]),
-    crear("div", { clase: "intro-hero__tarjeta" }, [crearTarjetaPedido(), crearMiniTarjetaHero()]),
+    crear("div", { clase: "intro-hero__bloque" }, [
+      crear("div", { clase: "intro-hero__texto" }, [
+        crear("p", {
+          clase: "intro-hero__lead",
+          texto: "MiXanab pone su taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesita su celular.",
+        }),
+        crear("div", { clase: "intro-hero__acciones" }, [
+          enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
+          enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--secundario", texto: "Busco un taller" }),
+        ]),
+        crear("p", { clase: "intro-hero__micro", texto: "Entra con tu correo o con tu cuenta de Google." }),
+        crear("p", { clase: "intro-hero__prueba" }, [
+          crear("span", { clase: "intro-hero__prueba-icono", attrs: { "aria-hidden": "true" } }, [icono("check", { tam: 14 })]),
+          crear("span", { texto: "92 % de los clientes prefiere reparar antes que tirar" }),
+        ]),
+      ]),
+      crear("div", { clase: "intro-hero__tarjeta" }, [crearTarjetaPedido(), crearMiniTarjetaHero()]),
+    ]),
   ]);
 }
 
