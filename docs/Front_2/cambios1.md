@@ -164,7 +164,7 @@ Anclas: `#para-talleres` y `#para-clientes` → S3 (abren la pestaña correspond
 - Cada panel: **3 filas alternadas** (texto | visual, visual | texto, texto | visual) y un botón al final. En móvil: visual arriba, texto abajo, una columna.
 
 **Panel "Para talleres"**
-1. **Sal en el mapa, donde la gente ya busca.** "Tu taller con dirección, horario, fotos, servicios y precio desde. Los clientes de Mérida te encuentran por colonia, por tipo de servicio o porque estás abierto ahora." → visual `mapa`.
+1. **Sal en el mapa, donde la gente ya busca.** "Tu taller con dirección, horario, fotos, servicios y precio desde. Los clientes de Mérida te encuentran por colonia, por tipo de servicio o porque estás disponible ahora." → visual `mapa`.
 2. **Recibe solicitudes con fotos y cotiza desde el celular.** "El cliente cuenta qué le pasó a su calzado y sube fotos. Tú respondes con presupuesto y fecha de entrega, y conversan en el chat de la app." → visual `chat-presupuesto`.
 3. **Lleva cada pedido por fases.** "Inspección, desinfección o pretratamiento, limpieza o reparación, y secado o detallado. Subes una foto en cada cambio de fase y tu cliente ve el avance." → visual `seguimiento`.
 - Botón: **"Registrar mi taller"**.

@@ -446,7 +446,7 @@ function crearAudiencia() {
   const filasTalleres = [
     crearFilaAudiencia(
       "Sal en el mapa, donde la gente ya busca.",
-      "Tu taller con dirección, horario, fotos, servicios y precio desde. Los clientes de Mérida te encuentran por colonia, por tipo de servicio o porque estás abierto ahora.",
+      "Tu taller con dirección, horario, fotos, servicios y precio desde. Los clientes de Mérida te encuentran por colonia, por tipo de servicio o porque estás disponible ahora.",
       crearCaptura(
         "Mapa de talleres",
         "mapa-pc",

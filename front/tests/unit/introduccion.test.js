@@ -289,6 +289,7 @@ describe("introducción pública", () => {
       expect(img.getAttribute("src")).toMatch(/^front\/assets\/intro\/.+\.webp$/);
     }
     expect(texto).toContain("Sal en el mapa, donde la gente ya busca.");
+    expect(texto).toContain("o porque estás disponible ahora.");
     expect(texto).toContain("Recibe solicitudes con fotos y cotiza desde el celular.");
     expect(texto).toContain("Lleva cada pedido por fases.");
     expect(texto).toContain("Encuentra un taller cerca de ti.");
