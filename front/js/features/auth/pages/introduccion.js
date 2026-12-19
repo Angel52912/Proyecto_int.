@@ -1,6 +1,7 @@
 // Introducción pública (landing) para talleres: explica el problema, lo que ofrece MiXanab,
 // un testimonio y los tres pasos. Solo enlaza a la pantalla de acceso existente; no tiene formularios.
 import { USAR_API_SIMULADA } from "../../../../../apis/config.js";
+import { mostrarAvisoFlotante } from "../../../ui/aviso-flotante.js";
 import { alSalir } from "../../../ui/ciclo.js";
 import { ocultarCarga } from "../../../ui/carga.js";
 import { crearCostura } from "../../../ui/costura.js";
@@ -13,6 +14,17 @@ import { destinoPorPerfil, obtenerPerfilActual } from "../guardia.js";
 // Todos los accesos entran al primer paso del flujo: la bienvenida de acceso, que ramifica a entrar o crear cuenta.
 const RUTA_ACCESO = "/acceso";
 const RUTA_CREAR = "/acceso/crear";
+
+/** Etiqueta de cada ancla para el aviso de "ya estás aquí". */
+const ANCLAS = Object.freeze({
+  "para-talleres": "Para talleres",
+  "para-clientes": "Para clientes",
+  "como-funciona": "Cómo funciona",
+  preguntas: "Preguntas",
+});
+
+/** Altura de la barra fija: si la sección ya ocupa ese borde, se considera visible. */
+const TOPE_SECCION = 96;
 
 const FASES = Object.freeze([1, 2, 3, 4].map((numero) => ({ numero, nombre: NOMBRE_FASE[numero] })));
 
@@ -138,8 +150,29 @@ function crearTarjetaPedido() {
 }
 
 /**
+ * ¿Ya está el usuario en la sección destino? Se mira la sección completa, no solo el ancla,
+ * para que avise también cuando se está leyendo el contenido de "Cómo funciona" o "Preguntas".
+ * @param {string} id
+ */
+function yaEstasEn(id) {
+  const objetivo = document.getElementById(id);
+  if (!(objetivo instanceof HTMLElement)) return false;
+  const seccion = objetivo.closest("section") ?? objetivo;
+  const rect = seccion.getBoundingClientRect();
+  if (rect.top > TOPE_SECCION || rect.bottom <= TOPE_SECCION) return false;
+
+  // "Para talleres" y "Para clientes" comparten sección: solo avisa si la pestaña ya es la correcta.
+  if (id === "para-talleres" || id === "para-clientes") {
+    const pestanaActiva = id === "para-talleres" ? "tab-talleres" : "tab-clientes";
+    return document.getElementById(pestanaActiva)?.getAttribute("aria-selected") === "true";
+  }
+  return true;
+}
+
+/**
  * Enlace interno de la introducción. El router usa el hash para rutas (`#/...`),
  * así que estos enlaces no cambian el hash: avisan a la sección y la página se desplaza.
+ * Si ya estás en esa sección, solo se muestra un aviso y no se mueve la página.
  * @param {string} id
  * @param {string} texto
  * @param {string} clase
@@ -152,6 +185,10 @@ function enlaceAncla(id, texto, clase) {
     on: {
       click: (evento) => {
         evento.preventDefault();
+        if (yaEstasEn(id)) {
+          mostrarAvisoFlotante(`Ya estás en ${ANCLAS[id] ?? "esta sección"}.`, { tono: "info", duracion: 2500 });
+          return;
+        }
         window.dispatchEvent(new CustomEvent("mixanab:ancla", { detail: { id } }));
       },
     },

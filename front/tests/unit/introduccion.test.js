@@ -315,6 +315,42 @@ describe("introducción pública", () => {
     expect(paneles[1].hasAttribute("hidden")).toBe(false);
   });
 
+  test("avisa al intentar ir a la sección en la que ya estás", () => {
+    const nodo = pantalla();
+    document.body.append(nodo);
+    const rectOriginal = Element.prototype.getBoundingClientRect;
+    // Todas las secciones "visibles": el aviso debe depender de la pestaña activa en "Una app, dos lados".
+    Element.prototype.getBoundingClientRect = () => ({
+      top: 0, bottom: 800, left: 0, right: 400, width: 400, height: 800, x: 0, y: 0, toJSON: () => ({}),
+    });
+
+    try {
+      const ancla = (/** @type {string} */ texto) => /** @type {HTMLAnchorElement} */ (
+        [...nodo.querySelectorAll(".intro__ancla")].find((enlace) => enlace.textContent === texto)
+      );
+
+      // La pestaña de talleres ya está activa: avisa y no cambia de pestaña.
+      ancla("Para talleres").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      expect(document.querySelector(".avisos-flotantes")?.textContent).toContain("Ya estás en Para talleres.");
+      expect(nodo.querySelector("#tab-talleres")?.getAttribute("aria-selected")).toBe("true");
+
+      // Con la pestaña de clientes activa, el aviso nombra esa pestaña.
+      nodo.querySelector("#tab-clientes")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      document.querySelector(".avisos-flotantes")?.replaceChildren();
+      ancla("Para clientes").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      expect(document.querySelector(".avisos-flotantes")?.textContent).toContain("Ya estás en Para clientes.");
+
+      // Cómo funciona y Preguntas también avisan cuando su sección es la que ocupa la vista.
+      document.querySelector(".avisos-flotantes")?.replaceChildren();
+      ancla("Cómo funciona").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      expect(document.querySelector(".avisos-flotantes")?.textContent).toContain("Ya estás en Cómo funciona.");
+    } finally {
+      Element.prototype.getBoundingClientRect = rectOriginal;
+      document.querySelector(".avisos-flotantes")?.remove();
+      nodo.remove();
+    }
+  });
+
   test("las secciones vuelven a animarse al salir y regresar", () => {
     const teniaObservador = "IntersectionObserver" in window;
     const original = window.IntersectionObserver;
