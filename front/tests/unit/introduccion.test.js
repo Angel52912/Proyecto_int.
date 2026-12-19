@@ -334,15 +334,15 @@ describe("introducción pública", () => {
       expect(document.querySelector(".avisos-flotantes")?.textContent).toContain("Ya estás en Para talleres.");
       expect(nodo.querySelector("#tab-talleres")?.getAttribute("aria-selected")).toBe("true");
 
-      // Con la pestaña de clientes activa, el aviso nombra esa pestaña.
+      // Con la pestaña de clientes activa, el aviso nombra esa pestaña y reemplaza al anterior.
       nodo.querySelector("#tab-clientes")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-      document.querySelector(".avisos-flotantes")?.replaceChildren();
       ancla("Para clientes").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      expect(document.querySelectorAll(".aviso-flotante")).toHaveLength(1);
       expect(document.querySelector(".avisos-flotantes")?.textContent).toContain("Ya estás en Para clientes.");
 
-      // Cómo funciona y Preguntas también avisan cuando su sección es la que ocupa la vista.
-      document.querySelector(".avisos-flotantes")?.replaceChildren();
+      // Cómo funciona también avisa y deja un solo aviso a la vista.
       ancla("Cómo funciona").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      expect(document.querySelectorAll(".aviso-flotante")).toHaveLength(1);
       expect(document.querySelector(".avisos-flotantes")?.textContent).toContain("Ya estás en Cómo funciona.");
     } finally {
       Element.prototype.getBoundingClientRect = rectOriginal;

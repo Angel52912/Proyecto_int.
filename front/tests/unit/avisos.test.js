@@ -28,11 +28,21 @@ describe("avisos flotantes", () => {
     expect(region?.children).toHaveLength(0);
   });
 
-  test("varios avisos comparten la misma región", () => {
-    mostrarAvisoFlotante("Uno");
-    mostrarAvisoFlotante("Dos", { tono: "error" });
+  test("solo hay un aviso: uno nuevo reemplaza al anterior de inmediato", () => {
+    jest.useFakeTimers();
+    const primero = mostrarAvisoFlotante("Uno");
+    jest.advanceTimersByTime(DURACION_AVISO - 100);
+    const segundo = mostrarAvisoFlotante("Dos", { tono: "error" });
+
     expect(document.querySelectorAll(".avisos-flotantes")).toHaveLength(1);
-    expect(document.querySelectorAll(".aviso-flotante")).toHaveLength(2);
+    expect(document.querySelectorAll(".aviso-flotante")).toHaveLength(1);
+    expect(document.querySelector(".aviso-flotante")).toBe(segundo);
+    expect(primero.isConnected).toBe(false);
+
+    // El temporizador del aviso reemplazado no debe borrar al nuevo.
+    jest.advanceTimersByTime(300);
+    expect(document.querySelector(".aviso-flotante")).toBe(segundo);
+    expect(segundo.textContent).toContain("Dos");
   });
 });
 
