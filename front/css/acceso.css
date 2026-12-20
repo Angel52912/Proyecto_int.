@@ -298,6 +298,7 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
+  margin-bottom: var(--espacio-4);
 }
 
 .acceso--bienvenida .acceso__opcion-correo svg {
@@ -382,6 +383,11 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
   color: var(--err);
   font-size: 13px;
   line-height: 1.4;
+}
+
+.acceso--bienvenida .msg:empty {
+  min-height: 0;
+  margin: 0;
 }
 
 .acceso--bienvenida .msg.ok {
