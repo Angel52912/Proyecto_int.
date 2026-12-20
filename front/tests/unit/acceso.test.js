@@ -6,7 +6,7 @@ import { destinoPorPerfil, soloPara } from "../../js/features/auth/guardia.js";
 import { crearPasosRegistro, renderBienvenida } from "../../js/features/auth/pages/bienvenida.js";
 import { formatoCuenta, repartirCodigo } from "../../js/features/auth/pages/codigo.js";
 import { validarDatosPerfil } from "../../js/features/auth/pages/completar-perfil.js";
-import { renderCorreo, validarFormularioAcceso } from "../../js/features/auth/pages/correo.js";
+import { renderCorreo, renderCrearOpciones, validarFormularioAcceso } from "../../js/features/auth/pages/correo.js";
 import { renderCodigo } from "../../js/features/auth/pages/codigo-pantalla.js";
 import { renderRol } from "../../js/features/auth/pages/rol.js";
 import { fijarSesionSimulada, reiniciarSimulacion } from "../../../apis/api-mixanab/requests/simulacion.js";
@@ -84,9 +84,12 @@ describe("formulario de correo", () => {
   });
 
   test("el registro permite crear la cuenta con Google", () => {
+    const opciones = /** @type {HTMLElement} */ (renderCrearOpciones()());
+    expect(opciones.querySelector(".acceso__google")).not.toBeNull();
+    expect(opciones.querySelector("#acceso-google-msg")?.getAttribute("role")).toBe("status");
+    // El formulario de correo de creación no duplica el botón de Google.
     const crear = /** @type {HTMLElement} */ (renderCorreo("crear")());
-    expect(crear.querySelector(".acceso__google")).not.toBeNull();
-    expect(crear.querySelector("#acceso-google-msg")?.getAttribute("role")).toBe("status");
+    expect(crear.querySelector(".acceso__google")).toBeNull();
     // En el acceso normal el botón de Google vive en la bienvenida, no se duplica.
     const entrar = /** @type {HTMLElement} */ (renderCorreo("entrar")());
     expect(entrar.querySelector(".acceso__google")).toBeNull();
@@ -159,7 +162,8 @@ describe("código de verificación", () => {
       expect(pantalla.querySelector(".acceso__grano")).not.toBeNull();
       expect(pantalla.querySelector(".ticket > .acceso__formulario")).not.toBeNull();
     }
-    expect(crear.querySelector(".acceso__volver")?.getAttribute("href")).toBe("#/acceso");
+    // El formulario de correo vuelve al selector de opciones de creación.
+    expect(crear.querySelector(".acceso__volver")?.getAttribute("href")).toBe("#/acceso/crear");
     // Al salir de la pantalla se limpia la cuenta regresiva del reenvío.
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
