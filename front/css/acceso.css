@@ -294,6 +294,22 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
   flex: none;
 }
 
+.acceso--bienvenida .acceso__opcion-correo {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.acceso--bienvenida .acceso__opcion-correo svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.acceso__bloque-correo[hidden] {
+  display: none !important;
+}
+
 .acceso--bienvenida .or {
   display: flex;
   align-items: center;
