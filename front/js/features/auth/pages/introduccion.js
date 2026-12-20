@@ -43,7 +43,7 @@ const ESTADISTICAS = Object.freeze([
   },
   {
     cifra: "45 %",
-    texto: "es lo que han caído hasta los ingresos netos de talleres tradicionales en la última década.",
+    texto: "de caída en los ingresos netos de los talleres tradicionales en la última década.",
   },
 ]);
 
@@ -56,7 +56,7 @@ const PASOS = Object.freeze([
   {
     numero: 2,
     titulo: "Arma tu taller",
-    detalle: "Nombre, fotos, horario y precio desde.",
+    detalle: "Nombre, fotos, horario y precio inicial.",
   },
   {
     numero: 3,
@@ -241,16 +241,16 @@ function crearHero() {
       crear("div", { clase: "intro-hero__texto" }, [
         crear("p", {
           clase: "intro-hero__lead",
-          texto: "MiXanab pone su taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesita su celular.",
+          texto: "MiXanab pone tu taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesitas tu celular.",
         }),
         crear("div", { clase: "intro-hero__acciones" }, [
           enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--principal", texto: "Registrar mi taller" }),
           enlace(RUTA_CREAR, { clase: "intro-boton intro-boton--secundario", texto: "Busco un taller" }),
         ]),
-        crear("p", { clase: "intro-hero__micro", texto: "Entra con tu correo o con tu cuenta de Google." }),
+        crear("p", { clase: "intro-hero__micro", texto: "Crea tu cuenta con correo o con Google." }),
         crear("p", { clase: "intro-hero__prueba" }, [
           crear("span", { clase: "intro-hero__prueba-icono", attrs: { "aria-hidden": "true" } }, [icono("check", { tam: 14 })]),
-          crear("span", { texto: "92 % de los clientes prefiere reparar antes que tirar" }),
+          crear("span", { texto: "El 92 % de los clientes prefiere reparar antes que tirar" }),
         ]),
       ]),
       crear("div", { clase: "intro-hero__tarjeta" }, [crearTarjetaPedido(), crearMiniTarjetaHero()]),
@@ -342,7 +342,7 @@ function crearComoTrabajar() {
     { clase: "intro-seccion", attrs: { id: "como-funciona", "aria-labelledby": "intro-pasos-titulo" } },
     [
       crear("div", { clase: "intro-contenedor" }, [
-        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-pasos-titulo" }, texto: "Tres pasos y tu taller ya está visible" }),
+        crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-pasos-titulo" }, texto: "Tres pasos para poner tu taller en el mapa" }),
         crear(
           "ol",
           { clase: "intro-pasos" },
@@ -445,8 +445,8 @@ function crearAudiencia() {
 
   const filasTalleres = [
     crearFilaAudiencia(
-      "Sal en el mapa, donde la gente ya busca.",
-      "Tu taller con dirección, horario, fotos, servicios y precio desde. Los clientes de Mérida te encuentran por colonia, por tipo de servicio o porque estás disponible ahora.",
+      "Aparece en el mapa, donde la gente ya busca.",
+      "Tu taller con dirección, horario, fotos, servicios y precio inicial. Los clientes de Mérida te encuentran por colonia, por tipo de servicio o porque estás disponible ahora.",
       crearCaptura(
         "Mapa de talleres",
         "mapa-pc",
@@ -456,7 +456,7 @@ function crearAudiencia() {
     ),
     crearFilaAudiencia(
       "Recibe solicitudes con fotos y cotiza desde el celular.",
-      "El cliente cuenta qué le pasó a su calzado y sube fotos. Tú respondes con presupuesto y fecha de entrega, y conversan en el chat de la app.",
+      "El cliente cuenta qué le pasó a su calzado y sube fotos. Tú respondes con presupuesto y fecha de entrega, y conversas con el cliente en el chat de la app.",
       crearCaptura(
         "Chat y presupuesto",
         "chat-presupuesto-pc",
@@ -466,7 +466,7 @@ function crearAudiencia() {
     ),
     crearFilaAudiencia(
       "Lleva cada pedido por fases.",
-      "Inspección, desinfección o pretratamiento, limpieza o reparación, y secado o detallado. Subes una foto en cada cambio de fase y tu cliente ve el avance.",
+      "Inspección, desinfección / pretratamiento, limpieza / reparación y secado / detallado. Subes una foto en cada cambio de fase y tu cliente ve el avance.",
       crearCaptura(
         "Seguimiento por fases",
         "seguimiento-pc",
@@ -479,7 +479,7 @@ function crearAudiencia() {
   const filasClientes = [
     crearFilaAudiencia(
       "Encuentra un taller cerca de ti.",
-      "Mira talleres de calzado y talabartería en el mapa de Mérida, con calificación, distancia, precio desde y si están abiertos.",
+      "Mira talleres de calzado y talabartería en el mapa de Mérida, con calificación, distancia, precio inicial y si están disponibles.",
       crearCaptura(
         "Mapa de Mérida",
         "mapa-pc",
@@ -489,7 +489,7 @@ function crearAudiencia() {
     ),
     crearFilaAudiencia(
       "Pide tu cotización con fotos.",
-      "Cuenta qué necesita tu calzado, adjunta fotos y recibe un presupuesto con monto y fecha antes de decidir. Pagas al recoger.",
+      "Describe qué le pasó a tu calzado, adjunta fotos y recibe un presupuesto con monto y fecha de entrega. Pagas al recoger.",
       crearCaptura(
         "Chat y presupuesto",
         "chat-presupuesto-pc",
@@ -499,7 +499,7 @@ function crearAudiencia() {
     ),
     crearFilaAudiencia(
       "Sigue tu pedido paso a paso.",
-      "Ve en qué fase va tu reparación y recibe una foto en cada cambio.",
+      "Consulta en qué fase está tu reparación y recibe una foto en cada cambio.",
       crearCaptura(
         "Seguimiento del pedido",
         "seguimiento-pc",
@@ -573,7 +573,7 @@ function crearAudiencia() {
 
   return crear("section", { clase: "intro-seccion intro-audiencia", attrs: { id: "audiencia", "aria-labelledby": "intro-audiencia-titulo" } }, [
     crear("div", { clase: "intro-contenedor" }, [
-      crear("p", { clase: "intro-hero__eyebrow intro-revelar", texto: "Cómo funciona" }),
+      crear("p", { clase: "intro-hero__eyebrow intro-revelar", texto: "Dos formas de usarla" }),
       crear("h2", { clase: "intro-seccion__titulo intro-revelar", attrs: { id: "intro-audiencia-titulo" }, texto: "Una app, dos lados" }),
       crear("p", { clase: "intro-muestra__lead intro-revelar", texto: "Talleres y clientes en el mismo lugar." }),
       crear("span", { attrs: { id: "para-talleres" }, clase: "intro-audiencia__ancla" }),
@@ -588,7 +588,7 @@ function crearAudiencia() {
 const CAPACIDADES = Object.freeze([
   "Perfil del taller",
   "Mapa de Mérida",
-  "Catálogo con precios base",
+  "Catálogo con precios iniciales",
   "Solicitudes con fotos",
   "Presupuestos con fecha",
   "Chat directo",
@@ -616,14 +616,14 @@ function crearChips() {
 const PREGUNTAS = Object.freeze([
   {
     pregunta: "¿Necesito saber de tecnología?",
-    respuesta: "No. MiXanab está hecho para celulares sencillos y poco internet. Si ya usas WhatsApp, puedes usar MiXanab.",
+    respuesta: "No. MiXanab funciona en celulares sencillos y con poca conexión. Si ya usas WhatsApp, puedes usar MiXanab.",
   },
   {
     pregunta: "¿Funciona en mi celular?",
     respuesta: "Sí. Es una app web que se adapta al celular y a la computadora, y no necesitas descargarla de una tienda.",
   },
   {
-    pregunta: "¿Cómo me pagan?",
+    pregunta: "¿Cómo se paga el servicio?",
     respuesta: "El cliente paga al recoger su pedido, directamente en el taller.",
   },
   {
@@ -636,7 +636,7 @@ const PREGUNTAS = Object.freeze([
   },
   {
     pregunta: "¿Puedo cambiar de rol después?",
-    respuesta: "Al crear tu cuenta eliges si eres cliente o artesano, y ese rol no se puede cambiar después.",
+    respuesta: "El rol se define al crear la cuenta y no se puede cambiar después.",
   },
 ]);
 
@@ -685,8 +685,8 @@ function crearCierre() {
           enlaceAncla("como-funciona", "Cómo funciona", "intro-pie__enlace"),
           enlaceAncla("preguntas", "Preguntas", "intro-pie__enlace"),
         ]),
-        crear("nav", { clase: "intro-pie__columna", attrs: { "aria-label": "Cuenta y legal" } }, [
-          crear("h3", { clase: "intro-pie__titulo", texto: "Cuenta y legal" }),
+        crear("nav", { clase: "intro-pie__columna", attrs: { "aria-label": "Cuenta" } }, [
+          crear("h3", { clase: "intro-pie__titulo", texto: "Cuenta" }),
           enlace(RUTA_CREAR, { clase: "intro-pie__enlace", texto: "Crear cuenta" }),
         ]),
       ]),

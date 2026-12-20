@@ -44,7 +44,7 @@ describe("introducción pública", () => {
     expect(titulo.textContent).toBe("Que lo encuentren los clientes que hoy pasan de largo.");
     expect(titulo.querySelector("em")?.textContent).toBe("pasan de largo.");
     expect(nodo.textContent).toContain("Para talabarteros y talleres de calzado · Mérida");
-    expect(nodo.textContent).toContain("MiXanab pone su taller en el mapa");
+    expect(nodo.textContent).toContain("MiXanab pone tu taller en el mapa");
 
     const registrar = [...nodo.querySelectorAll("a")].filter((enlace) => enlace.textContent === "Registrar mi taller");
     expect(registrar.length).toBeGreaterThanOrEqual(1);
@@ -54,8 +54,8 @@ describe("introducción pública", () => {
     expect(buscar.length).toBeGreaterThanOrEqual(1);
     for (const enlace of buscar) expect(enlace.getAttribute("href")).toBe("#/acceso/crear");
 
-    expect(nodo.textContent).toContain("Entra con tu correo o con tu cuenta de Google.");
-    expect(nodo.textContent).toContain("92 % de los clientes prefiere reparar antes que tirar");
+    expect(nodo.textContent).toContain("Crea tu cuenta con correo o con Google.");
+    expect(nodo.textContent).toContain("El 92 % de los clientes prefiere reparar antes que tirar");
 
     // Cada llamada de acceso lleva a su pantalla; las anclas internas apuntan a secciones de la misma página.
     expect([...nodo.querySelectorAll("a")].every((enlace) => {
@@ -117,21 +117,21 @@ describe("introducción pública", () => {
     expect(texto).toContain("«Si usted estuviera en internet, tendría fila de gente aquí afuera.»");
     expect(texto).toContain("Lo que le dicen los clientes jóvenes a un reparador que entrevistamos.");
 
-    expect(texto).toContain("Tres pasos y tu taller ya está visible");
+    expect(texto).toContain("Tres pasos para poner tu taller en el mapa");
     expect([...nodo.querySelectorAll(".intro-paso__titulo")].map((elemento) => elemento.textContent)).toEqual([
       "Crea tu cuenta",
       "Arma tu taller",
       "Recibe y entrega",
     ]);
     expect(texto).toContain('Elige "Soy artesano" y verifica tu correo.');
-    expect(texto).toContain("Nombre, fotos, horario y precio desde.");
+    expect(texto).toContain("Nombre, fotos, horario y precio inicial.");
     expect(texto).toContain("Atiende solicitudes por fases. El cliente paga al recoger.");
     expect([...nodo.querySelectorAll(".intro-pasos__cta a")].map((elemento) => elemento.textContent)).toEqual(["Registrar mi taller"]);
 
     expect(texto).toContain("Tu oficio tiene clientes. Ayúdalos a encontrarte.");
     expect(texto).toContain("No lo tires, restáuralo.");
     expect(nodo.querySelector(".intro-hero__lead")?.textContent).toBe(
-      "MiXanab pone su taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesita su celular.",
+      "MiXanab pone tu taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesitas tu celular.",
     );
   });
 
@@ -170,7 +170,7 @@ describe("introducción pública", () => {
     expect(items.map((item) => item.querySelector("summary")?.textContent?.trim())).toEqual([
       "¿Necesito saber de tecnología?",
       "¿Funciona en mi celular?",
-      "¿Cómo me pagan?",
+      "¿Cómo se paga el servicio?",
       "¿Cómo sé si un taller es de confianza?",
       "¿Funciona fuera de Mérida?",
       "¿Puedo cambiar de rol después?",
@@ -182,12 +182,12 @@ describe("introducción pública", () => {
     }
 
     const texto = nodo.textContent ?? "";
-    expect(texto).toContain("No. MiXanab está hecho para celulares sencillos y poco internet. Si ya usas WhatsApp, puedes usar MiXanab.");
+    expect(texto).toContain("No. MiXanab funciona en celulares sencillos y con poca conexión. Si ya usas WhatsApp, puedes usar MiXanab.");
     expect(texto).toContain("Sí. Es una app web que se adapta al celular y a la computadora, y no necesitas descargarla de una tienda.");
     expect(texto).toContain("El cliente paga al recoger su pedido, directamente en el taller.");
     expect(texto).toContain("Cada taller muestra calificación, fotos y servicios, y puedes seguir tu pedido por fases, con una foto en cada cambio.");
     expect(texto).toContain("Por ahora MiXanab opera en Mérida, Yucatán.");
-    expect(texto).toContain("Al crear tu cuenta eliges si eres cliente o artesano, y ese rol no se puede cambiar después.");
+    expect(texto).toContain("El rol se define al crear la cuenta y no se puede cambiar después.");
     expect(texto).not.toContain("¿Cuánto cuesta?");
   });
 
@@ -207,7 +207,7 @@ describe("introducción pública", () => {
     expect(pie.textContent).toContain("No lo tires, restáuralo.");
     expect([...pie.querySelectorAll(".intro-pie__columna")].map((columna) => columna.querySelector("h3")?.textContent)).toEqual([
       "Producto",
-      "Cuenta y legal",
+      "Cuenta",
     ]);
     const columnas = [...pie.querySelectorAll(".intro-pie__columna")];
     expect([...columnas[0].querySelectorAll("a")].map((enlace) => enlace.textContent)).toEqual([
@@ -237,7 +237,7 @@ describe("introducción pública", () => {
     expect(chips.map((chip) => chip.textContent)).toEqual([
       "Perfil del taller",
       "Mapa de Mérida",
-      "Catálogo con precios base",
+      "Catálogo con precios iniciales",
       "Solicitudes con fotos",
       "Presupuestos con fecha",
       "Chat directo",
@@ -288,7 +288,7 @@ describe("introducción pública", () => {
       expect(img.getAttribute("alt")).not.toBe("");
       expect(img.getAttribute("src")).toMatch(/^front\/assets\/intro\/.+\.webp$/);
     }
-    expect(texto).toContain("Sal en el mapa, donde la gente ya busca.");
+    expect(texto).toContain("Aparece en el mapa, donde la gente ya busca.");
     expect(texto).toContain("o porque estás disponible ahora.");
     expect(texto).toContain("Recibe solicitudes con fotos y cotiza desde el celular.");
     expect(texto).toContain("Lleva cada pedido por fases.");

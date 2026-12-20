@@ -42,7 +42,7 @@ Archivos de código modificados: `front/js/features/auth/pages/introduccion.js`,
 - Hero: botón secundario, microtexto de 13 px, píldora con palomita y mini tarjeta solo desde 720 px (`aria-hidden`, sin animación propia).
 - Cifras: tarjetas planas con borde de 1 px, sin sombra; textos y fuente según S2.
 - Pasos y cierre: redactados en «tú» con los textos exactos de S7 y S9; el testimonio conserva «usted» porque S6 lo transcribe así.
-- Pie: de una línea a tres columnas, con «Cuenta y legal» sin enlaces legales (no existen).
+- Pie: de una línea a tres columnas, con «Cuenta» (sin enlaces legales porque no existen).
 - `docs/auditar-costura.js`: ya existía y usaba `.costura`; se añadió `summary` a la lista de textos para cubrir la FAQ.
 
 ### Movido

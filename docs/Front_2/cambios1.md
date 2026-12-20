@@ -126,10 +126,10 @@ Anclas: `#para-talleres` y `#para-clientes` → S3 (abren la pestaña correspond
 - Enlace activo según la sección visible (opcional; si se hace, con `aria-current="true"`).
 
 ### S1 Hero
-- Eyebrow, titular y texto: **sin cambios**.
+- Eyebrow y titular: **sin cambios**. Texto: "MiXanab pone tu taller en el mapa, recibe solicitudes con fotografías del daño y acompaña cada pedido, fase a fase. Solo necesitas tu celular." (trato de tú, coherente con el resto de la página).
 - Botones: principal **"Registrar mi taller"** (va a Crear cuenta con rol artesano si el flujo ya lo permite) y secundario **"Busco un taller"** (Crear cuenta, rol cliente). Lado a lado desde 400 px; apilados por debajo.
-- Microtexto bajo los botones: **"Entra con tu correo o con tu cuenta de Google."** (13 px, atenuado).
-- Píldora de prueba social: ícono de palomita + **"92 % de los clientes prefiere reparar antes que tirar"**. Sin avatares ni cifras de usuarios.
+- Microtexto bajo los botones: **"Crea tu cuenta con correo o con Google."** (13 px, atenuado).
+- Píldora de prueba social: ícono de palomita + **"El 92 % de los clientes prefiere reparar antes que tirar"**. Sin avatares ni cifras de usuarios.
 - Visual (derecha): tarjeta #6914 **tal cual**. Mini tarjeta decorativa estática, solo ≥ 720 px, `aria-hidden="true"`, ligeramente encimada en la esquina inferior izquierda de la tarjeta principal, con texto: `Nueva solicitud` / `Botas de cuero · 3 fotos` / `Responder`. Sin animación propia ni cifras.
 - En móvil: texto, botones y píldora primero; la tarjeta debajo.
 
@@ -139,13 +139,13 @@ Anclas: `#para-talleres` y `#para-clientes` → S3 (abren la pestaña correspond
   - **80 %** de los jóvenes busca primero en internet cuando algo se les rompe.
   - **70 %** se rinde y compra nuevo si no encuentra un taller cerca.
   - **92 %** prefiere reparar antes que tirar. La demanda ya existe.
-  - **45 %** es lo que han caído hasta los ingresos netos de talleres tradicionales en la última década.
+  - **45 %** de caída en los ingresos netos de los talleres tradicionales en la última década.
 - Rejilla: 4 columnas ≥ 1021 px; 2 × 2 por debajo.
 - Línea de fuente (12–13 px): "Fuente: investigación del equipo MiXanab en Mérida; el 65 % de los comercios de servicios no usa herramientas digitales (ENDUTIH)."
 - Estilo: tarjetas planas con borde de 1 px (no sombra). **Sin costura** dentro de estas tarjetas (la costura queda como decoración de fondo en otra parte).
 
 ### S3 Una app, dos lados
-- Eyebrow: "Cómo funciona". `h2`: **"Una app, dos lados"**. Texto: "Talleres y clientes en el mismo lugar."
+- Eyebrow: "Dos formas de usarla". `h2`: **"Una app, dos lados"**. Texto: "Talleres y clientes en el mismo lugar."
 - Control de pestañas (segmentado) con **"Para talleres"** (activa por defecto) y **"Para clientes"**.
 - **Mejora progresiva:** sin JavaScript, se muestran **ambos paneles apilados** (cada uno con su título). Con JavaScript se activan las pestañas.
 - Marcado de referencia:
@@ -164,15 +164,15 @@ Anclas: `#para-talleres` y `#para-clientes` → S3 (abren la pestaña correspond
 - Cada panel: **3 filas alternadas** (texto | visual, visual | texto, texto | visual) y un botón al final. En móvil: visual arriba, texto abajo, una columna.
 
 **Panel "Para talleres"**
-1. **Sal en el mapa, donde la gente ya busca.** "Tu taller con dirección, horario, fotos, servicios y precio desde. Los clientes de Mérida te encuentran por colonia, por tipo de servicio o porque estás disponible ahora." → visual `mapa`.
-2. **Recibe solicitudes con fotos y cotiza desde el celular.** "El cliente cuenta qué le pasó a su calzado y sube fotos. Tú respondes con presupuesto y fecha de entrega, y conversan en el chat de la app." → visual `chat-presupuesto`.
-3. **Lleva cada pedido por fases.** "Inspección, desinfección o pretratamiento, limpieza o reparación, y secado o detallado. Subes una foto en cada cambio de fase y tu cliente ve el avance." → visual `seguimiento`.
+1. **Aparece en el mapa, donde la gente ya busca.** "Tu taller con dirección, horario, fotos, servicios y precio inicial. Los clientes de Mérida te encuentran por colonia, por tipo de servicio o porque estás disponible ahora." → visual `mapa`.
+2. **Recibe solicitudes con fotos y cotiza desde el celular.** "El cliente cuenta qué le pasó a su calzado y sube fotos. Tú respondes con presupuesto y fecha de entrega, y conversas con el cliente en el chat de la app." → visual `chat-presupuesto`.
+3. **Lleva cada pedido por fases.** "Inspección, desinfección / pretratamiento, limpieza / reparación y secado / detallado. Subes una foto en cada cambio de fase y tu cliente ve el avance." → visual `seguimiento`.
 - Botón: **"Registrar mi taller"**.
 
 **Panel "Para clientes"**
-1. **Encuentra un taller cerca de ti.** "Mira talleres de calzado y talabartería en el mapa de Mérida, con calificación, distancia, precio desde y si están abiertos." → visual `mapa`.
-2. **Pide tu cotización con fotos.** "Cuenta qué necesita tu calzado, adjunta fotos y recibe un presupuesto con monto y fecha antes de decidir. Pagas al recoger." → visual `chat-presupuesto`.
-3. **Sigue tu pedido paso a paso.** "Ve en qué fase va tu reparación y recibe una foto en cada cambio." → visual `seguimiento`.
+1. **Encuentra un taller cerca de ti.** "Mira talleres de calzado y talabartería en el mapa de Mérida, con calificación, distancia, precio inicial y si están disponibles." → visual `mapa`.
+2. **Pide tu cotización con fotos.** "Describe qué le pasó a tu calzado, adjunta fotos y recibe un presupuesto con monto y fecha de entrega. Pagas al recoger." → visual `chat-presupuesto`.
+3. **Sigue tu pedido paso a paso.** "Consulta en qué fase está tu reparación y recibe una foto en cada cambio." → visual `seguimiento`.
 - Botón: **"Buscar un taller"**.
 
 **Visuales**
@@ -183,7 +183,7 @@ Anclas: `#para-talleres` y `#para-clientes` → S3 (abren la pestaña correspond
 
 ### S4 Todo en un solo lugar
 - `h2`: **"Todo en un solo lugar"**. Lista (`<ul>`) de chips **no interactivos**, centrados, que envuelven en varias líneas:
-  Perfil del taller · Mapa de Mérida · Catálogo con precios base · Solicitudes con fotos · Presupuestos con fecha · Chat directo · Seguimiento por fases · Avisos · Calificaciones · Pago al recoger · Tema claro y oscuro · Funciona en tu celular
+  Perfil del taller · Mapa de Mérida · Catálogo con precios iniciales · Solicitudes con fotos · Presupuestos con fecha · Chat directo · Seguimiento por fases · Avisos · Calificaciones · Pago al recoger · Tema claro y oscuro · Funciona en tu celular
 - **No agregues** chips de funciones que no existan (por ejemplo WhatsApp) hasta que se confirme (sección 7).
 - Chip: borde de 1 px, relleno suave, texto 14 px, alto 36–40 px.
 
@@ -197,20 +197,20 @@ Anclas: `#para-talleres` y `#para-clientes` → S3 (abren la pestaña correspond
 - **Solo este testimonio.** No agregues otros ni nombres.
 
 ### S7 Cómo empiezas
-- `id="como-funciona"`. `h2`: "Tres pasos y tu taller ya está visible".
-- 1 **Crea tu cuenta**: Elige "Soy artesano" y verifica tu correo. · 2 **Arma tu taller**: Nombre, fotos, horario y precio desde. · 3 **Recibe y entrega**: Atiende solicitudes por fases. El cliente paga al recoger.
+- `id="como-funciona"`. `h2`: "Tres pasos para poner tu taller en el mapa".
+- 1 **Crea tu cuenta**: Elige "Soy artesano" y verifica tu correo. · 2 **Arma tu taller**: Nombre, fotos, horario y precio inicial. · 3 **Recibe y entrega**: Atiende solicitudes por fases. El cliente paga al recoger.
 - Botón debajo: **"Registrar mi taller"**.
 
 ### S8 Preguntas frecuentes
 - `id="preguntas"`. `h2`: **"Preguntas frecuentes"**.
 - Acordeón con `<details>` y `<summary>` nativos (sin librerías). `summary` con alto mínimo de 44 px, marcador propio con chevron que gira al abrir, foco visible. Intenta agrupar con `name="faq"` para que solo una esté abierta; si el navegador no lo soporta, no pasa nada.
 - Preguntas y respuestas (publicar **solo estas**; el resto va a la sección 7):
-  1. **¿Necesito saber de tecnología?** No. MiXanab está hecho para celulares sencillos y poco internet. Si ya usas WhatsApp, puedes usar MiXanab.
+  1. **¿Necesito saber de tecnología?** No. MiXanab funciona en celulares sencillos y con poca conexión. Si ya usas WhatsApp, puedes usar MiXanab.
   2. **¿Funciona en mi celular?** Sí. Es una app web que se adapta al celular y a la computadora, y no necesitas descargarla de una tienda.
-  3. **¿Cómo me pagan?** El cliente paga al recoger su pedido, directamente en el taller.
+  3. **¿Cómo se paga el servicio?** El cliente paga al recoger su pedido, directamente en el taller.
   4. **¿Cómo sé si un taller es de confianza?** Cada taller muestra calificación, fotos y servicios, y puedes seguir tu pedido por fases, con una foto en cada cambio.
   5. **¿Funciona fuera de Mérida?** Por ahora MiXanab opera en Mérida, Yucatán.
-  6. **¿Puedo cambiar de rol después?** Al crear tu cuenta eliges si eres cliente o artesano, y ese rol no se puede cambiar después.
+  6. **¿Puedo cambiar de rol después?** El rol se define al crear la cuenta y no se puede cambiar después.
 - **No publiques** "¿Cuánto cuesta?" hasta que el equipo dé la respuesta (sección 7).
 
 ### S9 Cierre
@@ -220,7 +220,7 @@ Anclas: `#para-talleres` y `#para-clientes` → S3 (abren la pestaña correspond
 - Contacto: línea "¿Dudas? Escríbenos." con WhatsApp y correo **solo si el equipo entrega los datos**. Si no, omite la línea completa.
 
 ### S10 Pie
-- Columna 1: logotipo y "No lo tires, restáuralo." · Columna 2 **Producto**: Para talleres, Para clientes, Cómo funciona, Preguntas · Columna 3 **Cuenta y legal**: Crear cuenta, Términos y condiciones, Aviso de privacidad (**solo si esas rutas existen**; si no, omítelas).
+- Columna 1: logotipo y "No lo tires, restáuralo." · Columna 2 **Producto**: Para talleres, Para clientes, Cómo funciona, Preguntas · Columna 3 **Cuenta**: Crear cuenta, Términos y condiciones, Aviso de privacidad (**solo si esas rutas existen**; si no, omítelas).
 - **No pongas "Iniciar sesión" en el pie.** Línea final: "© 2026 MiXanab · Mérida, Yuc."
 - 3 columnas ≥ 720 px; 1 columna por debajo.
 
