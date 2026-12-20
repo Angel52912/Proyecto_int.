@@ -438,7 +438,7 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
 }
 
 .acceso--bienvenida .foot {
-  margin: 18px 0 2px;
+  margin: 16px 0 2px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
@@ -452,7 +452,7 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
 }
 
 .acceso--bienvenida .acceso__foot-intro {
-  margin-top: 12px;
+  margin-top: 4px;
 }
 
 /* Regreso al inicio del acceso desde un paso del registro. */
