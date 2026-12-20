@@ -294,6 +294,23 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
   flex: none;
 }
 
+.acceso--bienvenida .acceso__opcion-correo {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  margin-bottom: var(--espacio-4);
+}
+
+.acceso--bienvenida .acceso__opcion-correo svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.acceso__bloque-correo[hidden] {
+  display: none !important;
+}
+
 .acceso--bienvenida .or {
   display: flex;
   align-items: center;
@@ -368,12 +385,18 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
   line-height: 1.4;
 }
 
+.acceso--bienvenida .msg:empty {
+  min-height: 0;
+  margin: 0;
+}
+
 .acceso--bienvenida .msg.ok {
   color: var(--ok);
   font-weight: 600;
 }
 
 .acceso--bienvenida .go {
+  margin-top: 10px;
   border: 0;
   background: var(--brand);
   color: var(--brand-ink);
@@ -426,6 +449,10 @@ html .pantalla.acceso--bienvenida .pantalla__cuerpo {
   color: var(--brand);
   font-weight: 700;
   text-decoration: none;
+}
+
+.acceso--bienvenida .acceso__foot-intro {
+  margin-top: 4px;
 }
 
 /* Regreso al inicio del acceso desde un paso del registro. */

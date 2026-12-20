@@ -1,5 +1,5 @@
 // 02 · Crear cuenta / Iniciar sesión (CU-01): nombre (solo al crear), correo y aceptación de términos.
-// Sin contraseña: el backend solo usa Google o un código de 6 dígitos por correo (docs/frontend/PENDIENTES.md, 1.1).
+// Sin contraseña: el backend solo usa Google o un código de 6 dígitos por correo (CU-01).
 import { validarCorreo } from "../../../../../apis/lib/validate.js";
 import { crear, enlace, ir } from "../../../ui/dom.js";
 import { icono } from "../../../ui/iconos.js";
@@ -49,6 +49,38 @@ function campo(id, etiqueta, control, nombreIcono, error) {
  * @param {ModoAcceso} modo
  * @returns {() => Node}
  */
+/**
+ * Pantalla compacta para crear cuenta: elige Google o correo.
+ * El formulario de correo vive en /acceso/entrar para mantener esta tarjeta a la altura de /acceso.
+ * @returns {() => Node}
+ */
+export function renderCrearOpciones() {
+  return () => {
+    const avisoGoogle = crear("p", { clase: "msg", attrs: { id: "acceso-google-msg", role: "status", "aria-live": "polite" } });
+    const google = crearBotonGoogle(avisoGoogle);
+    const contenido = crear("div", { clase: "acceso__formulario" }, [
+      enlace("/acceso", { clase: "boton-texto acceso__volver", texto: "Volver" }),
+      crearPasosRegistro(1),
+      crear("h2", { clase: "acceso__titulo", texto: "Únete a MiXanab" }),
+      crear("p", { clase: "acceso__texto", texto: "Elige cómo quieres crear tu cuenta." }),
+      google,
+      avisoGoogle,
+      crear("div", { clase: "or", texto: "o" }),
+      enlace("/acceso/entrar", { clase: "btn acceso__opcion-correo", attrs: { role: "button" } }, [
+        icono("correo", { tam: 18 }),
+        crear("span", { texto: "Continuar con tu correo" }),
+      ]),
+      crear("div", { clase: "acceso__pie" }, [
+        crear("p", { clase: "acceso__reenviar" }, [
+          crear("span", { texto: "¿Ya tienes cuenta? " }),
+          crear("a", { clase: "boton-texto", texto: "Inicia sesión", attrs: { href: "#/acceso" } }),
+        ]),
+      ]),
+    ]);
+    return crearMarcoAcceso(crearTarjetaAcceso(contenido), "Crear cuenta");
+  };
+}
+
 export function renderCorreo(modo) {
   return () => {
     const crearCuenta = modo === "crear";
@@ -66,10 +98,6 @@ export function renderCorreo(modo) {
     errores.acepta.id = "acepta-error";
 
     const enviar = crearBoton("Enviar código", { tipo: "submit" });
-
-    // El registro también acepta Google: Supabase crea la cuenta en el primer ingreso.
-    const avisoGoogle = crear("p", { clase: "msg", attrs: { id: "acceso-google-msg", role: "status", "aria-live": "polite" } });
-    const google = crearCuenta ? crearBotonGoogle(avisoGoogle) : null;
 
     const formulario = crear(
       "form",
@@ -103,13 +131,10 @@ export function renderCorreo(modo) {
         },
       },
       [
-        enlace("/acceso", { clase: "boton-texto acceso__volver", texto: "Volver" }),
+        enlace(crearCuenta ? "/acceso/crear" : "/acceso", { clase: "boton-texto acceso__volver", texto: "Volver" }),
         crearCuenta ? crearPasosRegistro(1) : null,
         crear("h2", { clase: "acceso__titulo", texto: crearCuenta ? "Únete a MiXanab" : "Hola de nuevo" }),
         crear("p", { clase: "acceso__texto", texto: crearCuenta ? "Te enviaremos un código para verificar tu correo." : "Te enviaremos un código a tu correo para entrar." }),
-        crearCuenta ? google : null,
-        crearCuenta ? avisoGoogle : null,
-        crearCuenta ? crear("div", { clase: "or", texto: "o con tu correo" }) : null,
         crearCuenta ? campo("nombre", "Nombre completo", nombre, "perfil", errores.nombre) : null,
         campo("correo", "Correo electrónico", correo, "correo", errores.correo),
         crearCuenta
@@ -123,7 +148,7 @@ export function renderCorreo(modo) {
           enviar,
           crear("p", { clase: "acceso__reenviar" }, [
             crear("span", { texto: crearCuenta ? "¿Ya tienes cuenta? " : "¿Aún no tienes cuenta? " }),
-            crear("a", { clase: "boton-texto", texto: crearCuenta ? "Inicia sesión" : "Crea una", attrs: { href: crearCuenta ? "#/acceso/entrar" : "#/acceso/crear" } }),
+            crear("a", { clase: "boton-texto", texto: crearCuenta ? "Inicia sesión" : "Crea una", attrs: { href: crearCuenta ? "#/acceso" : "#/acceso/crear" } }),
           ]),
         ]),
       ],
