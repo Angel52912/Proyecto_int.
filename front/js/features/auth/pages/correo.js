@@ -123,7 +123,7 @@ export function renderCorreo(modo) {
           enviar,
           crear("p", { clase: "acceso__reenviar" }, [
             crear("span", { texto: crearCuenta ? "¿Ya tienes cuenta? " : "¿Aún no tienes cuenta? " }),
-            crear("a", { clase: "boton-texto", texto: crearCuenta ? "Inicia sesión" : "Crea una", attrs: { href: crearCuenta ? "#/acceso/entrar" : "#/acceso/crear" } }),
+            crear("a", { clase: "boton-texto", texto: crearCuenta ? "Inicia sesión" : "Crea una", attrs: { href: crearCuenta ? "#/acceso" : "#/acceso/crear" } }),
           ]),
         ]),
       ],
