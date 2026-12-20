@@ -130,7 +130,7 @@ Anclas: `#para-talleres` y `#para-clientes` → S3 (abren la pestaña correspond
 - Botones: principal **"Registrar mi taller"** (va a Crear cuenta con rol artesano si el flujo ya lo permite) y secundario **"Busco un taller"** (Crear cuenta, rol cliente). Lado a lado desde 400 px; apilados por debajo.
 - Microtexto bajo los botones: **"Crea tu cuenta con correo o con Google."** (13 px, atenuado).
 - Píldora de prueba social: ícono de palomita + **"El 92 % de los clientes prefiere reparar antes que tirar"**. Sin avatares ni cifras de usuarios.
-- Visual (derecha): tarjeta #6914 **tal cual**. Mini tarjeta decorativa estática, solo ≥ 720 px, `aria-hidden="true"`, ligeramente encimada en la esquina inferior izquierda de la tarjeta principal, con texto: `Nueva solicitud` / `Botas de cuero · 3 fotos` / `Responder`. Sin animación propia ni cifras.
+- Visual (derecha): tarjeta #6914 como referencia del flujo (decorativa). Incluye una imagen de referencia del calzado para que no se vea vacía. Mini tarjeta decorativa estática, solo ≥ 720 px, `aria-hidden="true"`, ligeramente encimada en la esquina inferior izquierda de la tarjeta principal, con texto `Nueva solicitud` / `Botas de cuero` / `3 fotos adjuntas` / `Responder` y una miniatura de referencia. Sin animación propia ni cifras.
 - En móvil: texto, botones y píldora primero; la tarjeta debajo.
 
 ### S2 Franja de cifras

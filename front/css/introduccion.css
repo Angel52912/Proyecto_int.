@@ -334,11 +334,35 @@ html:has(.pantalla.intro) {
   text-transform: uppercase;
 }
 
+.intro-hero__mini-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.intro-hero__mini-foto {
+  display: block;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  object-fit: cover;
+  background: var(--paper2);
+}
+
 .intro-hero__mini-titulo {
   margin: 0;
   color: var(--ink);
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.35;
+}
+
+.intro-hero__mini-detalle {
+  margin: 3px 0 0;
+  color: var(--ink2);
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -401,10 +425,28 @@ html:has(.pantalla.intro) {
 
 .intro-tarjeta__cabecera {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
   margin: 0 4px 16px;
+}
+
+.intro-tarjeta__producto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.intro-tarjeta__foto {
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  object-fit: cover;
+  background: var(--paper2);
 }
 
 .intro-tarjeta__titulo {
@@ -414,6 +456,13 @@ html:has(.pantalla.intro) {
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.1;
+}
+
+.intro-tarjeta__subtitulo {
+  margin: 4px 0 0;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .intro-tarjeta__insignia {

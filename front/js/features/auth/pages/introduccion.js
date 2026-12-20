@@ -139,7 +139,26 @@ function crearTarjetaPedido() {
   const tarjeta = crear("div", { clase: "intro-tarjeta", attrs: { "aria-hidden": "true" } }, [
     crear("span", { clase: "intro-tarjeta__ojal" }),
     crear("p", { clase: "intro-tarjeta__etiqueta", texto: "PEDIDO #6914" }),
-    crear("div", { clase: "intro-tarjeta__cabecera" }, [crear("h2", { clase: "intro-tarjeta__titulo", texto: "Botas de cuero" }), insignia]),
+    crear("div", { clase: "intro-tarjeta__cabecera" }, [
+      crear("div", { clase: "intro-tarjeta__producto" }, [
+        crear("img", {
+          clase: "intro-tarjeta__foto",
+          attrs: {
+            src: "front/assets/intro/referencia-calzado.svg",
+            alt: "",
+            width: "64",
+            height: "64",
+            loading: "lazy",
+            decoding: "async",
+          },
+        }),
+        crear("div", {}, [
+          crear("h2", { clase: "intro-tarjeta__titulo", texto: "Botas de cuero" }),
+          crear("p", { clase: "intro-tarjeta__subtitulo", texto: "Costura y restauración" }),
+        ]),
+      ]),
+      insignia,
+    ]),
     crear("div", { clase: "intro-tarjeta__segmentos" }, segmentos),
     crear("ol", { clase: "intro-tarjeta__fases" }, fases),
     crear("p", { clase: "intro-tarjeta__pie", texto: "El taller sube una foto en cada cambio de fase." }),
@@ -222,7 +241,23 @@ function crearBarra() {
 function crearMiniTarjetaHero() {
   return crear("div", { clase: "intro-hero__mini intro-revelado", attrs: { "aria-hidden": "true" } }, [
     crear("p", { clase: "intro-hero__mini-etiqueta", texto: "Nueva solicitud" }),
-    crear("p", { clase: "intro-hero__mini-titulo", texto: "Botas de cuero · 3 fotos" }),
+    crear("div", { clase: "intro-hero__mini-fila" }, [
+      crear("img", {
+        clase: "intro-hero__mini-foto",
+        attrs: {
+          src: "front/assets/intro/referencia-calzado.svg",
+          alt: "",
+          width: "56",
+          height: "56",
+          loading: "lazy",
+          decoding: "async",
+        },
+      }),
+      crear("div", {}, [
+        crear("p", { clase: "intro-hero__mini-titulo", texto: "Botas de cuero" }),
+        crear("p", { clase: "intro-hero__mini-detalle", texto: "3 fotos adjuntas" }),
+      ]),
+    ]),
     crear("span", { clase: "intro-hero__mini-boton", texto: "Responder" }),
   ]);
 }
